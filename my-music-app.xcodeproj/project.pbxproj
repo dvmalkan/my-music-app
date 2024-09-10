@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
 		CFA383DE2C8938B40083C62C /* AudioPlayerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */; };
 		CFA383E12C8C02AF0083C62C /* SpeechSynthesizerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E02C8C02AF0083C62C /* SpeechSynthesizerHandler.swift */; };
 		CFA383E32C8C07C80083C62C /* MusicPlayerProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */; };
@@ -25,6 +26,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		CF7A5E762C8FD7A600897594 /* sample-3.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sample-3.mp3"; sourceTree = "<group>"; };
 		CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerHandler.swift; sourceTree = "<group>"; };
 		CFA383E02C8C02AF0083C62C /* SpeechSynthesizerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechSynthesizerHandler.swift; sourceTree = "<group>"; };
 		CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlayerProgressBar.swift; sourceTree = "<group>"; };
@@ -120,6 +122,7 @@
 			children = (
 				CFB96AD72C87B1DD003CBAED /* sample-1.m4a */,
 				CFB96AD82C87B1F5003CBAED /* sample-2.m4a */,
+				CF7A5E762C8FD7A600897594 /* sample-3.mp3 */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -151,6 +154,9 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
+				KnownAssetTags = (
+					New,
+				);
 				LastSwiftUpdateCheck = 1540;
 				LastUpgradeCheck = 1540;
 				TargetAttributes = {
@@ -186,6 +192,7 @@
 				CFB96ADF2C87C0E5003CBAED /* sample-2.m4a in Resources */,
 				CFB96ACC2C86AA7E003CBAED /* Preview Assets.xcassets in Resources */,
 				CFB96AC92C86AA7E003CBAED /* Assets.xcassets in Resources */,
+				CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

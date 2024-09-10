@@ -12,7 +12,9 @@ class MusicData {
     var musicList: [MusicFile] = loadListFromAppBundle ()
 }
 
-func loadListFromAppBundle () -> [MusicFile] {
+let suffixList = ["m4a", "mp3"]
+
+func extractMusicFilesFromSimulatorResourceBundle () -> [MusicFile] {
     var musicList = [MusicFile] ()
     
     let fm = FileManager.default
@@ -23,18 +25,29 @@ func loadListFromAppBundle () -> [MusicFile] {
         
         var id = 0
         for item in items {
-            let suffix = "m4a"
-            let name = (item as NSString).deletingPathExtension
-            
-            if (item.hasSuffix (suffix)) {
-                print ("Create Music file for id = \(id), name = \(name)")
-                let musicFile = MusicFile (id:id, name:name, suffix: suffix)
-                musicList.append (musicFile)
-                print ("**** Found \(item)")
-                id += 1
+            for suffix in suffixList {
+                if (item.hasSuffix (suffix)) {
+                    let name = (item as NSString).deletingPathExtension
+                    let musicFile = MusicFile (id:id, name:name, suffix: suffix)
+                    musicList.append (musicFile)
+                    print ("**** Found \(item)")
+                    id += 1
+                    break   // item with one of the suffix in suffixList found. Break out of the suffix loop. Go to next item
+                }
             }
         }
     }
-    return musicList
     
+    return musicList
+}
+
+func loadListFromAppBundle () -> [MusicFile] {
+    
+#if targetEnvironment(simulator)
+    print ("Running in simulator")
+    return extractMusicFilesFromSimulatorResourceBundle ()
+    
+#else
+    print ("Running on device")
+#endif
 }
