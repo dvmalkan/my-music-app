@@ -69,6 +69,13 @@ struct MusicPlayer: View {
                     playAt (atTime: atTime)
                 }
         }
+        .onDisappear {
+            print ("Top Level VStack Disappeared")
+            if audioPlayer != nil {
+                audioPlayer!.stop ()
+            }
+            audioPlayer = nil
+        }
     }
     
     private func updateIsPlaying () {
