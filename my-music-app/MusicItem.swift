@@ -8,7 +8,7 @@
 import Foundation
 import AVKit
 
-struct MusicFile: Hashable, Codable, Identifiable {
+struct MusicItem: Hashable, Codable, Identifiable {
     var id: Int
     var name: String
     var suffix: String

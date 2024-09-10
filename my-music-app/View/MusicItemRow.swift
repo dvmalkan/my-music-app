@@ -7,15 +7,15 @@
 
 import SwiftUI
 
-struct MusicFileRow: View {
-    var musicFile: MusicFile
+struct MusicItemRow: View {
+    var musicItem: MusicItem
     
     var body: some View {
-        Text(musicFile.name)
+        Text(musicItem.name)
     }
 }
 
 #Preview {
     let musicList = MusicData ().musicList
-    return MusicFileRow (musicFile: musicList[0])
+    return MusicItemRow (musicItem: musicList[0])
 }

@@ -9,7 +9,7 @@ import SwiftUI
 import AVKit
 
 struct MusicPlayer: View {
-    @State private var selection: MusicFile?
+    @State private var selection: MusicItem?
     
     @State var audioPlayer: AVAudioPlayer?
     @State var audioPlayerHandler: AudioPlayerHandler?
@@ -29,8 +29,8 @@ struct MusicPlayer: View {
                     .fontWeight(.bold)
             }
             
-            List (musicList, id: \.self, selection: $selection) { musicFile in
-                MusicFileRow (musicFile: musicFile)
+            List (musicList, id: \.self, selection: $selection) { musicItem in
+                MusicItemRow (musicItem: musicItem)
                 }
             .onChange (of: selection) {
                 print ("On Change selection = \(selection!)")
