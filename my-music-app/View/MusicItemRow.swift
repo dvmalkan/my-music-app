@@ -8,14 +8,15 @@
 import SwiftUI
 
 struct MusicItemRow: View {
-    var musicItem: MusicItem
+    var playableItem: PlayableItem
     
     var body: some View {
-        Text(musicItem.name)
+        Text (playableItem.name)
     }
 }
 
 #Preview {
-    let musicList = MusicData ().musicList
-    return MusicItemRow (musicItem: musicList[0])
+    let playableList = MusicData.get ().playableList
+    let playableItem = playableList[0]
+    return MusicItemRow (playableItem: playableItem)
 }

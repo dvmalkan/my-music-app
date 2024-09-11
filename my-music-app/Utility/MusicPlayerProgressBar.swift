@@ -40,7 +40,7 @@ public struct MusicPlayerProgressBar: UIViewRepresentable {
     @MainActor public func updateSliderImages () {
         let formatter = DateComponentsFormatter ()
         
-        let current: TimeInterval = musicPlayer.getAudioPlayerCurrentTime ()
+        let current: TimeInterval = musicPlayer.getCurrentTime ()
         if current != 0 {
             let currentString = formatter.string(from: current)
             slider.minimumValueImage = ImageRenderer (content: Text (currentString!)).uiImage
@@ -49,7 +49,7 @@ public struct MusicPlayerProgressBar: UIViewRepresentable {
             slider.minimumValueImage = nil
         }
         
-        let duration: TimeInterval = musicPlayer.getAudioPlayerDuration ()
+        let duration: TimeInterval = musicPlayer.getDuration ()
         if duration != 0 {
             let durationString = formatter.string(from: duration)
             slider.maximumValueImage = ImageRenderer (content: Text (durationString!)).uiImage

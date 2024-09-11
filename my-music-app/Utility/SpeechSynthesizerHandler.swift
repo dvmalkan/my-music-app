@@ -9,7 +9,9 @@ import Foundation
 import AVKit
 
 struct SpeechSynthesizerHandler {
-    private let speechSynthesizer = AVSpeechSynthesizer ()
+    // define speechSynthersize as 'var' rather than 'let' to avoid 'Unable to list voice folder' error.
+    // see: https://stackoverflow.com/questions/76776262/how-to-fix-av-speech-synthesizer-error-unable-to-list-voice-folder-even-after
+    private var speechSynthesizer = AVSpeechSynthesizer ()
 
     func speak (text: String) {
         let utterance = AVSpeechUtterance (string: text)

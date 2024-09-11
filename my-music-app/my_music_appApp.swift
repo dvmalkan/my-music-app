@@ -9,7 +9,7 @@ import SwiftUI
 
 @main
 struct my_music_appApp: App {
-    @State private var musicData = MusicData ()
+    @State private var musicData = MusicData.get ()
     
     var body: some Scene {
         WindowGroup {

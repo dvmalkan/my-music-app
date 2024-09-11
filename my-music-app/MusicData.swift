@@ -10,27 +10,37 @@ import MediaPlayer
 
 @Observable
 class MusicData {
-    var musicList: [MusicItem] = loadListFromAppBundle ()
+    static let s_musicData = MusicData ()
+    
+    var playableList: [PlayableItem]
+    
+    private init () {
+        playableList = loadListFromAppBundle ()
+    }
+    
+    static func get () -> MusicData {
+        return s_musicData
+    }
 }
 
 let suffixList = ["m4a", "mp3"]
 
-func extractMusicItemsFromSimulatorResourceBundle () -> [MusicItem] {
-    var musicList = [MusicItem] ()
+func extractMusicItemsFromSimulatorResourceBundle () -> [PlayableItem] {
+    var playableList = [PlayableItem] ()
     
     let fm = FileManager.default
     let path = Bundle.main.resourcePath!
     
     do {
-        let items = try! fm.contentsOfDirectory(atPath: path)
+        let items = try! fm.contentsOfDirectory (atPath: path)
         
         var id = 0
         for item in items {
             for suffix in suffixList {
                 if (item.hasSuffix (suffix)) {
                     let name = (item as NSString).deletingPathExtension
-                    let musicItem = MusicItem (id:id, name:name, suffix: suffix)
-                    musicList.append (musicItem)
+                    let playableItem = AudioPlayable (id:id, name:name, suffix: suffix)
+                    playableList.append (playableItem)
                     print ("**** Found \(item)")
                     id += 1
                     break   // item with one of the suffix in suffixList found. Break out of the suffix loop. Go to next item
@@ -39,29 +49,35 @@ func extractMusicItemsFromSimulatorResourceBundle () -> [MusicItem] {
         }
     }
     
-    return musicList
+    return playableList
 }
 
-func extractMusicItemsFromUserLibrary () -> [MusicItem] {
-    var musicList = [MusicItem] ()
+func extractMusicItemsFromUserLibrary () -> [PlayableItem] {
+    var playableList = [PlayableItem] ()
     
     do {
-        let items = MPMediaQuery.songs ().items
+        let songs = MPMediaQuery.songs ()
+        let items = songs.items
+        
+        if items == nil {
+            print ("No songs founds on device")
+            return playableList
+        }
 
         var id = 0
         for item in items! {
             print ("Found item \(item)")
             let name = item.title
-            let musicItem = MusicItem (id:id, name:name!, suffix: "")
-            musicList.append (musicItem)
+            let playableItem = AudioPlayable (id:id, name:name!, suffix: "")
+            playableList.append (playableItem)
             print ("**** Found \(item)")
             id += 1
         }
     }
-    return musicList
+    return playableList
 }
 
-func loadListFromAppBundle () -> [MusicItem] {
+func loadListFromAppBundle () -> [PlayableItem] {
     
 #if targetEnvironment(simulator)
     print ("Running in simulator")

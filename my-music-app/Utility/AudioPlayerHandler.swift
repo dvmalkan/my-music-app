@@ -10,21 +10,17 @@ import SwiftUI
 import AVFoundation
 
 class AudioPlayerHandler: NSObject, AVAudioPlayerDelegate {
-    var m_musicPlayer: MusicPlayer
-    private var m_audioPlayer: AVAudioPlayer
-    var myTimer: Timer? = nil
+    var audioPlayable: AudioPlayable
 
-    init (musicPlayer: MusicPlayer) {
-        m_musicPlayer = musicPlayer
-        m_audioPlayer = musicPlayer.audioPlayer!
-
+    init (audioPlayable audioPlayableIn: AudioPlayable) {
+        audioPlayable = audioPlayableIn
         super.init ()
         
-        m_audioPlayer.delegate = self
+        audioPlayable.registerHandler (audioPlayerHandler: self)
     }
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         print ("In audioPlayerDidFinishPlaying")
-        m_musicPlayer.playNext ()
+        audioPlayable.finishedPlaying = true
     }
 }

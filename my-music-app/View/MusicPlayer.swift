@@ -9,16 +9,15 @@ import SwiftUI
 import AVKit
 
 struct MusicPlayer: View {
-    @State private var selection: MusicItem?
+    @State private var selection: PlayableItem?
     
-    @State var audioPlayer: AVAudioPlayer?
-    @State var audioPlayerHandler: AudioPlayerHandler?
     @State var isPlaying : Bool = false
 
     @State var sliderValue: Float = 0
 
-    private let musicList = MusicData ().musicList
+    private let playableList = MusicData.get ().playableList
     private let speechSynthesizerHandler = SpeechSynthesizerHandler ()
+    @State private var musicPlayerObserver: MusicPlayerObserver?
 
     var body: some View {
 
@@ -29,13 +28,25 @@ struct MusicPlayer: View {
                     .fontWeight(.bold)
             }
             
-            List (musicList, id: \.self, selection: $selection) { musicItem in
-                MusicItemRow (musicItem: musicItem)
+            List (playableList, id: \.self, selection: $selection) { playableItem in
+                MusicItemRow (playableItem: playableItem)
                 }
+            /*
+            .onChange (of: selection?) { [oldValue = selection] newValue in
+                if oldValue != nil {
+                    oldValue!.removeObserver (observer: self)
+                }
+                 */
             .onChange (of: selection) {
-                print ("On Change selection = \(selection!)")
-                playSelection (getNewAudioPlayer: true)
+                if selection != nil {
+                    if musicPlayerObserver == nil {
+                        musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
+                    }
+                    print ("On Change selection = \(selection!)")
+                    playSelection (getNewAudioPlayer: true)
+                    selection!.addObserver (observer: musicPlayerObserver!)
                 }
+            }
             
             HStack {
                 Spacer ()
@@ -62,7 +73,7 @@ struct MusicPlayer: View {
             MusicPlayerProgressBar (musicPlayer: self, sliderValue: $sliderValue)
                 .padding ()
                 .onChange (of: sliderValue) {
-                    let duration = getAudioPlayerDuration ()
+                    let duration = getDuration ()
                     let atTime = duration * Double (sliderValue)
                     
                     print ("New Play At value = \(atTime)")
@@ -71,37 +82,32 @@ struct MusicPlayer: View {
         }
         .onDisappear {
             print ("Top Level VStack Disappeared")
-            if audioPlayer != nil {
-                audioPlayer!.stop ()
+            if selection != nil {
+                selection!.stop ()
             }
-            audioPlayer = nil
+            selection = nil
         }
     }
     
     private func updateIsPlaying () {
-        isPlaying = audioPlayer != nil && audioPlayer!.isPlaying
+        isPlaying = selection != nil && selection!.isPlaying ()
     }
     
     private func playSelection (getNewAudioPlayer: Bool) {
         if isPlaying {
-            audioPlayer!.stop ()
+            selection!.stop ()
         }
         
         if selection == nil {
-            selection = musicList[0]
+            selection = playableList[0]
         }
         
-        if getNewAudioPlayer {
-            audioPlayer = selection!.AudioPlayer ()
-            audioPlayerHandler = AudioPlayerHandler (musicPlayer: self)
-        }
-        if (audioPlayer != nil) {
-            if getAudioPlayerCurrentTime() == 0 {
+        if (selection != nil) {
+            if getCurrentTime() == 0 {
                 speechSynthesizerHandler.speak (text: "Playing \(selection!.name)")
             }
             
-            audioPlayer!.prepareToPlay ()
-            audioPlayer!.play ()
+            selection!.play ()
         }
         updateIsPlaying ()
     }
@@ -111,61 +117,74 @@ struct MusicPlayer: View {
             var selectionIndex = selection!.id
             selectionIndex += 1
             
-            let count = musicList.count
+            let count = playableList.count
             if selectionIndex >= count {
                 selectionIndex = 0
             }
             
             pauseSelection ()
-            selection = musicList[selectionIndex]
+            selection = playableList[selectionIndex]
         } else {
             print ("Selection is nil")
         }
     }
     
     private func pauseSelection () {
-        if audioPlayer != nil {
-            audioPlayer!.pause ()
+        if selection != nil {
+            selection!.pause ()
         }
         updateIsPlaying ()
     }
     
     private func playAt (atTime: Double) {
-        if audioPlayer != nil {
-            print ("Playing at \(atTime)")
-            audioPlayer!.currentTime = atTime
+        if selection != nil {
+            selection!.playAt (atTime: atTime)
         }
     }
     
-    func getAudioPlayerDuration () -> TimeInterval {
-        if audioPlayer == nil {
-            return 0
+    func getDuration () -> TimeInterval {
+        if selection != nil {
+            return selection!.getDuration ()
         }
-        
-        return audioPlayer!.duration
+        return 0
     }
     
-    func getAudioPlayerCurrentTime () -> TimeInterval {
-        if audioPlayer == nil {
-            return 0
+    func getCurrentTime () -> TimeInterval {
+        if selection != nil {
+            return selection!.getCurrentTime ()
         }
-        
-        return audioPlayer!.currentTime
+        return 0
     }
     
     func getSliderValue () -> Float {
-        if (audioPlayer == nil) {
+        if (selection == nil) {
             return 0.0
         }
         
-        let currentTime = audioPlayer!.currentTime
-        let duration = audioPlayer!.duration
+        let currentTime = selection!.getCurrentTime ()
+        let duration = selection!.getDuration ()
         
         let value = Float (currentTime) / Float (duration)
         return value
     }
 }
 
+class MusicPlayerObserver: PlayableObserver {
+    var musicPlayer: MusicPlayer
+    
+    init (musicPlayer musicPlayerIn: MusicPlayer) {
+        musicPlayer = musicPlayerIn
+    }
+    
+    func playableFinishedPlaying () {
+        print ("MusicPlayerObserver:playableFinishedPlaying")
+        musicPlayer.playNext ()
+    }
+
+}
+
+
 #Preview {
     MusicPlayer()
 }
+
