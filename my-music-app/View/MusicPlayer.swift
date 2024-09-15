@@ -39,8 +39,7 @@ struct MusicPlayer: View {
                     if musicPlayerObserver == nil {
                         musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
                     }
-                    print ("On Change selection = \(selection!)")
-                    playSelection ()
+                    playSelection (fromStart: true)
                     selection!.addObserver (observer: musicPlayerObserver!)
                 }
             }
@@ -51,7 +50,7 @@ struct MusicPlayer: View {
                     if isPlaying {
                         pauseSelection ()
                     } else {
-                        playSelection ()
+                        playSelection (fromStart: false)
                     }
                 }) {
                     Image (systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
@@ -111,7 +110,7 @@ struct MusicPlayer: View {
         isPlaying = selection != nil && selection!.isPlaying ()
     }
     
-    private func playSelection () {
+    private func playSelection (fromStart: Bool) {
         if isPlaying {
             selection!.stop ()
         }
@@ -120,13 +119,15 @@ struct MusicPlayer: View {
             selection = playableList[0]
         }
         
-        if (selection != nil) {
-            if getCurrentTime() == 0 {
-                speechSynthesizerHandler.speak (text: "Playing \(selection!.name)")
-            }
-            
-            selection!.play ()
+        if fromStart {
+            selection!.playAt(atTime: 0.0)
         }
+            
+        if getCurrentTime () == 0 {
+            speechSynthesizerHandler.speak (text: "Playing \(selection!.name)")
+        }
+
+        selection!.play ()
         updateIsPlaying ()
     }
     
@@ -195,7 +196,6 @@ class MusicPlayerObserver: PlayableObserver {
     }
     
     func playableFinishedPlaying () {
-        print ("MusicPlayerObserver:playableFinishedPlaying")
         musicPlayer.playNext ()
     }
 
