@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		CF0F186F2C909EC000B2558A /* Playable.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F186E2C909EC000B2558A /* Playable.swift */; };
+		CF0F18732C92A0C800B2558A /* MediaPlayable.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F18722C92A0C800B2558A /* MediaPlayable.swift */; };
 		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
 		CFA383DE2C8938B40083C62C /* AudioPlayerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */; };
 		CFA383E12C8C02AF0083C62C /* SpeechSynthesizerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E02C8C02AF0083C62C /* SpeechSynthesizerHandler.swift */; };
@@ -28,6 +29,7 @@
 
 /* Begin PBXFileReference section */
 		CF0F186E2C909EC000B2558A /* Playable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playable.swift; sourceTree = "<group>"; };
+		CF0F18722C92A0C800B2558A /* MediaPlayable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPlayable.swift; sourceTree = "<group>"; };
 		CF7A5E762C8FD7A600897594 /* sample-3.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sample-3.mp3"; sourceTree = "<group>"; };
 		CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerHandler.swift; sourceTree = "<group>"; };
 		CFA383E02C8C02AF0083C62C /* SpeechSynthesizerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechSynthesizerHandler.swift; sourceTree = "<group>"; };
@@ -89,6 +91,7 @@
 			children = (
 				CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */,
 				CFB96AE02C87E17F003CBAED /* MusicData.swift */,
+				CF0F18722C92A0C800B2558A /* MediaPlayable.swift */,
 				CFB96AE22C87E1E7003CBAED /* AudioPlayable.swift */,
 				CF0F186E2C909EC000B2558A /* Playable.swift */,
 				CFB96AD22C86D338003CBAED /* Attribute.swift */,
@@ -207,6 +210,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CFB96AE32C87E1E7003CBAED /* AudioPlayable.swift in Sources */,
+				CF0F18732C92A0C800B2558A /* MediaPlayable.swift in Sources */,
 				CFB96AD32C86D338003CBAED /* Attribute.swift in Sources */,
 				CFB96AD52C86D368003CBAED /* AttributeRow.swift in Sources */,
 				CFB96AE12C87E17F003CBAED /* MusicData.swift in Sources */,

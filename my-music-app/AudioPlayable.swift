@@ -8,8 +8,14 @@
 import Foundation
 import AVKit
 
+/// A Playable that is based on AVAudioPlayer. An AVAudioPlayer works on music files embedded in the application target's resource bundle.
+/// It is mainly used to test the Music Player in the simulator.
 class AudioPlayable: PlayableItem {
     var suffix: String
+    
+    override var url: URL? {
+        Bundle.main.url (forResource: name, withExtension: suffix)
+    }
     
     private var audioPlayer: AVAudioPlayer? = nil
     private var audioPlayerHandler: AudioPlayerHandler? = nil
@@ -22,12 +28,11 @@ class AudioPlayable: PlayableItem {
     }
     
     private func getAudioPlayer () -> AVAudioPlayer? {
-        let musicFileURL = Bundle.main.url (forResource: name, withExtension: suffix)
-        if musicFileURL == nil {
+        guard let url = self.url else {
             print ("Audio file not found")
             return nil
         }
-        return try! AVAudioPlayer (contentsOf: musicFileURL!)
+        return try! AVAudioPlayer (contentsOf: url)
     }
     
     override func play () {

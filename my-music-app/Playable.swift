@@ -24,9 +24,14 @@ protocol Playable {
 /// when the 'PlayableItem" finishes playing (as represented by the var finishedPlaying) rather than just send a generic update to the observer's view.
 /// At some point, we can generalize the implementation into a set of macros (TBD).
 class PlayableItem : Playable, Hashable, Identifiable {
-    var id: Int
-    var name: String
+    let id: Int
+    let name: String
     
+    // URL is a readonly computed property, that sub-types are expected to implement
+    var url: URL? {
+       return nil
+    }
+
     var finishedPlaying: Bool = false {
         didSet {
             if finishedPlaying {
@@ -38,9 +43,9 @@ class PlayableItem : Playable, Hashable, Identifiable {
     // Part of the observations mechanism.
     private var observerList = [ObjectIdentifier : Observer] ()
 
-    init (id idIn: Int, name nameIn: String) {
+    init (id idIn: Int, name: String) {
         id = idIn
-        name = nameIn
+        self.name = name
     }
     
     // To conform with Equatable protocol

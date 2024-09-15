@@ -9,10 +9,11 @@ import SwiftUI
 import AVKit
 
 public struct MusicPlayerProgressBar: UIViewRepresentable {
-    
+
     var musicPlayer: MusicPlayer
-    @Binding var sliderValue: Float;
-    
+    @Binding var sliderValueUser: Float;
+    @Binding var sliderValueTimer: Float;
+
     let slider = UISlider ()
     
     public func makeUIView (context: UIViewRepresentableContext<MusicPlayerProgressBar>) -> UISlider {
@@ -32,28 +33,7 @@ public struct MusicPlayerProgressBar: UIViewRepresentable {
             context.coordinator.deactivateSliderControl ()
         }
         
-        updateSliderImages ()
-        
         uiView.setNeedsDisplay ()
-    }
-    
-    @MainActor public func updateSliderImages () {
-        let formatter = DateComponentsFormatter ()
-        
-        let current: TimeInterval = musicPlayer.getCurrentTime ()
-        if current != 0 {
-            let currentString = formatter.string(from: current)
-            slider.minimumValueImage = ImageRenderer (content: Text (currentString!)).uiImage
-        }
-        else {
-            slider.minimumValueImage = nil
-        }
-        
-        let duration: TimeInterval = musicPlayer.getDuration ()
-        if duration != 0 {
-            let durationString = formatter.string(from: duration)
-            slider.maximumValueImage = ImageRenderer (content: Text (durationString!)).uiImage
-        }
     }
     
     public func makeCoordinator () -> Coordinator {
@@ -70,14 +50,12 @@ public struct MusicPlayerProgressBar: UIViewRepresentable {
         }
         
         @MainActor @objc func changed (slider: UISlider) {
-            m_musicPlayerProgressBar.sliderValue = slider.value
-            m_musicPlayerProgressBar.updateSliderImages ()
+            m_musicPlayerProgressBar.sliderValueUser = slider.value
         }
         
         @MainActor @objc func timerFunc (_ timer: Timer) {
             m_musicPlayerProgressBar.slider.value = m_musicPlayerProgressBar.musicPlayer.getSliderValue ()
-            
-            m_musicPlayerProgressBar.updateSliderImages ()
+            m_musicPlayerProgressBar.sliderValueTimer = m_musicPlayerProgressBar.slider.value
         }
         
         func activateSliderControl () {

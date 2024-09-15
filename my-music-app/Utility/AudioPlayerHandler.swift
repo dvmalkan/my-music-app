@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 import AVFoundation
 
+/// The AudioPlayerHandler's only job is to detect when an AVAudioPlayer finishes playing. We need to know this, to start playing the next music item.
 class AudioPlayerHandler: NSObject, AVAudioPlayerDelegate {
     var audioPlayable: AudioPlayable
 

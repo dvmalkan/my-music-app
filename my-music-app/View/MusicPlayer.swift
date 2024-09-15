@@ -13,7 +13,10 @@ struct MusicPlayer: View {
     
     @State var isPlaying : Bool = false
 
-    @State var sliderValue: Float = 0
+    @State var sliderValueUser: Float = 0
+    @State var sliderValueTimer: Float = 0
+    @State var currentTimeString: String = ""
+    @State var durationTimeString: String = ""
 
     private let playableList = MusicData.get ().playableList
     private let speechSynthesizerHandler = SpeechSynthesizerHandler ()
@@ -31,12 +34,6 @@ struct MusicPlayer: View {
             List (playableList, id: \.self, selection: $selection) { playableItem in
                 MusicItemRow (playableItem: playableItem)
                 }
-            /*
-            .onChange (of: selection?) { [oldValue = selection] newValue in
-                if oldValue != nil {
-                    oldValue!.removeObserver (observer: self)
-                }
-                 */
             .onChange (of: selection) {
                 if selection != nil {
                     if musicPlayerObserver == nil {
@@ -70,23 +67,43 @@ struct MusicPlayer: View {
                 }
                 Spacer ()
             }
-            MusicPlayerProgressBar (musicPlayer: self, sliderValue: $sliderValue)
-                .padding ()
-                .onChange (of: sliderValue) {
-                    let duration = getDuration ()
-                    let atTime = duration * Double (sliderValue)
-                    
-                    print ("New Play At value = \(atTime)")
-                    playAt (atTime: atTime)
-                }
+            HStack {
+                Text (currentTimeString)
+                    .padding ()
+                MusicPlayerProgressBar (musicPlayer: self, sliderValueUser: $sliderValueUser, sliderValueTimer: $sliderValueTimer)
+                    .padding ()
+                    .onChange (of: sliderValueUser) {
+                        let duration = getDuration ()
+                        let atTime = duration * Double (sliderValueUser)
+                        
+                        playAt (atTime: atTime)
+                    }
+                    .onChange (of: sliderValueTimer) {
+                        print ("OnChange sliderValueTimer")
+                        setTimeStrings ()
+                    }
+                Text (durationTimeString)
+                    .padding ()
+            }
         }
         .onDisappear {
-            print ("Top Level VStack Disappeared")
             if selection != nil {
                 selection!.stop ()
             }
             selection = nil
         }
+    }
+    
+    private func setTimeStrings () {
+        let formatter = DateComponentsFormatter ()
+        
+        let current: TimeInterval = getCurrentTime ()
+        let currentString = formatter.string (from: current)
+        currentTimeString = currentString != nil ? currentString! : ""
+        
+        let duration: TimeInterval = getDuration ()
+        let durationString = formatter.string (from: duration)
+        durationTimeString = durationString != nil ? durationString! : ""
     }
     
     private func updateIsPlaying () {

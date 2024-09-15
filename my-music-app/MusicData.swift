@@ -56,7 +56,9 @@ func extractMusicItemsFromUserLibrary () -> [PlayableItem] {
     var playableList = [PlayableItem] ()
     
     do {
-        let songs = MPMediaQuery.songs ()
+        // let songs = MPMediaQuery.songs ()
+        let songs = MPMediaQuery ()
+        // A collection of MPMediaItem instances (https://developer.apple.com/documentation/mediaplayer/mpmediaitem)
         let items = songs.items
         
         if items == nil {
@@ -66,11 +68,9 @@ func extractMusicItemsFromUserLibrary () -> [PlayableItem] {
 
         var id = 0
         for item in items! {
-            print ("Found item \(item)")
             let name = item.title
-            let playableItem = AudioPlayable (id:id, name:name!, suffix: "")
-            playableList.append (playableItem)
-            print ("**** Found \(item)")
+            let mediaPlayable = MediaPlayable (id:id, name:name!, mediaItem: item)
+            playableList.append (mediaPlayable)
             id += 1
         }
     }
