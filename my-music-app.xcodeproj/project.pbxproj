@@ -30,6 +30,7 @@
 /* Begin PBXFileReference section */
 		CF0F186E2C909EC000B2558A /* Playable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playable.swift; sourceTree = "<group>"; };
 		CF0F18722C92A0C800B2558A /* MediaPlayable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPlayable.swift; sourceTree = "<group>"; };
+		CF0F18782C975EB000B2558A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		CF7A5E762C8FD7A600897594 /* sample-3.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sample-3.mp3"; sourceTree = "<group>"; };
 		CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerHandler.swift; sourceTree = "<group>"; };
 		CFA383E02C8C02AF0083C62C /* SpeechSynthesizerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechSynthesizerHandler.swift; sourceTree = "<group>"; };
@@ -89,6 +90,7 @@
 		CFB96AC32C86AA7C003CBAED /* my-music-app */ = {
 			isa = PBXGroup;
 			children = (
+				CF0F18782C975EB000B2558A /* Info.plist */,
 				CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */,
 				CFB96AE02C87E17F003CBAED /* MusicData.swift */,
 				CF0F18722C92A0C800B2558A /* MediaPlayable.swift */,
@@ -358,6 +360,7 @@
 				DEVELOPMENT_TEAM = 7FMZ46HYMC;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "my-music-app/Info.plist";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Play Music from User Library";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -388,6 +391,7 @@
 				DEVELOPMENT_TEAM = 7FMZ46HYMC;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "my-music-app/Info.plist";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Play Music from User Library";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
