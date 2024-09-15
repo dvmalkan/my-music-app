@@ -40,7 +40,7 @@ struct MusicPlayer: View {
                         musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
                     }
                     print ("On Change selection = \(selection!)")
-                    playSelection (getNewAudioPlayer: true)
+                    playSelection ()
                     selection!.addObserver (observer: musicPlayerObserver!)
                 }
             }
@@ -51,7 +51,7 @@ struct MusicPlayer: View {
                     if isPlaying {
                         pauseSelection ()
                     } else {
-                        playSelection (getNewAudioPlayer: false)
+                        playSelection ()
                     }
                 }) {
                     Image (systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
@@ -70,13 +70,14 @@ struct MusicPlayer: View {
             HStack {
                 Text (currentTimeString)
                     .padding ()
-                MusicPlayerProgressBar (musicPlayer: self, sliderValueUser: $sliderValueUser, sliderValueTimer: $sliderValueTimer)
+                MusicPlayerProgressBar (getSliderValue: getSliderValue, sliderValueUser: $sliderValueUser, sliderValueTimer: $sliderValueTimer, isPlaying: $isPlaying)
                     .padding ()
                     .onChange (of: sliderValueUser) {
                         let duration = getDuration ()
                         let atTime = duration * Double (sliderValueUser)
                         
                         playAt (atTime: atTime)
+                        setTimeStrings ()
                     }
                     .onChange (of: sliderValueTimer) {
                         print ("OnChange sliderValueTimer")
@@ -110,7 +111,7 @@ struct MusicPlayer: View {
         isPlaying = selection != nil && selection!.isPlaying ()
     }
     
-    private func playSelection (getNewAudioPlayer: Bool) {
+    private func playSelection () {
         if isPlaying {
             selection!.stop ()
         }

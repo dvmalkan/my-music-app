@@ -8,11 +8,16 @@
 import SwiftUI
 import AVKit
 
+/// MusicPlayerProgressBar is a thin layer over UISlider, in order to show the progress of the playing of a music item.
+/// It supports a Timer that updates the slider value as the music player's play progresses.
+/// Also supports two binding variables (sliderValueTimer & sliderValueUser) that the music player can react to.
+///  The isPlaying var is simply read by the MusicPlayerProgressBar, and is not modified
 public struct MusicPlayerProgressBar: UIViewRepresentable {
 
-    var musicPlayer: MusicPlayer
+    var getSliderValue: () -> Float
     @Binding var sliderValueUser: Float;
     @Binding var sliderValueTimer: Float;
+    @Binding var isPlaying: Bool
 
     let slider = UISlider ()
     
@@ -27,7 +32,7 @@ public struct MusicPlayerProgressBar: UIViewRepresentable {
     }
     
     public func updateUIView (_ uiView: UISlider, context: UIViewRepresentableContext<MusicPlayerProgressBar>) {
-        if musicPlayer.isPlaying {
+        if isPlaying {
             context.coordinator.activateSliderControl ()
         } else {
             context.coordinator.deactivateSliderControl ()
@@ -54,7 +59,7 @@ public struct MusicPlayerProgressBar: UIViewRepresentable {
         }
         
         @MainActor @objc func timerFunc (_ timer: Timer) {
-            m_musicPlayerProgressBar.slider.value = m_musicPlayerProgressBar.musicPlayer.getSliderValue ()
+            m_musicPlayerProgressBar.slider.value = m_musicPlayerProgressBar.getSliderValue ()
             m_musicPlayerProgressBar.sliderValueTimer = m_musicPlayerProgressBar.slider.value
         }
         
