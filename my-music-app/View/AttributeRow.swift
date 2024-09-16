@@ -7,14 +7,14 @@
 
 import SwiftUI
 
-struct AttributeRow: View {
+struct AttributeRow : View {
     var attribute: Attribute
     
     var body: some View {
-        Text(attribute.name)
+        Text (attribute.name)
     }
 }
 
 #Preview {
-    AttributeRow(attribute: attributeList[0])
+    AttributeRow (attribute: attributeList[0])
 }

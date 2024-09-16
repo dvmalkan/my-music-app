@@ -82,6 +82,10 @@ class PlayableItem : Playable, Hashable, Identifiable {
         print ("Playable:getCurrentTime () not implemented by base class PlayableItem")
         return 0
     }
+    
+    func printMetaData () {
+        print ("No metadata")
+    }
 
 }
 

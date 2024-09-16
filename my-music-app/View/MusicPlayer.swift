@@ -9,6 +9,8 @@ import SwiftUI
 import AVKit
 
 struct MusicPlayer: View {
+    let playList: [PlayableItem]
+    
     @State private var selection: PlayableItem?
     
     @State var isPlaying : Bool = false
@@ -18,7 +20,6 @@ struct MusicPlayer: View {
     @State var currentTimeString: String = ""
     @State var durationTimeString: String = ""
 
-    private let playableList = MusicData.get ().playableList
     private let speechSynthesizerHandler = SpeechSynthesizerHandler ()
     @State private var musicPlayerObserver: MusicPlayerObserver?
 
@@ -31,7 +32,7 @@ struct MusicPlayer: View {
                     .fontWeight(.bold)
             }
             
-            List (playableList, id: \.self, selection: $selection) { playableItem in
+            List (playList, id: \.self, selection: $selection) { playableItem in
                 MusicItemRow (playableItem: playableItem)
                 }
             .onChange (of: selection) {
@@ -41,6 +42,7 @@ struct MusicPlayer: View {
                     }
                     playSelection (fromStart: true)
                     selection!.addObserver (observer: musicPlayerObserver!)
+                    selection!.printMetaData ()
                 }
             }
             
@@ -79,7 +81,6 @@ struct MusicPlayer: View {
                         setTimeStrings ()
                     }
                     .onChange (of: sliderValueTimer) {
-                        print ("OnChange sliderValueTimer")
                         setTimeStrings ()
                     }
                 Text (durationTimeString)
@@ -116,7 +117,7 @@ struct MusicPlayer: View {
         }
         
         if selection == nil {
-            selection = playableList[0]
+            selection = playList[0]
         }
         
         if fromStart {
@@ -136,13 +137,13 @@ struct MusicPlayer: View {
             var selectionIndex = selection!.id
             selectionIndex += 1
             
-            let count = playableList.count
+            let count = playList.count
             if selectionIndex >= count {
                 selectionIndex = 0
             }
             
             pauseSelection ()
-            selection = playableList[selectionIndex]
+            selection = playList[selectionIndex]
         } else {
             print ("Selection is nil")
         }
@@ -203,6 +204,7 @@ class MusicPlayerObserver: PlayableObserver {
 
 
 #Preview {
-    MusicPlayer()
+    let attribute = attributeList[0]
+    return MusicPlayer (playList: attribute.playList)
 }
 

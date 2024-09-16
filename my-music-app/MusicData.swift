@@ -8,19 +8,9 @@
 import Foundation
 import MediaPlayer
 
-@Observable
 class MusicData {
-    static let s_musicData = MusicData ()
-    
-    var playableList: [PlayableItem]
-    
-    private init () {
-        playableList = loadListFromAppBundle ()
-    }
-    
-    static func get () -> MusicData {
-        return s_musicData
-    }
+    static var resourcePlayableList: [PlayableItem] = extractMusicItemsFromSimulatorResourceBundle ()
+    static var songPlayableList: [PlayableItem] = extractMusicItemsFromUserLibrary ()
 }
 
 let suffixList = ["m4a", "mp3"]
@@ -75,16 +65,4 @@ func extractMusicItemsFromUserLibrary () -> [PlayableItem] {
         }
     }
     return playableList
-}
-
-func loadListFromAppBundle () -> [PlayableItem] {
-    
-#if targetEnvironment(simulator)
-    print ("Running in simulator")
-    return extractMusicItemsFromSimulatorResourceBundle ()
-    
-#else
-    print ("Running on device")
-    return extractMusicItemsFromUserLibrary ()
-#endif
 }

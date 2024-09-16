@@ -11,12 +11,10 @@ import AVKit
 @main
 struct my_music_appApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    @State private var musicData = MusicData.get ()
     
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment (musicData)
         }
     }
     

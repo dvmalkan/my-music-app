@@ -18,7 +18,7 @@ struct ContentView: View {
         NavigationSplitView {
             List (attributeList) { attribute in
                 NavigationLink {
-                    MusicPlayer ()
+                    MusicPlayer (playList: attribute.playList)
                 } label: {
                     AttributeRow (attribute: attribute)
                 }

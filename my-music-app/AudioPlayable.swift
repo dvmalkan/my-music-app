@@ -93,19 +93,4 @@ class AudioPlayable: PlayableItem {
         audioPlayer?.delegate = audioPlayerHandler
     }
 
-    func printMetaData () {
-        let musicFileURL = Bundle.main.url (forResource: name, withExtension: suffix)
-        if musicFileURL == nil {
-            print ("Metadata fail")
-            return
-        }
-        
-        let asset = AVAsset (url: musicFileURL!)
-        let metadata = asset.metadata
-        
-        print ("**** Printing meta data")
-        for item in metadata {
-            print ("metadata item = \(item)")
-        }
-    }
 }

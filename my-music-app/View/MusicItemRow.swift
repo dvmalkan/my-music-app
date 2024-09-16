@@ -16,7 +16,7 @@ struct MusicItemRow: View {
 }
 
 #Preview {
-    let playableList = MusicData.get ().playableList
-    let playableItem = playableList[0]
-    return MusicItemRow (playableItem: playableItem)
+    let attribute = attributeList[0]
+    let playList = attribute.playList
+    return MusicItemRow (playableItem: playList[0])
 }

@@ -21,4 +21,21 @@ class MediaPlayable: AudioPlayable {
         super.init (id: id, name: name, suffix: "")
     }
     
+    override func printMetaData () {
+        guard let url = self.url else {
+            print ("URL for Metadata fail")
+            return
+        }
+        
+        let asset = AVAsset (url: url)
+        // let metadata = asset.metadata
+        let metadata = asset.commonMetadata
+        
+        print ("**** Printing common meta data")
+        for item in metadata {
+            if let value = item.value {
+                print("\(String(describing: item.commonKey?.rawValue)): \(value)")
+            }
+        }
+    }
 }
