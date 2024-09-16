@@ -204,7 +204,7 @@ class MusicPlayerObserver: PlayableObserver {
 
 
 #Preview {
-    let attribute = attributeList[0]
-    return MusicPlayer (playList: attribute.playList)
+    let playableSource = playableSourceList[0]
+    return MusicPlayer (playList: playableSource.playList)
 }
 

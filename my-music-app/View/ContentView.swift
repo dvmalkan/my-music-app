@@ -16,15 +16,15 @@ struct ContentView: View {
         Spacer ()
         
         NavigationSplitView {
-            List (attributeList) { attribute in
+            List (playableSourceList) { playableSource in
                 NavigationLink {
-                    MusicPlayer (playList: attribute.playList)
+                    MusicPlayer (playList: playableSource.playList)
                 } label: {
-                    AttributeRow (attribute: attribute)
+                    PlayableSourceRow (playableSource: playableSource)
                 }
             }
         } detail: {
-            Text ("Select an item")
+            Text ("Select a playable source")
         }
     }
 }
