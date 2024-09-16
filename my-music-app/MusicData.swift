@@ -9,14 +9,14 @@ import Foundation
 import MediaPlayer
 
 class MusicData {
-    static var resourcePlayableList: [PlayableItem] = extractMusicItemsFromSimulatorResourceBundle ()
-    static var songPlayableList: [PlayableItem] = extractMusicItemsFromUserLibrary ()
+    static var resourcePlayableList: [Playable] = extractMusicItemsFromSimulatorResourceBundle ()
+    static var songPlayableList: [Playable] = extractMusicItemsFromUserLibrary ()
 }
 
 let suffixList = ["m4a", "mp3"]
 
-func extractMusicItemsFromSimulatorResourceBundle () -> [PlayableItem] {
-    var playableList = [PlayableItem] ()
+func extractMusicItemsFromSimulatorResourceBundle () -> [Playable] {
+    var playableList = [Playable] ()
     
     let fm = FileManager.default
     let path = Bundle.main.resourcePath!
@@ -29,8 +29,9 @@ func extractMusicItemsFromSimulatorResourceBundle () -> [PlayableItem] {
             for suffix in suffixList {
                 if (item.hasSuffix (suffix)) {
                     let name = (item as NSString).deletingPathExtension
-                    let playableItem = AudioPlayable (id:id, name:name, suffix: suffix)
-                    playableList.append (playableItem)
+                    let embeddedPlayableItem = EmbeddedPlayableItem (id:id, name:name, suffix: suffix)
+                    let playable = Playable (playableItem: embeddedPlayableItem)
+                    playableList.append (playable)
                     print ("**** Found \(item)")
                     id += 1
                     break   // item with one of the suffix in suffixList found. Break out of the suffix loop. Go to next item
@@ -42,8 +43,8 @@ func extractMusicItemsFromSimulatorResourceBundle () -> [PlayableItem] {
     return playableList
 }
 
-func extractMusicItemsFromUserLibrary () -> [PlayableItem] {
-    var playableList = [PlayableItem] ()
+func extractMusicItemsFromUserLibrary () -> [Playable] {
+    var playableList = [Playable] ()
     
     do {
         // let songs = MPMediaQuery.songs ()
@@ -59,8 +60,9 @@ func extractMusicItemsFromUserLibrary () -> [PlayableItem] {
         var id = 0
         for item in items! {
             let name = item.title
-            let mediaPlayable = MediaPlayable (id:id, name:name!, mediaItem: item)
-            playableList.append (mediaPlayable)
+            let userLibraryPlayableItem = UserLibraryPlayableItem (id:id, name:name!, mediaItem: item)
+            let playable = Playable (playableItem: userLibraryPlayableItem)
+            playableList.append (playable)
             id += 1
         }
     }

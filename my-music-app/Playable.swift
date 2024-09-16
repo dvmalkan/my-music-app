@@ -6,32 +6,34 @@
 //
 
 import Foundation
+import AVKit
 
-/// A protocol that represents a music/audio item that can be played.
-protocol Playable {
-    func play ()
-    func playAt (atTime: Double)
-    func isPlaying () -> Bool
-    func pause ()
-    func stop ()
-    func getDuration () -> TimeInterval
-    func getCurrentTime () -> TimeInterval
-}
-
-/// A base class that represents a music/audio item
+/// A Playable consists of a PlayableItem that can be played.
 /// The observations mechanism implementation is based on: https://www.swiftbysundell.com/articles/observers-in-swift-part-1/
 /// Essentially we have created our own observations (or state changed propagation) mechanism, since we want to call a function of the observer
-/// when the 'PlayableItem" finishes playing (as represented by the var finishedPlaying) rather than just send a generic update to the observer's view.
-/// At some point, we can generalize the implementation into a set of macros (TBD).
-class PlayableItem : Playable, Hashable, Identifiable {
-    let id: Int
-    let name: String
+/// when the 'Playable" finishes playing (as represented by the var finishedPlaying) rather than just send a generic update to the observer's view.
+/// At some point, we can generalize the implementation into a set of macros (TBD), or maybe use the Notification mechanism
+class Playable: Hashable, Identifiable {
+    var playableItem: PlayableItem
     
-    // URL is a readonly computed property, that sub-types are expected to implement
-    var url: URL? {
-       return nil
+    private var audioPlayer: AVAudioPlayer? = nil
+    private var audioPlayerHandler: AudioPlayerHandler? = nil
+    
+    static private var currentAudioPlayer: AVAudioPlayer? = nil
+    
+    var id: Int { playableItem.id }
+    var name: String { playableItem.name }
+    
+    // To conform with Equatable protocol
+    static func == (lhs: Playable, rhs: Playable) -> Bool {
+        return lhs.id == rhs.id
     }
 
+    // To conform with Hashable protocol
+    func hash (into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
+    
     var finishedPlaying: Bool = false {
         didSet {
             if finishedPlaying {
@@ -43,54 +45,81 @@ class PlayableItem : Playable, Hashable, Identifiable {
     // Part of the observations mechanism.
     private var observerList = [ObjectIdentifier : Observer] ()
 
-    init (id idIn: Int, name: String) {
-        id = idIn
-        self.name = name
+    init (playableItem: PlayableItem) {
+        self.playableItem = playableItem
     }
     
-    // To conform with Equatable protocol
-    static func == (lhs: PlayableItem, rhs: PlayableItem) -> Bool {
-        return lhs.id == rhs.id
-    }
-
-    // To conform with Hashable protocol
-    func hash (into hasher: inout Hasher) {
-        hasher.combine(id)
+    private func getAudioPlayer () -> AVAudioPlayer? {
+        guard let url = playableItem.url else {
+            print ("URL not found")
+            return nil
+        }
+        return try! AVAudioPlayer (contentsOf: url)
     }
     
     func play () {
-        print ("Playable:play () not implemented by base class PlayableItem")
+        if audioPlayer == nil {
+            audioPlayer = getAudioPlayer()
+        }
+        
+        if Playable.currentAudioPlayer != nil && audioPlayer != Playable.currentAudioPlayer {
+            Playable.currentAudioPlayer!.stop ()
+        }
+        
+        audioPlayer!.prepareToPlay ()
+        audioPlayer!.play ()
+        
+        audioPlayerHandler = AudioPlayerHandler (audioPlayable: self)
+        finishedPlaying = false
+        
+        Playable.currentAudioPlayer = audioPlayer
     }
+    
     func playAt (atTime: Double) {
-        print ("Playable:playAt () not implemented by base class PlayableItem")
+        if audioPlayer != nil {
+            audioPlayer!.currentTime = atTime
+        }
     }
-    func isPlaying () -> Bool {
-        print ("Playable:isPlaying () not implemented by base class PlayableItem")
-        return false
+    
+    func isPlaying() -> Bool {
+        return audioPlayer != nil && audioPlayer!.isPlaying
     }
+    
     func pause () {
-        print ("Playable:pause () not implemented by base class PlayableItem")
+        if audioPlayer != nil {
+            audioPlayer!.pause ()
+        }
     }
+    
     func stop () {
-        print ("Playable:stop () not implemented by base class PlayableItem")
+        if audioPlayer != nil {
+            audioPlayer!.stop ()
+        }
     }
-    func getDuration () -> TimeInterval {
-        print ("Playable:getDuration () not implemented by base class PlayableItem")
-        return 0
-    }
-    func getCurrentTime () -> TimeInterval {
-        print ("Playable:getCurrentTime () not implemented by base class PlayableItem")
+    
+    func getDuration() -> TimeInterval {
+        if audioPlayer != nil {
+            return audioPlayer!.duration
+        }
         return 0
     }
     
-    func printMetaData () {
-        print ("No metadata")
+    func getCurrentTime () -> TimeInterval {
+        if audioPlayer != nil {
+            return audioPlayer!.currentTime
+        }
+        return 0
+    }
+    
+    func registerHandler (audioPlayerHandler: AudioPlayerHandler) {
+        audioPlayer?.delegate = audioPlayerHandler
     }
 
 }
 
+
 // Part of the Observations mechanism
-private extension PlayableItem {
+private extension Playable {
     struct Observer {
         weak var playableObserver: PlayableObserver?
     }
@@ -107,7 +136,8 @@ private extension PlayableItem {
     }
 }
     
-extension PlayableItem {
+extension Playable {
+    
     func addObserver (observer: PlayableObserver) {
         let id = ObjectIdentifier (observer)
         observerList[id] = Observer (playableObserver: observer)

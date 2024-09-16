@@ -9,9 +9,9 @@ import SwiftUI
 import AVKit
 
 struct MusicPlayer: View {
-    let playList: [PlayableItem]
+    let playList: [Playable]
     
-    @State private var selection: PlayableItem?
+    @State private var selection: Playable?
     
     @State var isPlaying : Bool = false
 
@@ -32,8 +32,8 @@ struct MusicPlayer: View {
                     .fontWeight(.bold)
             }
             
-            List (playList, id: \.self, selection: $selection) { playableItem in
-                MusicItemRow (playableItem: playableItem)
+            List (playList, id: \.self, selection: $selection) { playable in
+                PlayableRow (playable: playable)
                 }
             .onChange (of: selection) {
                 if selection != nil {
@@ -42,7 +42,7 @@ struct MusicPlayer: View {
                     }
                     playSelection (fromStart: true)
                     selection!.addObserver (observer: musicPlayerObserver!)
-                    selection!.printMetaData ()
+                    selection!.playableItem.printMetaData ()
                 }
             }
             

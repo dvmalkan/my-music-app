@@ -11,10 +11,10 @@ import AVFoundation
 
 /// The AudioPlayerHandler's only job is to detect when an AVAudioPlayer finishes playing. We need to know this, to start playing the next music item.
 class AudioPlayerHandler: NSObject, AVAudioPlayerDelegate {
-    var audioPlayable: AudioPlayable
+    var audioPlayable: Playable
 
-    init (audioPlayable audioPlayableIn: AudioPlayable) {
-        audioPlayable = audioPlayableIn
+    init (audioPlayable: Playable) {
+        self.audioPlayable = audioPlayable
         super.init ()
         
         audioPlayable.registerHandler (audioPlayerHandler: self)

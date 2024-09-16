@@ -10,7 +10,7 @@ import Foundation
 struct Attribute: Identifiable {
     let id: Int
     let name: String
-    let playList: [PlayableItem]
+    let playList: [Playable]
 }
 
 #if targetEnvironment(simulator)
@@ -19,7 +19,7 @@ let attributeList: [Attribute] =  [
 ]
 #else
 let attributeList: [Attribute] =  [
-    Attribute (id: 0, name: "Songs", playList: MusicData.songPlayableList),
+    Attribute (id: 0, name: "User Library", playList: MusicData.songPlayableList),
     Attribute (id: 1, name: "Embedded", playList: MusicData.resourcePlayableList),
     ]
 #endif

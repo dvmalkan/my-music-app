@@ -8,8 +8,8 @@
 import Foundation
 import MediaPlayer
 
-/// A Playable that is based on MPMediaItem.
-class MediaPlayable: AudioPlayable {
+/// A PlayableItem that represents an audio item in the user's media library (manually downloaded audio data)
+class UserLibraryPlayableItem: PlayableItem {
     var mediaItem: MPMediaItem
     
     override var url: URL? {
@@ -18,7 +18,7 @@ class MediaPlayable: AudioPlayable {
     
     init (id: Int, name: String, mediaItem mediaItemIn: MPMediaItem) {
         mediaItem = mediaItemIn
-        super.init (id: id, name: name, suffix: "")
+        super.init (id: id, name: name)
     }
     
     override func printMetaData () {

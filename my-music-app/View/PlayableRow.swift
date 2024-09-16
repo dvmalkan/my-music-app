@@ -7,16 +7,16 @@
 
 import SwiftUI
 
-struct MusicItemRow: View {
-    var playableItem: PlayableItem
+struct PlayableRow: View {
+    var playable: Playable
     
     var body: some View {
-        Text (playableItem.name)
+        Text (playable.name)
     }
 }
 
 #Preview {
     let attribute = attributeList[0]
     let playList = attribute.playList
-    return MusicItemRow (playableItem: playList[0])
+    return PlayableRow (playable: playList[0])
 }
