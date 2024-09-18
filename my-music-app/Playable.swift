@@ -49,6 +49,10 @@ class Playable: Hashable, Identifiable {
         self.playableItem = playableItem
     }
     
+    func filter (searchText: String) -> Bool {
+        return playableItem.filter(searchText: searchText)
+    }
+    
     private func getAudioPlayer () -> AVAudioPlayer? {
         guard let url = playableItem.url else {
             print ("URL not found")

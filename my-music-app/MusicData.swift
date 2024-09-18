@@ -9,13 +9,26 @@ import Foundation
 import MediaPlayer
 
 class MusicData {
-    static var resourcePlayableList: [Playable] = extractMusicItemsFromSimulatorResourceBundle ()
-    static var songPlayableList: [Playable] = extractMusicItemsFromUserLibrary ()
+#if targetEnvironment(simulator)
+    static var resourcePlayableList: [Playable]?
+#else
+    static var resourcePlayableList: [Playable]?
+    static var songPlayableList: [Playable]?
+#endif
+    
+    static func setup () {
+#if targetEnvironment(simulator)
+        resourcePlayableList = extractMusicItemsFromSimulatorResourceBundle ()
+#else
+        resourcePlayableList = extractMusicItemsFromSimulatorResourceBundle ()
+        songPlayableList = extractMusicItemsFromUserLibrary ()
+#endif
+    }
 }
 
 let suffixList = ["m4a", "mp3"]
 
-func extractMusicItemsFromSimulatorResourceBundle () -> [Playable] {
+private func extractMusicItemsFromSimulatorResourceBundle () -> [Playable] {
     var playableList = [Playable] ()
     
     let fm = FileManager.default
@@ -32,7 +45,6 @@ func extractMusicItemsFromSimulatorResourceBundle () -> [Playable] {
                     let embeddedPlayableItem = EmbeddedPlayableItem (id:id, name:name, suffix: suffix)
                     let playable = Playable (playableItem: embeddedPlayableItem)
                     playableList.append (playable)
-                    print ("**** Found \(item)")
                     id += 1
                     break   // item with one of the suffix in suffixList found. Break out of the suffix loop. Go to next item
                 }
@@ -43,7 +55,7 @@ func extractMusicItemsFromSimulatorResourceBundle () -> [Playable] {
     return playableList
 }
 
-func extractMusicItemsFromUserLibrary () -> [Playable] {
+private func extractMusicItemsFromUserLibrary () -> [Playable] {
     var playableList = [Playable] ()
     
     do {

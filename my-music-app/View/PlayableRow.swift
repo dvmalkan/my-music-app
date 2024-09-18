@@ -16,7 +16,7 @@ struct PlayableRow: View {
 }
 
 #Preview {
-    let playableSource = playableSourceList[0]
-    let playList = playableSource.playList
-    return PlayableRow (playable: playList[0])
+    let playableSource = PlayableSource.playableSourceList![0]
+    let playList = playableSource.playables
+    return PlayableRow (playable: playList![0])
 }

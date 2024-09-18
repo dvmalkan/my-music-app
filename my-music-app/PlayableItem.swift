@@ -11,7 +11,8 @@ import Foundation
 class PlayableItem : Hashable, Identifiable {
     let id: Int
     let name: String
-    
+    var metadata: Metadata?
+
     // URL is a readonly computed property, that sub-types are expected to implement
     var url: URL? {
        return nil
@@ -33,7 +34,16 @@ class PlayableItem : Hashable, Identifiable {
         hasher.combine(id)
     }
     
-    func printMetaData () {
-        print ("No metadata")
+    func filter (searchText: String) -> Bool {
+        return name.localizedCaseInsensitiveContains (searchText)
+    }
+
+    func printMetadata () {
+        guard let metadata = self.metadata else {
+            print ("MetadataDict not loaded for item \(self.name)")
+            return
+        }
+            
+        metadata.printData ()
     }
 }

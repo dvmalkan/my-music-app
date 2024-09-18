@@ -9,7 +9,7 @@ import SwiftUI
 import AVKit
 
 struct MusicPlayer: View {
-    let playList: [Playable]
+    let playables: [Playable]
     
     @State private var selection: Playable?
     
@@ -22,69 +22,72 @@ struct MusicPlayer: View {
 
     private let speechSynthesizerHandler = SpeechSynthesizerHandler ()
     @State private var musicPlayerObserver: MusicPlayerObserver?
+    
+    @State private var searchText: String = "agent"
 
     var body: some View {
 
-        VStack {
-            HStack {
-                Text ("Play")
-                    .font (.system (size: 45))
-                    .fontWeight(.bold)
-            }
-            
-            List (playList, id: \.self, selection: $selection) { playable in
-                PlayableRow (playable: playable)
+        NavigationStack {
+            VStack {
+                Text ("Songs: \(searchText)")
+                    .font (.title)
+
+                List (filteredPlayables, id:\.self, selection: $selection) { playable in
+                        PlayableRow (playable: playable)
                 }
-            .onChange (of: selection) {
-                if selection != nil {
-                    if musicPlayerObserver == nil {
-                        musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
+                .onChange (of: selection) {
+                    print ("OnChange")
+                    if selection != nil {
+                        if musicPlayerObserver == nil {
+                            musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
+                        }
+                        playSelection (fromStart: true)
+                        selection!.addObserver (observer: musicPlayerObserver!)
+                        selection!.playableItem.printMetadata ()
                     }
-                    playSelection (fromStart: true)
-                    selection!.addObserver (observer: musicPlayerObserver!)
-                    selection!.playableItem.printMetaData ()
                 }
-            }
-            
-            HStack {
-                Spacer ()
-                Button (action: {
-                    if isPlaying {
-                        pauseSelection ()
-                    } else {
-                        playSelection (fromStart: false)
+                .searchable (text: $searchText)
+
+                HStack {
+                    Spacer ()
+                    Button (action: {
+                        if isPlaying {
+                            pauseSelection ()
+                        } else {
+                            playSelection (fromStart: false)
+                        }
+                    }) {
+                        Image (systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                            .resizable()
+                            .frame (width: 50, height: 50)
                     }
-                }) {
-                    Image (systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .resizable()
-                        .frame (width: 50, height: 50)
+                    Button (action: {
+                        playNext ()
+                    }) {
+                        Image (systemName: "forward.circle.fill")
+                            .resizable ()
+                            .frame (width: 50, height: 50)
+                    }
+                    Spacer ()
                 }
-                Button (action: {
-                    playNext ()
-                }) {
-                    Image (systemName: "forward.circle.fill")
-                        .resizable ()
-                        .frame (width: 50, height: 50)
+                HStack {
+                    Text (currentTimeString)
+                        .padding ()
+                    MusicPlayerProgressBar (getSliderValue: getSliderValue, sliderValueUser: $sliderValueUser, sliderValueTimer: $sliderValueTimer, isPlaying: $isPlaying)
+                        .padding ()
+                        .onChange (of: sliderValueUser) {
+                            let duration = getDuration ()
+                            let atTime = duration * Double (sliderValueUser)
+                            
+                            playAt (atTime: atTime)
+                            setTimeStrings ()
+                        }
+                        .onChange (of: sliderValueTimer) {
+                            setTimeStrings ()
+                        }
+                    Text (durationTimeString)
+                        .padding ()
                 }
-                Spacer ()
-            }
-            HStack {
-                Text (currentTimeString)
-                    .padding ()
-                MusicPlayerProgressBar (getSliderValue: getSliderValue, sliderValueUser: $sliderValueUser, sliderValueTimer: $sliderValueTimer, isPlaying: $isPlaying)
-                    .padding ()
-                    .onChange (of: sliderValueUser) {
-                        let duration = getDuration ()
-                        let atTime = duration * Double (sliderValueUser)
-                        
-                        playAt (atTime: atTime)
-                        setTimeStrings ()
-                    }
-                    .onChange (of: sliderValueTimer) {
-                        setTimeStrings ()
-                    }
-                Text (durationTimeString)
-                    .padding ()
             }
         }
         .onDisappear {
@@ -94,6 +97,14 @@ struct MusicPlayer: View {
             selection = nil
         }
     }
+    
+    var filteredPlayables: [Playable] {
+            if searchText.isEmpty {
+                return playables
+            } else {
+                return playables.filter { $0.filter (searchText: searchText) }
+            }
+        }
     
     private func setTimeStrings () {
         let formatter = DateComponentsFormatter ()
@@ -116,19 +127,23 @@ struct MusicPlayer: View {
             selection!.stop ()
         }
         
-        if selection == nil {
-            selection = playList[0]
+        if selection == nil && playables.count > 0 {
+            selection = playables[0]
         }
         
+        guard let selection = selection else {
+            return
+        }
+            
         if fromStart {
-            selection!.playAt(atTime: 0.0)
+            selection.playAt(atTime: 0.0)
         }
             
         if getCurrentTime () == 0 {
-            speechSynthesizerHandler.speak (text: "Playing \(selection!.name)")
+            speechSynthesizerHandler.speak (text: "Playing \(selection.name)")
         }
 
-        selection!.play ()
+        selection.play ()
         updateIsPlaying ()
     }
     
@@ -137,13 +152,13 @@ struct MusicPlayer: View {
             var selectionIndex = selection!.id
             selectionIndex += 1
             
-            let count = playList.count
+            let count = playables.count
             if selectionIndex >= count {
                 selectionIndex = 0
             }
             
             pauseSelection ()
-            selection = playList[selectionIndex]
+            selection = playables[selectionIndex]
         } else {
             print ("Selection is nil")
         }
@@ -204,7 +219,7 @@ class MusicPlayerObserver: PlayableObserver {
 
 
 #Preview {
-    let playableSource = playableSourceList[0]
-    return MusicPlayer (playList: playableSource.playList)
+    let playableSource = PlayableSource.playableSourceList![0]
+    return MusicPlayer (playables: playableSource.playables!)
 }
 

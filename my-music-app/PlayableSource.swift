@@ -14,16 +14,21 @@ import Foundation
 struct PlayableSource: Identifiable {
     let id: Int
     let name: String
-    let playList: [Playable]
-}
+    let playables: [Playable]?
+    
+    static var playableSourceList: [PlayableSource]?
 
+    static func setupPlayableSourceList () {
 #if targetEnvironment(simulator)
-let playableSourceList: [PlayableSource] =  [
-    PlayableSource (id: 0, name: "Embedded", playList: MusicData.resourcePlayableList),
-]
+        playableSourceList =  [
+            PlayableSource (id: 0, name: "Embedded", playables: MusicData.resourcePlayableList),
+        ]
 #else
-let playableSourceList: [PlayableSource] =  [
-    PlayableSource (id: 0, name: "User Library", playList: MusicData.songPlayableList),
-    PlayableSource (id: 1, name: "Embedded", playList: MusicData.resourcePlayableList),
-    ]
+        playableSourceList =  [
+            PlayableSource (id: 0, name: "User Library", playables: MusicData.songPlayableList),
+            PlayableSource (id: 1, name: "Embedded", playables: MusicData.resourcePlayableList),
+        ]
 #endif
+    }
+    
+}

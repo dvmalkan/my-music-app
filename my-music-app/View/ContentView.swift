@@ -9,22 +9,21 @@ import SwiftUI
 
 
 struct ContentView: View {
+
     var body: some View {
-        Text ("Songs List")
+        Text ("yo..play")
             .font (.title)
         
         Spacer ()
         
-        NavigationSplitView {
-            List (playableSourceList) { playableSource in
+        NavigationStack {
+            List (PlayableSource.playableSourceList!) { playableSource in
                 NavigationLink {
-                    MusicPlayer (playList: playableSource.playList)
+                    MusicPlayer (playables: playableSource.playables!)
                 } label: {
                     PlayableSourceRow (playableSource: playableSource)
                 }
             }
-        } detail: {
-            Text ("Select a playable source")
         }
     }
 }

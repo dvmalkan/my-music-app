@@ -16,5 +16,5 @@ struct PlayableSourceRow : View {
 }
 
 #Preview {
-    PlayableSourceRow (playableSource: playableSourceList[0])
+    PlayableSourceRow (playableSource: PlayableSource.playableSourceList![0])
 }
