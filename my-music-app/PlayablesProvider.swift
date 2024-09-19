@@ -33,11 +33,29 @@ class PlayablesProvider {
     
     func updateCurrentPlayables () {
         if filterText.count > 0 {
-            currentPlayables = masterPlayables.filter { $0.filter (searchText: filterText) }
+            currentPlayables = masterPlayables.filter {
+                if $0.name.contains (filterText) {
+                    return true
+                }
+                
+                guard let metadata = $0.playableItem.metadata else {
+                    return false
+                }
+                for (_, value) in metadata.metadataDict {
+                    print ("value is \(value)")
+                        if value.localizedCaseInsensitiveContains (filterText) {
+                        return true
+                    }
+                }
+                
+                return false
+            }
         }
         else {
             currentPlayables = masterPlayables
         }
+        
+        updateSelectionIds ()
         
     }
     
