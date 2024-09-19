@@ -9,7 +9,7 @@ import SwiftUI
 import AVKit
 
 struct MusicPlayer: View {
-    let playables: [Playable]
+    let playablesProvider: PlayablesProvider
     
     @State private var selection: Playable?
     
@@ -23,17 +23,30 @@ struct MusicPlayer: View {
     private let speechSynthesizerHandler = SpeechSynthesizerHandler ()
     @State private var musicPlayerObserver: MusicPlayerObserver?
     
-    @State private var searchText: String = "agent"
+    @State private var searchText: String = ""
 
+    init (playablesProvider: PlayablesProvider) {
+        print ("Initializing MusicPlayer")
+        self.playablesProvider = playablesProvider
+        playablesProvider.filterText = searchText
+        
+        print ("Count = \(playablesProvider.currentPlayables.count)")
+    }
+    
     var body: some View {
 
         NavigationStack {
             VStack {
                 Text ("Songs: \(searchText)")
                     .font (.title)
-
-                List (filteredPlayables, id:\.self, selection: $selection) { playable in
-                        PlayableRow (playable: playable)
+                
+                List (playablesProvider.currentPlayables, id:\.self, selection: $selection) { playable in
+                    PlayableRow (playable: playable)
+                }
+                .searchable (text: $searchText)
+                .onChange (of: searchText) {
+                    print ("Search text changed")
+                    playablesProvider.filterText = searchText
                 }
                 .onChange (of: selection) {
                     print ("OnChange")
@@ -46,7 +59,6 @@ struct MusicPlayer: View {
                         selection!.playableItem.printMetadata ()
                     }
                 }
-                .searchable (text: $searchText)
 
                 HStack {
                     Spacer ()
@@ -98,6 +110,7 @@ struct MusicPlayer: View {
         }
     }
     
+    /*
     var filteredPlayables: [Playable] {
             if searchText.isEmpty {
                 return playables
@@ -105,6 +118,7 @@ struct MusicPlayer: View {
                 return playables.filter { $0.filter (searchText: searchText) }
             }
         }
+     */
     
     private func setTimeStrings () {
         let formatter = DateComponentsFormatter ()
@@ -127,6 +141,7 @@ struct MusicPlayer: View {
             selection!.stop ()
         }
         
+        let playables = playablesProvider.currentPlayables
         if selection == nil && playables.count > 0 {
             selection = playables[0]
         }
@@ -136,7 +151,7 @@ struct MusicPlayer: View {
         }
             
         if fromStart {
-            selection.playAt(atTime: 0.0)
+            selection.playAt (atTime: 0.0)
         }
             
         if getCurrentTime () == 0 {
@@ -149,16 +164,17 @@ struct MusicPlayer: View {
     
     func playNext () {
         if selection != nil {
-            var selectionIndex = selection!.id
-            selectionIndex += 1
+            var selectionId = selection!.selectionId
+            selectionId += 1
             
+            let playables = playablesProvider.currentPlayables
             let count = playables.count
-            if selectionIndex >= count {
-                selectionIndex = 0
+            if selectionId >= count {
+                selectionId = 0
             }
             
             pauseSelection ()
-            selection = playables[selectionIndex]
+            selection = playables[selectionId]
         } else {
             print ("Selection is nil")
         }
@@ -219,7 +235,7 @@ class MusicPlayerObserver: PlayableObserver {
 
 
 #Preview {
-    let playableSource = PlayableSource.playableSourceList![0]
-    return MusicPlayer (playables: playableSource.playables!)
+    let playableSource = PlayableSource.playableSources![0]
+    return MusicPlayer (playablesProvider: PlayablesProvider (masterPlayables: playableSource.playables!))
 }
 

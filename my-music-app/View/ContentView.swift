@@ -17,9 +17,9 @@ struct ContentView: View {
         Spacer ()
         
         NavigationStack {
-            List (PlayableSource.playableSourceList!) { playableSource in
+            List (PlayableSource.playableSources!) { playableSource in
                 NavigationLink {
-                    MusicPlayer (playables: playableSource.playables!)
+                    MusicPlayer (playablesProvider: PlayablesProvider (masterPlayables: playableSource.playables!))
                 } label: {
                     PlayableSourceRow (playableSource: playableSource)
                 }

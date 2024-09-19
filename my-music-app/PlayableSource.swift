@@ -16,19 +16,19 @@ struct PlayableSource: Identifiable {
     let name: String
     let playables: [Playable]?
     
-    static var playableSourceList: [PlayableSource]?
+    static var playableSources: [PlayableSource]?
 
     static func setupPlayableSourceList () {
 #if targetEnvironment(simulator)
-        playableSourceList =  [
-            PlayableSource (id: 0, name: "Embedded", playables: MusicData.resourcePlayableList),
-        ]
+    playableSources =  [
+        PlayableSource (id: 0, name: "Embedded", playables: MusicData.embeddedPlayableList),
+    ]
 #else
-        playableSourceList =  [
-            PlayableSource (id: 0, name: "User Library", playables: MusicData.songPlayableList),
-            PlayableSource (id: 1, name: "Embedded", playables: MusicData.resourcePlayableList),
-        ]
+    playableSources =  [
+        PlayableSource (id: 0, name: "User Library", playables: MusicData.userLibraryPlayableList),
+        PlayableSource (id: 1, name: "Embedded", playables: MusicData.embeddedPlayableList),
+    ]
 #endif
-    }
+}
     
 }

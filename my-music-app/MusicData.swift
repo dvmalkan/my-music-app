@@ -10,18 +10,18 @@ import MediaPlayer
 
 class MusicData {
 #if targetEnvironment(simulator)
-    static var resourcePlayableList: [Playable]?
+    static var embeddedPlayableList: [Playable]?
 #else
-    static var resourcePlayableList: [Playable]?
-    static var songPlayableList: [Playable]?
+    static var embeddedPlayableList: [Playable]?
+    static var userLibraryPlayableList: [Playable]?
 #endif
     
     static func setup () {
 #if targetEnvironment(simulator)
-        resourcePlayableList = extractMusicItemsFromSimulatorResourceBundle ()
+        embeddedPlayableList = extractMusicItemsFromSimulatorResourceBundle ()
 #else
-        resourcePlayableList = extractMusicItemsFromSimulatorResourceBundle ()
-        songPlayableList = extractMusicItemsFromUserLibrary ()
+        embeddedPlayableList = extractMusicItemsFromSimulatorResourceBundle ()
+        userLibraryPlayableList = extractMusicItemsFromUserLibrary ()
 #endif
     }
 }

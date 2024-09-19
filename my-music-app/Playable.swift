@@ -15,7 +15,8 @@ import AVKit
 /// At some point, we can generalize the implementation into a set of macros (TBD), or maybe use the Notification mechanism
 class Playable: Hashable, Identifiable {
     var playableItem: PlayableItem
-    
+    var selectionId: Int = 0
+
     private var audioPlayer: AVAudioPlayer? = nil
     private var audioPlayerHandler: AudioPlayerHandler? = nil
     
