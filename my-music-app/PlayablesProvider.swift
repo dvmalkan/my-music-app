@@ -23,6 +23,14 @@ class PlayablesProvider {
         currentPlayables = masterPlayables
     }
     
+    private func updateSelectionIds () {
+        var selectionId = 0
+        for playable in currentPlayables {
+            playable.selectionId = selectionId
+            selectionId += 1
+        }
+    }
+    
     func updateCurrentPlayables () {
         if filterText.count > 0 {
             currentPlayables = masterPlayables.filter { $0.filter (searchText: filterText) }
@@ -31,10 +39,10 @@ class PlayablesProvider {
             currentPlayables = masterPlayables
         }
         
-        var selectionId = 0
-        for playable in currentPlayables {
-            playable.selectionId = selectionId
-            selectionId += 1
-        }
+    }
+    
+    func shuffleCurrentPlayables () {
+        currentPlayables.shuffle ()
+        updateSelectionIds()
     }
 }

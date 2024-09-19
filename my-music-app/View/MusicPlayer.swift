@@ -19,6 +19,7 @@ struct MusicPlayer: View {
     @State var sliderValueTimer: Float = 0
     @State var currentTimeString: String = ""
     @State var durationTimeString: String = ""
+    @State var refresh: Bool = false
 
     private let speechSynthesizerHandler = SpeechSynthesizerHandler ()
     @State private var musicPlayerObserver: MusicPlayerObserver?
@@ -61,6 +62,15 @@ struct MusicPlayer: View {
                 }
 
                 HStack {
+                    Spacer ()
+                    Button (action: {
+                        shuffle ()
+                        refresh.toggle ()
+                    }) {
+                        Image (systemName: "shuffle.circle.fill")
+                            .resizable ()
+                            .frame (width: 50, height: 50)
+                    }
                     Spacer ()
                     Button (action: {
                         if isPlaying {
@@ -110,16 +120,6 @@ struct MusicPlayer: View {
         }
     }
     
-    /*
-    var filteredPlayables: [Playable] {
-            if searchText.isEmpty {
-                return playables
-            } else {
-                return playables.filter { $0.filter (searchText: searchText) }
-            }
-        }
-     */
-    
     private func setTimeStrings () {
         let formatter = DateComponentsFormatter ()
         
@@ -160,6 +160,10 @@ struct MusicPlayer: View {
 
         selection.play ()
         updateIsPlaying ()
+    }
+    
+    func shuffle () {
+        playablesProvider.shuffleCurrentPlayables ()
     }
     
     func playNext () {
