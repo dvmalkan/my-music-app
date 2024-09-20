@@ -27,7 +27,6 @@ struct MusicPlayer: View {
     @State private var searchText: String = ""
 
     init (playablesProvider: PlayablesProvider) {
-        print ("Initializing MusicPlayer")
         self.playablesProvider = playablesProvider
         playablesProvider.filterText = searchText
         
@@ -36,28 +35,29 @@ struct MusicPlayer: View {
     
     var body: some View {
 
-        NavigationStack {
-            VStack {
-                Text ("Songs: \(searchText)")
-                    .font (.title)
-                
-                List (playablesProvider.currentPlayables, id:\.self, selection: $selection) { playable in
-                    PlayableRow (playable: playable)
-                }
-                .searchable (text: $searchText)
-                .onChange (of: searchText) {
-                    print ("Search text changed")
-                    playablesProvider.filterText = searchText
-                }
-                .onChange (of: selection) {
-                    print ("OnChange")
-                    if selection != nil {
-                        if musicPlayerObserver == nil {
-                            musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
-                        }
+            NavigationStack {
+                VStack {
+                    Text ("Songs: \(searchText)")
+                        .font (.title)
+                    
+                    List (playablesProvider.currentPlayables, id:\.self, selection: $selection) { playable in
+                        PlayableRow (playable: playable)
+                    }
+                    .searchable (text: $searchText)
+                    .onChange (of: searchText) {
+                        print ("Search text changed")
+                        playablesProvider.filterText = searchText
+                    }
+                    .onChange (of: selection) {
+                        print ("OnChange")
+                        if selection != nil {
+                            if musicPlayerObserver == nil {
+                                musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
+                            }
                         playSelection (fromStart: true)
                         selection!.addObserver (observer: musicPlayerObserver!)
                         selection!.playableItem.printMetadata ()
+                        }
                     }
                 }
 
@@ -111,7 +111,6 @@ struct MusicPlayer: View {
                         .padding ()
                 }
             }
-        }
         .onDisappear {
             if selection != nil {
                 selection!.stop ()

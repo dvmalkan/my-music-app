@@ -10,9 +10,11 @@ import AVKit
 
 class Metadata {
     var metadataDict: [String:String]
+    var uiimage: UIImage?
     
-    init (metadataDict: [String:String]) {
+    init (metadataDict: [String:String], uiimage: UIImage?) {
         self.metadataDict = metadataDict
+        self.uiimage = uiimage
     }
     
     static func load (playables: [Playable]) async {
@@ -33,6 +35,7 @@ class Metadata {
         }
         
         var metadataDict = [String: String] ()
+        var uiimage: UIImage? = nil
         let asset = AVAsset (url: url)
         do {
             let assetMetadata = try await asset.load (.metadata)
@@ -42,7 +45,17 @@ class Metadata {
                     print ("Cannot get identifier")
                     continue
                 }
+                
                 let value = try await item.load (.value)
+                if identifier.rawValue == "id3/APIC" {
+                    guard let imageData = value as? Data else {
+                        print ("Cannot extract image from metadata")
+                        continue
+                    }
+                    uiimage = UIImage (data: imageData)
+                    continue
+                }
+                
                 metadataDict [identifier.rawValue] = (value as? NSString) as String?
             }
         }
@@ -51,7 +64,7 @@ class Metadata {
             return
         }
         
-        playableItem.metadata = Metadata (metadataDict: metadataDict)
+        playableItem.metadata = Metadata (metadataDict: metadataDict, uiimage: uiimage)
     }
     
     func printData () {

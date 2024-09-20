@@ -11,7 +11,20 @@ struct PlayableRow: View {
     var playable: Playable
     
     var body: some View {
-        Text (playable.name)
+        HStack (spacing: 3) {
+            playable.playableItem.getImage ()
+                .resizable ()
+                .frame (width: 40, height: 40)
+                .aspectRatio(contentMode: .fit)
+            VStack (alignment: .leading, spacing: 3) {
+                Text (playable.name)
+                    .foregroundColor (.primary)
+                    .font (.headline)
+                Text (playable.playableItem.getAlbum () ?? "")
+                    .foregroundColor (.secondary)
+                    .font (.subheadline)
+            }
+        }
     }
 }
 

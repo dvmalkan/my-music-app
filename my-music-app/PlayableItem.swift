@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 /// A base class that represents a music/audio item
 class PlayableItem : Hashable, Identifiable {
@@ -17,7 +18,6 @@ class PlayableItem : Hashable, Identifiable {
     var url: URL? {
        return nil
     }
-
 
     init (id idIn: Int, name: String) {
         id = idIn
@@ -36,6 +36,32 @@ class PlayableItem : Hashable, Identifiable {
     
     func filter (searchText: String) -> Bool {
         return name.localizedCaseInsensitiveContains (searchText)
+    }
+    
+    func getAlbum () -> String? {
+        guard let metadata = metadata else {
+            return nil
+        }
+        
+        guard let name = metadata.metadataDict["id3/TALB"] else {
+            return nil
+        }
+        
+        return name
+    }
+    
+    func getImage () -> Image {
+        let defaultImageName = "waveform"
+        
+        guard let metadata = metadata else {
+            return Image (systemName: defaultImageName)
+        }
+        
+        guard let uiimage = metadata.uiimage else {
+            return Image (systemName: defaultImageName)
+        }
+        
+        return Image (uiImage: uiimage)
     }
 
     func printMetadata () {
