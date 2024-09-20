@@ -154,7 +154,8 @@ struct MusicPlayer: View {
         }
             
         if getCurrentTime () == 0 {
-            speechSynthesizerHandler.speak (text: "Playing \(selection.name)")
+            speechSynthesizerHandler.speakInIndianEnglish (text: "Now Playing ")
+            speechSynthesizerHandler.speakInHindi (text: "\(selection.name)")
         }
 
         selection.play ()
