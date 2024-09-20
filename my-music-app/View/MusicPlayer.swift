@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AVKit
+import MediaPlayer
 
 struct MusicPlayer: View {
     let playablesProvider: PlayablesProvider
@@ -23,11 +24,11 @@ struct MusicPlayer: View {
 
     @State private var musicPlayerObserver: MusicPlayerObserver?
     
-    @State private var searchText: String = ""
+    @State private var filterText: String = " Agent , sample "
 
     init (playablesProvider: PlayablesProvider) {
         self.playablesProvider = playablesProvider
-        playablesProvider.filterText = searchText
+        playablesProvider.filterText = filterText
         playablesProvider.sortCurrentPlayables(sortOrder: sortOrder)
     }
     
@@ -35,15 +36,15 @@ struct MusicPlayer: View {
 
             NavigationStack {
                 VStack {
-                    Text ("Songs: \(searchText)")
+                    Text ("Songs: \(filterText)")
                         .font (.title)
                     
                     List (playablesProvider.currentPlayables, id:\.self, selection: $selection) { playable in
                         PlayableRow (playable: playable)
                     }
-                    .searchable (text: $searchText)
-                    .onChange (of: searchText) {
-                        playablesProvider.filterText = searchText
+                    .searchable (text: $filterText)
+                    .onChange (of: filterText) {
+                        playablesProvider.filterText = filterText
                     }
                     .onChange (of: selection) {
                         print ("OnChange")
@@ -176,6 +177,7 @@ struct MusicPlayer: View {
             
             pauseSelection ()
             selection = playables[selectionId]
+            
         } else {
             print ("Selection is nil")
         }
@@ -233,6 +235,21 @@ class MusicPlayerObserver: PlayableObserver {
     }
 
 }
+
+/*
+func setupNotificationView () {
+    var nowPlayingInfo = [String(), String()]
+    nowPlayingInfo[MPMediaItemPropertyTitle] = "song name"
+    nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = "album name"
+    nowPlayingInfo[MPMediaItemPropertyArtist] = "artist name"
+    nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = currentSongDuration
+    self.nowPlayingInfo?[MPMediaItemPropertyArtwork] = MPMediaItemArtwork (boundsSize: img.size, requestHandler: { (size) -> UIImage in return img
+    })
+    
+    
+    MPNowPlayingInfoCenter.default().nowPlayingInfo
+}
+ */
 
 #Preview {
     let playableSource = PlayableSource.playableSources![0]
