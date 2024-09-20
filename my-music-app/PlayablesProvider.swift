@@ -59,8 +59,15 @@ class PlayablesProvider {
         
     }
     
-    func shuffleCurrentPlayables () {
-        currentPlayables.shuffle ()
-        updateSelectionIds()
+    func sortCurrentPlayables (sortOrder: SortOrder) {
+        switch sortOrder {
+        case .Ascending:
+            currentPlayables = currentPlayables.sorted { $0.name.localizedCaseInsensitiveCompare ($1.name) == ComparisonResult.orderedAscending }
+        case .Descending:
+            currentPlayables = currentPlayables.sorted { $0.name.localizedCaseInsensitiveCompare ($1.name) == ComparisonResult.orderedDescending }
+        case .Shuffle:
+            currentPlayables.shuffle ()
+        }
+    updateSelectionIds ()
     }
 }

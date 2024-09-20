@@ -10,7 +10,7 @@ import AVKit
 
 @main
 struct my_music_appApp: App {
-    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @UIApplicationDelegateAdaptor (AppDelegate.self) var appDelegate
     
     var body: some Scene {
         WindowGroup {
@@ -21,23 +21,21 @@ struct my_music_appApp: App {
     /// AppDelegate
     /// Adapted from https://www.kodeco.com/books/swiftui-cookbook/v1.0/chapters/4-playing-audio-video-in-the-background-in-swiftui
     class AppDelegate: NSObject, UIApplicationDelegate {
-        func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
+        
+        // This method is called when the application finishes launching
+        func application (_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
             print ("In AppDelegate")
+            let audioSession = AVAudioSession.sharedInstance()
             do {
                 // try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers, .allowAirPlay])
-                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.allowAirPlay])
+                try audioSession.setCategory (.playback, mode: .default, options: [.allowAirPlay])
+                try audioSession.setActive (true)
+                
                 print("Playback OK")
             } catch {
                 print (error)
             }
 
-            do {
-                try AVAudioSession.sharedInstance ().setActive (true)
-                print("Session is Active")
-            } catch {
-                print (error)
-            }
-                
             MusicData.setup ()
             PlayableSource.setupPlayableSourceList ()
                 

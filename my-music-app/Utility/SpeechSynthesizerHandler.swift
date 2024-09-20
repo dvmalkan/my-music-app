@@ -11,9 +11,9 @@ import AVKit
 struct SpeechSynthesizerHandler {
     // define speechSynthersize as 'var' rather than 'let' to avoid 'Unable to list voice folder' error.
     // see: https://stackoverflow.com/questions/76776262/how-to-fix-av-speech-synthesizer-error-unable-to-list-voice-folder-even-after
-    private var speechSynthesizer = AVSpeechSynthesizer ()
+    static private var speechSynthesizer = AVSpeechSynthesizer ()
 
-    func speak (text: String, voice: AVSpeechSynthesisVoice?) {
+    static func speak (text: String, voice: AVSpeechSynthesisVoice?) {
         let filteredText = text.removeCharacters(from: "-()")
         let utterance = AVSpeechUtterance (string: filteredText)
         utterance.pitchMultiplier = 1.0
@@ -28,18 +28,18 @@ struct SpeechSynthesizerHandler {
         speechSynthesizer.speak(utterance)
     }
     
-    func speakInUSEnglish (text:String) {
+    static func speakInUSEnglish (text:String) {
         // let voice = AVSpeechSynthesisVoice (identifier: "com.apple.voice.compact.en-US.Samantha")
         let voice = AVSpeechSynthesisVoice (identifier: "com.apple.eloquence.en-US.Shelley")
         speak (text: text, voice: voice)
     }
     
-    func speakInIndianEnglish (text:String) {
+    static func speakInIndianEnglish (text:String) {
         let voice = AVSpeechSynthesisVoice (identifier: "com.apple.voice.compact.en-IN.Rishi")
         speak (text: text, voice: voice)
     }
 
-    func speakInHindi (text:String) {
+    static func speakInHindi (text:String) {
         let voice = AVSpeechSynthesisVoice (identifier: "com.apple.voice.compact.hi-IN.Lekha")
         speak (text: text, voice: voice)
     }

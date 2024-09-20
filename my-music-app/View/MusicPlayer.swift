@@ -19,9 +19,8 @@ struct MusicPlayer: View {
     @State var sliderValueTimer: Float = 0
     @State var currentTimeString: String = ""
     @State var durationTimeString: String = ""
-    @State var refresh: Bool = false
+    @State var sortOrder: SortOrder = SortOrder.Ascending
 
-    private let speechSynthesizerHandler = SpeechSynthesizerHandler ()
     @State private var musicPlayerObserver: MusicPlayerObserver?
     
     @State private var searchText: String = ""
@@ -29,8 +28,7 @@ struct MusicPlayer: View {
     init (playablesProvider: PlayablesProvider) {
         self.playablesProvider = playablesProvider
         playablesProvider.filterText = searchText
-        
-        print ("Count = \(playablesProvider.currentPlayables.count)")
+        playablesProvider.sortCurrentPlayables(sortOrder: sortOrder)
     }
     
     var body: some View {
@@ -45,7 +43,6 @@ struct MusicPlayer: View {
                     }
                     .searchable (text: $searchText)
                     .onChange (of: searchText) {
-                        print ("Search text changed")
                         playablesProvider.filterText = searchText
                     }
                     .onChange (of: selection) {
@@ -64,10 +61,10 @@ struct MusicPlayer: View {
                 HStack {
                     Spacer ()
                     Button (action: {
-                        shuffle ()
-                        refresh.toggle ()
+                        sortOrder = sortOrder.getNext ()
+                        sort ()
                     }) {
-                        Image (systemName: "shuffle.circle.fill")
+                        Image (systemName: sortOrder.getDisplayImageName ())
                             .resizable ()
                             .frame (width: 50, height: 50)
                     }
@@ -154,16 +151,16 @@ struct MusicPlayer: View {
         }
             
         if getCurrentTime () == 0 {
-            speechSynthesizerHandler.speakInIndianEnglish (text: "Now Playing ")
-            speechSynthesizerHandler.speakInHindi (text: "\(selection.name)")
+            SpeechSynthesizerHandler.speakInIndianEnglish (text: "Now Playing ")
+            SpeechSynthesizerHandler.speakInHindi (text: "\(selection.name)")
         }
 
         selection.play ()
         updateIsPlaying ()
     }
     
-    func shuffle () {
-        playablesProvider.shuffleCurrentPlayables ()
+    func sort () {
+        playablesProvider.sortCurrentPlayables (sortOrder: sortOrder)
     }
     
     func playNext () {
@@ -237,9 +234,7 @@ class MusicPlayerObserver: PlayableObserver {
 
 }
 
-
 #Preview {
     let playableSource = PlayableSource.playableSources![0]
     return MusicPlayer (playablesProvider: PlayablesProvider (masterPlayables: playableSource.playables!))
 }
-
