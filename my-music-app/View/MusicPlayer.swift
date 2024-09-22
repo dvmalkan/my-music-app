@@ -8,6 +8,7 @@
 import SwiftUI
 import AVKit
 import MediaPlayer
+import MyUtilLib
 
 struct MusicPlayer: View {
     let playablesProvider: PlayablesProvider
@@ -152,8 +153,8 @@ struct MusicPlayer: View {
         }
             
         if getCurrentTime () == 0 {
-            SpeechSynthesizerHandler.speakInIndianEnglish (text: "Now Playing ")
-            SpeechSynthesizerHandler.speakInHindi (text: "\(selection.name)")
+            let speechSynthesizerHandler = SpeechSynthesizerHandler ()
+            speechSynthesizerHandler.speakInIndianEnglish (text: "Now Playing \(selection.name)")
         }
 
         selection.play ()
