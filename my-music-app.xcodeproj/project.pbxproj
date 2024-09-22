@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -16,8 +16,9 @@
 		CF0F18822C98F9D800B2558A /* Agent Vinod - Siyaah Raatein.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF0F18812C98F9D800B2558A /* Agent Vinod - Siyaah Raatein.mp3 */; };
 		CF0F18842C98F9F200B2558A /* Agent Vinod - Kehte Hain Khuda.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF0F18832C98F9F200B2558A /* Agent Vinod - Kehte Hain Khuda.mp3 */; };
 		CF0F18882C9C4A4E00B2558A /* PlayablesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */; };
-		CF0F188A2C9D978100B2558A /* StringExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F18892C9D978000B2558A /* StringExtension.swift */; };
 		CF0F188C2C9D9C0100B2558A /* SortOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F188B2C9D9C0100B2558A /* SortOrder.swift */; };
+		CF0F188F2C9E3E1800B2558A /* ExpressionProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F188E2C9E3E1700B2558A /* ExpressionProcessor.swift */; };
+		CF4168032CA0673600FF08A9 /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CF4168022CA0673600FF08A9 /* MyUtilLib */; };
 		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
 		CFA383DE2C8938B40083C62C /* AudioPlayerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */; };
 		CFA383E12C8C02AF0083C62C /* SpeechSynthesizerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E02C8C02AF0083C62C /* SpeechSynthesizerHandler.swift */; };
@@ -34,12 +35,26 @@
 		CFB96AE12C87E17F003CBAED /* MusicData.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AE02C87E17F003CBAED /* MusicData.swift */; };
 		CFB96AE32C87E1E7003CBAED /* EmbeddedPlayableItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AE22C87E1E7003CBAED /* EmbeddedPlayableItem.swift */; };
 		CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */; };
+		CFBC5F8C2CA0593C00D5666D /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFBC5F8B2CA0593C00D5666D /* MyUtilLib */; };
+		CFBC5F8F2CA061EF00D5666D /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFBC5F8E2CA061EF00D5666D /* MyUtilLib */; };
+		CFBC5F922CA062D800D5666D /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFBC5F912CA062D800D5666D /* MyUtilLib */; };
+		CFBC5F952CA0657200D5666D /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFBC5F942CA0657200D5666D /* MyUtilLib */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CFF6C2012C9F65B400EE9C2B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CFB96AB92C86AA7C003CBAED /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CFB96AC02C86AA7C003CBAED;
+			remoteInfo = "my-music-app";
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		CF0F186E2C909EC000B2558A /* Playable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playable.swift; sourceTree = "<group>"; };
 		CF0F18722C92A0C800B2558A /* UserLibraryPlayableItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserLibraryPlayableItem.swift; sourceTree = "<group>"; };
-		CF0F18782C975EB000B2558A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		CF0F18782C975EB000B2558A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		CF0F18792C98553000B2558A /* PlayableItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableItem.swift; sourceTree = "<group>"; };
 		CF0F187B2C989C4800B2558A /* Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Metadata.swift; sourceTree = "<group>"; };
 		CF0F187D2C98F9B800B2558A /* Albela - (Shola Jo Bhadke).mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "Albela - (Shola Jo Bhadke).mp3"; sourceTree = "<group>"; };
@@ -47,8 +62,8 @@
 		CF0F18812C98F9D800B2558A /* Agent Vinod - Siyaah Raatein.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "Agent Vinod - Siyaah Raatein.mp3"; sourceTree = "<group>"; };
 		CF0F18832C98F9F200B2558A /* Agent Vinod - Kehte Hain Khuda.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "Agent Vinod - Kehte Hain Khuda.mp3"; sourceTree = "<group>"; };
 		CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayablesProvider.swift; sourceTree = "<group>"; };
-		CF0F18892C9D978000B2558A /* StringExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExtension.swift; sourceTree = "<group>"; };
 		CF0F188B2C9D9C0100B2558A /* SortOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortOrder.swift; sourceTree = "<group>"; };
+		CF0F188E2C9E3E1700B2558A /* ExpressionProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpressionProcessor.swift; sourceTree = "<group>"; };
 		CF7A5E762C8FD7A600897594 /* sample-3.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sample-3.mp3"; sourceTree = "<group>"; };
 		CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerHandler.swift; sourceTree = "<group>"; };
 		CFA383E02C8C02AF0083C62C /* SpeechSynthesizerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechSynthesizerHandler.swift; sourceTree = "<group>"; };
@@ -66,10 +81,27 @@
 		CFB96AE02C87E17F003CBAED /* MusicData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicData.swift; sourceTree = "<group>"; };
 		CFB96AE22C87E1E7003CBAED /* EmbeddedPlayableItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbeddedPlayableItem.swift; sourceTree = "<group>"; };
 		CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableRow.swift; sourceTree = "<group>"; };
+		CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "my-music-appTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		CFF6C1FE2C9F65B400EE9C2B /* my-music-appTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "my-music-appTests"; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		CFB96ABE2C86AA7C003CBAED /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CFBC5F952CA0657200D5666D /* MyUtilLib in Frameworks */,
+				CF4168032CA0673600FF08A9 /* MyUtilLib in Frameworks */,
+				CFBC5F922CA062D800D5666D /* MyUtilLib in Frameworks */,
+				CFBC5F8F2CA061EF00D5666D /* MyUtilLib in Frameworks */,
+				CFBC5F8C2CA0593C00D5666D /* MyUtilLib in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CFF6C1FA2C9F65B400EE9C2B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -82,10 +114,10 @@
 		CFA383DF2C8C020F0083C62C /* Utility */ = {
 			isa = PBXGroup;
 			children = (
+				CF0F188E2C9E3E1700B2558A /* ExpressionProcessor.swift */,
 				CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */,
 				CFA383E02C8C02AF0083C62C /* SpeechSynthesizerHandler.swift */,
 				CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */,
-				CF0F18892C9D978000B2558A /* StringExtension.swift */,
 				CF0F188B2C9D9C0100B2558A /* SortOrder.swift */,
 			);
 			path = Utility;
@@ -95,6 +127,7 @@
 			isa = PBXGroup;
 			children = (
 				CFB96AC32C86AA7C003CBAED /* my-music-app */,
+				CFF6C1FE2C9F65B400EE9C2B /* my-music-appTests */,
 				CFB96AC22C86AA7C003CBAED /* Products */,
 			);
 			sourceTree = "<group>";
@@ -103,6 +136,7 @@
 			isa = PBXGroup;
 			children = (
 				CFB96AC12C86AA7C003CBAED /* my-music-app.app */,
+				CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -176,11 +210,35 @@
 			buildRules = (
 			);
 			dependencies = (
+				CF4168052CA0675500FF08A9 /* PBXTargetDependency */,
 			);
 			name = "my-music-app";
 			productName = "my-music-app";
 			productReference = CFB96AC12C86AA7C003CBAED /* my-music-app.app */;
 			productType = "com.apple.product-type.application";
+		};
+		CFF6C1FC2C9F65B400EE9C2B /* my-music-appTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CFF6C2032C9F65B400EE9C2B /* Build configuration list for PBXNativeTarget "my-music-appTests" */;
+			buildPhases = (
+				CFF6C1F92C9F65B400EE9C2B /* Sources */,
+				CFF6C1FA2C9F65B400EE9C2B /* Frameworks */,
+				CFF6C1FB2C9F65B400EE9C2B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CFF6C2022C9F65B400EE9C2B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				CFF6C1FE2C9F65B400EE9C2B /* my-music-appTests */,
+			);
+			name = "my-music-appTests";
+			packageProductDependencies = (
+			);
+			productName = "my-music-appTests";
+			productReference = CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -192,11 +250,15 @@
 				KnownAssetTags = (
 					New,
 				);
-				LastSwiftUpdateCheck = 1540;
+				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1540;
 				TargetAttributes = {
 					CFB96AC02C86AA7C003CBAED = {
 						CreatedOnToolsVersion = 15.4;
+					};
+					CFF6C1FC2C9F65B400EE9C2B = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = CFB96AC02C86AA7C003CBAED;
 					};
 				};
 			};
@@ -209,11 +271,15 @@
 				Base,
 			);
 			mainGroup = CFB96AB82C86AA7C003CBAED;
+			packageReferences = (
+				CF4168012CA0673600FF08A9 /* XCLocalSwiftPackageReference "../MyUtilLib" */,
+			);
 			productRefGroup = CFB96AC22C86AA7C003CBAED /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				CFB96AC02C86AA7C003CBAED /* my-music-app */,
+				CFF6C1FC2C9F65B400EE9C2B /* my-music-appTests */,
 			);
 		};
 /* End PBXProject section */
@@ -235,6 +301,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CFF6C1FB2C9F65B400EE9C2B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -246,12 +319,12 @@
 				CF0F18732C92A0C800B2558A /* UserLibraryPlayableItem.swift in Sources */,
 				CFB96AD32C86D338003CBAED /* PlayableSource.swift in Sources */,
 				CFB96AD52C86D368003CBAED /* PlayableSourceRow.swift in Sources */,
+				CF0F188F2C9E3E1800B2558A /* ExpressionProcessor.swift in Sources */,
 				CF0F188C2C9D9C0100B2558A /* SortOrder.swift in Sources */,
 				CF0F187A2C98553000B2558A /* PlayableItem.swift in Sources */,
 				CFB96AE12C87E17F003CBAED /* MusicData.swift in Sources */,
 				CF0F18882C9C4A4E00B2558A /* PlayablesProvider.swift in Sources */,
 				CFA383E12C8C02AF0083C62C /* SpeechSynthesizerHandler.swift in Sources */,
-				CF0F188A2C9D978100B2558A /* StringExtension.swift in Sources */,
 				CF0F187C2C989C4800B2558A /* Metadata.swift in Sources */,
 				CFB96AC72C86AA7C003CBAED /* ContentView.swift in Sources */,
 				CFB96ADD2C87B602003CBAED /* MusicPlayer.swift in Sources */,
@@ -263,7 +336,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CFF6C1F92C9F65B400EE9C2B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CF4168052CA0675500FF08A9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = CF4168042CA0675500FF08A9 /* MyUtilLib */;
+		};
+		CFF6C2022C9F65B400EE9C2B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CFB96AC02C86AA7C003CBAED /* my-music-app */;
+			targetProxy = CFF6C2012C9F65B400EE9C2B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		CFB96ACD2C86AA7E003CBAED /* Debug */ = {
@@ -447,6 +539,42 @@
 			};
 			name = Release;
 		};
+		CFF6C2042C9F65B400EE9C2B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "ceredesign.my-music-appTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/my-music-app.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/my-music-app";
+			};
+			name = Debug;
+		};
+		CFF6C2052C9F65B400EE9C2B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "ceredesign.my-music-appTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/my-music-app.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/my-music-app";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -468,7 +596,63 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		CFF6C2032C9F65B400EE9C2B /* Build configuration list for PBXNativeTarget "my-music-appTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CFF6C2042C9F65B400EE9C2B /* Debug */,
+				CFF6C2052C9F65B400EE9C2B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		CF4168012CA0673600FF08A9 /* XCLocalSwiftPackageReference "../MyUtilLib" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../MyUtilLib;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		CFBC5F8A2CA0593C00D5666D /* XCRemoteSwiftPackageReference "MyUtilLib" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/dvmalkan/MyUtilLib";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		CF4168022CA0673600FF08A9 /* MyUtilLib */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MyUtilLib;
+		};
+		CF4168042CA0675500FF08A9 /* MyUtilLib */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CF4168012CA0673600FF08A9 /* XCLocalSwiftPackageReference "../MyUtilLib" */;
+			productName = MyUtilLib;
+		};
+		CFBC5F8B2CA0593C00D5666D /* MyUtilLib */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CFBC5F8A2CA0593C00D5666D /* XCRemoteSwiftPackageReference "MyUtilLib" */;
+			productName = MyUtilLib;
+		};
+		CFBC5F8E2CA061EF00D5666D /* MyUtilLib */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MyUtilLib;
+		};
+		CFBC5F912CA062D800D5666D /* MyUtilLib */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MyUtilLib;
+		};
+		CFBC5F942CA0657200D5666D /* MyUtilLib */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MyUtilLib;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = CFB96AB92C86AA7C003CBAED /* Project object */;
 }

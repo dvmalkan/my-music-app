@@ -35,7 +35,8 @@ class PlayablesProvider {
         if text.count <= 0 {
             return nil
         }
-        let tokens = text.split (separator: ",", omittingEmptySubsequences: true)
+        ExpressionProcessor.generateTokens(inputText: text)
+        let tokens = text.split (separator: "|", omittingEmptySubsequences: true)
         var trimmedTokens = [""]
         for token in tokens { trimmedTokens.append (token.trimmingCharacters(in: .whitespaces)) }
         return trimmedTokens
