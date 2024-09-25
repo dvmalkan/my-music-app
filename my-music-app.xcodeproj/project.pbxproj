@@ -18,6 +18,7 @@
 		CF0F18882C9C4A4E00B2558A /* PlayablesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */; };
 		CF0F188C2C9D9C0100B2558A /* SortOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F188B2C9D9C0100B2558A /* SortOrder.swift */; };
 		CF4168032CA0673600FF08A9 /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CF4168022CA0673600FF08A9 /* MyUtilLib */; };
+		CF4168192CA435BB00FF08A9 /* PlayableProperty.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF4168182CA435B100FF08A9 /* PlayableProperty.swift */; };
 		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
 		CFA383DE2C8938B40083C62C /* AudioPlayerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */; };
 		CFA383E32C8C07C80083C62C /* MusicPlayerProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */; };
@@ -61,6 +62,7 @@
 		CF0F18832C98F9F200B2558A /* Agent Vinod - Kehte Hain Khuda.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "Agent Vinod - Kehte Hain Khuda.mp3"; sourceTree = "<group>"; };
 		CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayablesProvider.swift; sourceTree = "<group>"; };
 		CF0F188B2C9D9C0100B2558A /* SortOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortOrder.swift; sourceTree = "<group>"; };
+		CF4168182CA435B100FF08A9 /* PlayableProperty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableProperty.swift; sourceTree = "<group>"; };
 		CF7A5E762C8FD7A600897594 /* sample-3.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sample-3.mp3"; sourceTree = "<group>"; };
 		CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerHandler.swift; sourceTree = "<group>"; };
 		CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlayerProgressBar.swift; sourceTree = "<group>"; };
@@ -148,6 +150,7 @@
 				CF0F18722C92A0C800B2558A /* UserLibraryPlayableItem.swift */,
 				CFB96AE22C87E1E7003CBAED /* EmbeddedPlayableItem.swift */,
 				CF0F187B2C989C4800B2558A /* Metadata.swift */,
+				CF4168182CA435B100FF08A9 /* PlayableProperty.swift */,
 				CFB96AD62C87AD99003CBAED /* View */,
 				CFA383DF2C8C020F0083C62C /* Utility */,
 				CFB96AD92C87B1FE003CBAED /* Resources */,
@@ -324,6 +327,7 @@
 				CFA383DE2C8938B40083C62C /* AudioPlayerHandler.swift in Sources */,
 				CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */,
 				CFA383E32C8C07C80083C62C /* MusicPlayerProgressBar.swift in Sources */,
+				CF4168192CA435BB00FF08A9 /* PlayableProperty.swift in Sources */,
 				CF0F186F2C909EC000B2558A /* Playable.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

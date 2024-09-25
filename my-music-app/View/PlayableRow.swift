@@ -20,7 +20,7 @@ struct PlayableRow: View {
                 Text (playable.name)
                     .foregroundColor (.primary)
                     .font (.headline)
-                Text (playable.playableItem.getAlbum () ?? "")
+                Text (playable.playableItem.getProperty (property: PlayableProperty.Album) ?? "")
                     .foregroundColor (.secondary)
                     .font (.subheadline)
             }

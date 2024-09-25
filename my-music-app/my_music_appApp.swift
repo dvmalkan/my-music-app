@@ -41,7 +41,7 @@ struct my_music_appApp: App {
                 
             Task {
                 for playableSource in PlayableSource.playableSources! {
-                    await Metadata.load (playables: playableSource.playables!)
+                    await Playable.loadMetadata (playables: playableSource.playables!)
                 }
             }
             return true

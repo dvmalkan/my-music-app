@@ -133,8 +133,22 @@ class Playable: SetElement, Hashable, Identifiable {
     }
 
     func evaluateRangeOperand (from: Int, to: Int) -> Bool {
-        return false
+        guard let yearString = playableItem.getProperty (property: PlayableProperty.Year) else {
+            return false
+        }
+        guard let year = Int (yearString) else {
+            return false
+        }
+        
+        return year >= from && year <= to
     }
+    
+    static func loadMetadata (playables: [Playable]) async {
+        for playable in playables {
+            await playable.playableItem.loadMetadata ()
+        }
+    }
+    
 
 }
 

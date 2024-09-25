@@ -32,19 +32,7 @@ class PlayablesProvider {
         }
     }
     
-    private func generateTokens (text: String) -> [String]? {
-        if text.count <= 0 {
-            return nil
-        }
-        // ExpressionProcessor.generateTokens(inputText: text)
-        let tokens = text.split (separator: "|", omittingEmptySubsequences: true)
-        var trimmedTokens = [""]
-        for token in tokens { trimmedTokens.append (token.trimmingCharacters(in: .whitespaces)) }
-        return trimmedTokens
-    }
-    
     func updateCurrentPlayables () {
-        let tokens = generateTokens (text: filterText)
         let processor = SetExpressionProcessor (inputExpression: filterText)
         currentPlayables = masterPlayables.filter { try! processor.evaluate (setElement: $0) }
         

@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import AVKit
 
 /// A base class that represents a music/audio item
 class PlayableItem : Hashable, Identifiable {
@@ -38,6 +39,7 @@ class PlayableItem : Hashable, Identifiable {
         return name.localizedCaseInsensitiveContains (searchText)
     }
     
+    /*
     func getAlbum () -> String? {
         guard let metadata = metadata else {
             return nil
@@ -49,6 +51,7 @@ class PlayableItem : Hashable, Identifiable {
         
         return name
     }
+     */
     
     func getImage () -> Image {
         let defaultImageName = "waveform"
@@ -62,6 +65,62 @@ class PlayableItem : Hashable, Identifiable {
         }
         
         return Image (uiImage: uiimage)
+    }
+    
+    func getProperty (property: PlayableProperty) -> String? {
+        guard let metadata = metadata else {
+            return nil
+        }
+        
+        guard let propertyData = PlayablePropertyDict[property] else {
+            return nil
+        }
+        
+        return metadata.getTag (tagId: propertyData.tagId)
+    }
+    
+    func loadMetadata () async {
+        guard let url = self.url else {
+            print ("URL for Metadata fail")
+            return
+        }
+        
+        if self.metadata != nil {
+            print ("Metadata already loaded for item: \(self.name)")
+            return
+        }
+        
+        var metadataDict = [String: String] ()
+        var uiimage: UIImage? = nil
+        let asset = AVAsset (url: url)
+        do {
+            let assetMetadata = try await asset.load (.metadata)
+            
+            for item in assetMetadata {
+                guard let identifier = item.identifier else {
+                    print ("Cannot get identifier")
+                    continue
+                }
+                
+                let value = try await item.load (.value)
+                if identifier.rawValue == "id3/APIC" {
+                    guard let imageData = value as? Data else {
+                        print ("Cannot extract image from metadata")
+                        continue
+                    }
+                    uiimage = UIImage (data: imageData)
+                    continue
+                }
+                
+                metadataDict [identifier.rawValue] = (value as? NSString) as String?
+            }
+        }
+        catch {
+            print ("Asset.load/item.load threw error")
+            return
+        }
+        
+        self.metadata = Metadata (metadataDict: metadataDict, uiimage: uiimage)
     }
 
     func printMetadata () {
