@@ -25,7 +25,7 @@ struct MusicPlayer: View {
 
     @State private var musicPlayerObserver: MusicPlayerObserver?
     
-    @State private var filterText: String = " Agent | sample "
+    @State private var filterText: String = "agent | sample"
 
     init (playablesProvider: PlayablesProvider) {
         self.playablesProvider = playablesProvider

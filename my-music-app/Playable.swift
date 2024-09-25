@@ -7,13 +7,14 @@
 
 import Foundation
 import AVKit
+import MyUtilLib
 
 /// A Playable consists of a PlayableItem that can be played.
 /// The observations mechanism implementation is based on: https://www.swiftbysundell.com/articles/observers-in-swift-part-1/
 /// Essentially we have created our own observations (or state changed propagation) mechanism, since we want to call a function of the observer
 /// when the 'Playable" finishes playing (as represented by the var finishedPlaying) rather than just send a generic update to the observer's view.
 /// At some point, we can generalize the implementation into a set of macros (TBD), or maybe use the Notification mechanism
-class Playable: Hashable, Identifiable {
+class Playable: SetElement, Hashable, Identifiable {
     var playableItem: PlayableItem
     var selectionId: Int = 0
 
@@ -48,10 +49,6 @@ class Playable: Hashable, Identifiable {
 
     init (playableItem: PlayableItem) {
         self.playableItem = playableItem
-    }
-    
-    func filter (searchText: String) -> Bool {
-        return playableItem.filter(searchText: searchText)
     }
     
     private func getAudioPlayer () -> AVAudioPlayer? {
@@ -118,6 +115,25 @@ class Playable: Hashable, Identifiable {
     
     func registerHandler (audioPlayerHandler: AudioPlayerHandler) {
         audioPlayer?.delegate = audioPlayerHandler
+    }
+    
+    func evaluateAtomicOperand (operand: String) -> Bool {
+        if name.localizedStandardContains (operand) {
+            return true
+        }
+        guard let metadata = playableItem.metadata else {
+            return false
+        }
+        for (_, value) in metadata.metadataDict {
+            if value.localizedCaseInsensitiveContains (operand) {
+                return true
+            }
+        }
+        return false
+    }
+
+    func evaluateRangeOperand (from: Int, to: Int) -> Bool {
+        return false
     }
 
 }

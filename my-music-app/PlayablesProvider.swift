@@ -36,7 +36,7 @@ class PlayablesProvider {
         if text.count <= 0 {
             return nil
         }
-        ExpressionProcessor.generateTokens(inputText: text)
+        // ExpressionProcessor.generateTokens(inputText: text)
         let tokens = text.split (separator: "|", omittingEmptySubsequences: true)
         var trimmedTokens = [""]
         for token in tokens { trimmedTokens.append (token.trimmingCharacters(in: .whitespaces)) }
@@ -45,31 +45,8 @@ class PlayablesProvider {
     
     func updateCurrentPlayables () {
         let tokens = generateTokens (text: filterText)
-        if tokens != nil && tokens!.count > 0 {
-            currentPlayables = masterPlayables.filter {
-                for token in tokens! {
-                    if $0.name.localizedStandardContains (token) {
-                        return true
-                    }
-                }
-                
-                guard let metadata = $0.playableItem.metadata else {
-                    return false
-                }
-                for (_, value) in metadata.metadataDict {
-                    for token in tokens! {
-                        if value.localizedCaseInsensitiveContains (token) {
-                            return true
-                        }
-                    }
-                }
-                
-                return false
-            }
-        }
-        else {
-            currentPlayables = masterPlayables
-        }
+        let processor = SetExpressionProcessor (inputExpression: filterText)
+        currentPlayables = masterPlayables.filter { try! processor.evaluate (setElement: $0) }
         
         updateSelectionIds ()
     }
