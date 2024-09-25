@@ -9,7 +9,8 @@ import SwiftUI
 
 struct PlayableRow: View {
     var playable: Playable
-    
+    var organizeBy: String
+
     var body: some View {
         HStack (spacing: 3) {
             playable.playableItem.getImage ()
@@ -20,7 +21,7 @@ struct PlayableRow: View {
                 Text (playable.name)
                     .foregroundColor (.primary)
                     .font (.headline)
-                Text (playable.playableItem.getProperty (property: PlayableProperty.Album) ?? "")
+                Text (playable.playableItem.getProperty (property: getOrganizeByProperty (organizeBy: organizeBy)) ?? "")
                     .foregroundColor (.secondary)
                     .font (.subheadline)
             }
@@ -31,5 +32,5 @@ struct PlayableRow: View {
 #Preview {
     let playableSource = PlayableSource.playableSources![0]
     let playList = playableSource.playables
-    return PlayableRow (playable: playList![0])
+    PlayableRow (playable: playList![0], organizeBy: "Song")
 }

@@ -39,12 +39,34 @@ class PlayablesProvider {
         updateSelectionIds ()
     }
     
-    func sortCurrentPlayables (sortOrder: SortOrder) {
+    private static func comparePlayables (playable0: Playable, playable1: Playable, organizeBy: PlayableProperty?) -> ComparisonResult {
+        let album0 = (organizeBy != nil) ? playable0.playableItem.getProperty (property: organizeBy!) : nil
+        let album1 = (organizeBy != nil) ? playable1.playableItem.getProperty (property: organizeBy!) : nil
+        
+        var compare = ComparisonResult.orderedSame
+        if album0 == nil {
+            if album1 == nil {
+                compare = ComparisonResult.orderedSame
+            } else {
+                compare = ComparisonResult.orderedAscending
+            }
+        }
+        else if album1 == nil { compare = ComparisonResult.orderedDescending }
+        else { compare = album0!.localizedCaseInsensitiveCompare (album1!) }
+        
+        if compare == ComparisonResult.orderedSame {
+            compare = playable0.name.localizedCaseInsensitiveCompare (playable1.name)
+        }
+        
+        return compare
+    }
+        
+    func sortCurrentPlayables (sortOrder: SortOrder, organizeBy: PlayableProperty?) {
         switch sortOrder {
         case .Ascending:
-            currentPlayables = currentPlayables.sorted { $0.name.localizedCaseInsensitiveCompare ($1.name) == ComparisonResult.orderedAscending }
+            currentPlayables = currentPlayables.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedAscending }
         case .Descending:
-            currentPlayables = currentPlayables.sorted { $0.name.localizedCaseInsensitiveCompare ($1.name) == ComparisonResult.orderedDescending }
+            currentPlayables = currentPlayables.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedDescending }
         case .Shuffle:
             currentPlayables.shuffle ()
         }

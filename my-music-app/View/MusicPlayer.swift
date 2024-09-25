@@ -10,6 +10,19 @@ import AVKit
 import MediaPlayer
 import MyUtilLib
 
+func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
+    switch organizeBy {
+    case "Album":
+        return PlayableProperty.Album
+    case "Genre":
+        return PlayableProperty.Genre
+    case "Year":
+        return PlayableProperty.Year
+    default:
+        return nil
+    }
+}
+    
 struct MusicPlayer: View {
     let playablesProvider: PlayablesProvider
     
@@ -26,22 +39,32 @@ struct MusicPlayer: View {
     @State private var musicPlayerObserver: MusicPlayerObserver?
     
     @State private var filterText: String = ""
-
+    @State var organizeBy: String = "Genre"
+    
     init (playablesProvider: PlayablesProvider) {
         self.playablesProvider = playablesProvider
         playablesProvider.filterText = filterText
-        playablesProvider.sortCurrentPlayables(sortOrder: sortOrder)
+        playablesProvider.sortCurrentPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
     var body: some View {
 
             NavigationStack {
                 VStack {
-                    Text ("Songs: \(filterText)")
-                        .font (.title)
+                    HStack {
+                        Spacer ()
+                        Text ("Organize By")
+                        Picker(selection: $organizeBy, label: Text("Organize By")) {
+                            Text("Song").tag("Song")
+                            Text("Album").tag("Album")
+                            Text("Genre").tag("Genre")
+                            Text("Year").tag("Year")
+                        }
+                        Spacer ()
+                    }
                     
                     List (playablesProvider.currentPlayables, id:\.self, selection: $selection) { playable in
-                        PlayableRow (playable: playable)
+                        PlayableRow (playable: playable, organizeBy: organizeBy)
                     }
                     .searchable (text: $filterText)
                     .onChange (of: filterText) {
@@ -57,6 +80,10 @@ struct MusicPlayer: View {
                         selection!.addObserver (observer: musicPlayerObserver!)
                         selection!.playableItem.printMetadata ()
                         }
+                    }
+                    .onChange (of: organizeBy) {
+                        print ("Change organizeBy \(organizeBy)")
+                        sort ()
                     }
                 }
 
@@ -162,7 +189,7 @@ struct MusicPlayer: View {
     }
     
     func sort () {
-        playablesProvider.sortCurrentPlayables (sortOrder: sortOrder)
+        playablesProvider.sortCurrentPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
     func playNext () {

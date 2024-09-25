@@ -67,14 +67,10 @@ class PlayableItem : Hashable, Identifiable {
         return Image (uiImage: uiimage)
     }
     
-    func getProperty (property: PlayableProperty) -> String? {
-        guard let metadata = metadata else {
-            return nil
-        }
-        
-        guard let propertyData = PlayablePropertyDict[property] else {
-            return nil
-        }
+    func getProperty (property: PlayableProperty?) -> String? {
+        guard let property = property else { return nil }
+        guard let metadata = metadata else { return nil }
+        guard let propertyData = PlayablePropertyDict[property] else { return nil }
         
         return metadata.getTag (tagId: propertyData.tagId)
     }
