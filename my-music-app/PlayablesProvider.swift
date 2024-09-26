@@ -13,11 +13,7 @@ class PlayablesProvider {
     let masterPlayables: [Playable]
     var currentPlayables: [Playable]
     
-    var filterText: String = "" {
-        didSet {
-            updateCurrentPlayables ()
-        }
-    }
+    private var filterText: String = ""
     
     init (masterPlayables: [Playable]) {
         self.masterPlayables = masterPlayables
@@ -30,6 +26,15 @@ class PlayablesProvider {
             playable.selectionId = selectionId
             selectionId += 1
         }
+    }
+    
+    func getCurrentPlayables (filterText: String) -> [Playable] {
+        if (filterText != self.filterText) {
+            self.filterText = filterText
+            updateCurrentPlayables ()
+        }
+        
+        return currentPlayables
     }
     
     func updateCurrentPlayables () {

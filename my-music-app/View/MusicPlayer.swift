@@ -43,7 +43,6 @@ struct MusicPlayer: View {
     
     init (playablesProvider: PlayablesProvider) {
         self.playablesProvider = playablesProvider
-        playablesProvider.filterText = filterText
         playablesProvider.sortCurrentPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
@@ -63,12 +62,8 @@ struct MusicPlayer: View {
                         Spacer ()
                     }
                     
-                    List (playablesProvider.currentPlayables, id:\.self, selection: $selection) { playable in
+                    List (playablesProvider.getCurrentPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
                         PlayableRow (playable: playable, organizeBy: organizeBy)
-                    }
-                    .searchable (text: $filterText)
-                    .onChange (of: filterText) {
-                        playablesProvider.filterText = filterText
                     }
                     .onChange (of: selection) {
                         print ("OnChange")
@@ -81,6 +76,7 @@ struct MusicPlayer: View {
                         selection!.playableItem.printMetadata ()
                         }
                     }
+                    .searchable (text: $filterText)
                     .onChange (of: organizeBy) {
                         print ("Change organizeBy \(organizeBy)")
                         sort ()
