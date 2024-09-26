@@ -117,30 +117,30 @@ class Playable: SetElement, Hashable, Identifiable {
         audioPlayer?.delegate = audioPlayerHandler
     }
     
-    func evaluateAtomicOperand (operand: String) -> Bool {
+    func evaluateAtomicOperand (operand: String) -> EvalResult {
         if name.localizedStandardContains (operand) {
-            return true
+            return EvalResult.True
         }
         guard let metadata = playableItem.metadata else {
-            return false
+            return EvalResult.False
         }
         for (_, value) in metadata.metadataDict {
             if value.localizedCaseInsensitiveContains (operand) {
-                return true
+                return EvalResult.True
             }
         }
-        return false
+        return EvalResult.False
     }
 
-    func evaluateRangeOperand (from: Int, to: Int) -> Bool {
+    func evaluateRangeOperand (from: Int, to: Int) -> EvalResult {
         guard let yearString = playableItem.getProperty (property: PlayableProperty.Year) else {
-            return false
+            return EvalResult.False
         }
         guard let year = Int (yearString) else {
-            return false
+            return EvalResult.False
         }
         
-        return year >= from && year <= to
+        return year >= from && year <= to ? EvalResult.True : EvalResult.False
     }
     
     static func loadMetadata (playables: [Playable]) async {
