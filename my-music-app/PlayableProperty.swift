@@ -37,3 +37,14 @@ let PlayablePropertyDict: [PlayableProperty: PlayablePropertyData] = [
     PlayableProperty.Track: PlayablePropertyData (property: .Track, tagId: "id3/TRCK"),
     PlayableProperty.Year: PlayablePropertyData (property: .Year, tagId: "id3/TYER"),
     ]
+
+// A Dictionary keyed on tagId
+func getTagIdPlayablePropertyDict () -> [String: PlayablePropertyData] {
+    var tagIdDict = [String: PlayablePropertyData] ()
+    
+    for (_, playablePropertyData) in PlayablePropertyDict {
+        tagIdDict[playablePropertyData.tagId] = playablePropertyData
+    }
+    
+    return tagIdDict
+}

@@ -45,19 +45,19 @@ class PlayablesProvider {
     }
     
     private static func comparePlayables (playable0: Playable, playable1: Playable, organizeBy: PlayableProperty?) -> ComparisonResult {
-        let album0 = (organizeBy != nil) ? playable0.playableItem.getProperty (property: organizeBy!) : nil
-        let album1 = (organizeBy != nil) ? playable1.playableItem.getProperty (property: organizeBy!) : nil
+        let propValue0 = (organizeBy != nil) ? playable0.playableItem.getProperty (property: organizeBy!) : nil
+        let propValue1 = (organizeBy != nil) ? playable1.playableItem.getProperty (property: organizeBy!) : nil
         
         var compare = ComparisonResult.orderedSame
-        if album0 == nil {
-            if album1 == nil {
+        if propValue0 == nil {
+            if propValue1 == nil {
                 compare = ComparisonResult.orderedSame
             } else {
                 compare = ComparisonResult.orderedAscending
             }
         }
-        else if album1 == nil { compare = ComparisonResult.orderedDescending }
-        else { compare = album0!.localizedCaseInsensitiveCompare (album1!) }
+        else if propValue1 == nil { compare = ComparisonResult.orderedDescending }
+        else { compare = propValue0!.localizedCaseInsensitiveCompare (propValue1!) }
         
         if compare == ComparisonResult.orderedSame {
             compare = playable0.name.localizedCaseInsensitiveCompare (playable1.name)

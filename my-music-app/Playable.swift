@@ -124,8 +124,8 @@ class Playable: SetElement, Hashable, Identifiable {
         guard let metadata = playableItem.metadata else {
             return EvalResult.False
         }
-        for (_, value) in metadata.metadataDict {
-            if value.localizedCaseInsensitiveContains (operand) {
+        for (_, itemValue) in metadata.metadataDict {
+            if itemValue.localizedCaseInsensitiveContains (operand) {
                 return EvalResult.True
             }
         }
@@ -143,13 +143,32 @@ class Playable: SetElement, Hashable, Identifiable {
         return year >= from && year <= to ? EvalResult.True : EvalResult.False
     }
     
+    func evaluatePropertyAtomicOperand (property: String, value: String) -> EvalResult {
+        guard let metadata = playableItem.metadata else {
+            return EvalResult.False
+        }
+        let tagIdDict = getTagIdPlayablePropertyDict ()
+        for (itemTagId, itemValue) in metadata.metadataDict {
+            let playablePropertyData = tagIdDict[itemTagId]
+            if playablePropertyData == nil {
+                continue
+            }
+            if !playablePropertyData!.property.rawValue.localizedCaseInsensitiveContains (property) {
+                continue
+            }
+            
+            if itemValue.localizedCaseInsensitiveContains (value) {
+                return EvalResult.True
+            }
+        }
+        return EvalResult.False
+    }
+
     static func loadMetadata (playables: [Playable]) async {
         for playable in playables {
             await playable.playableItem.loadMetadata ()
         }
     }
-    
-
 }
 
 
