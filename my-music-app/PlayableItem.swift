@@ -11,6 +11,7 @@ import AVKit
 
 /// A base class that represents a music/audio item
 class PlayableItem : Hashable, Identifiable {
+    let type: PlayableType
     let id: Int
     let name: String
     var metadata: Metadata?
@@ -20,8 +21,9 @@ class PlayableItem : Hashable, Identifiable {
        return nil
     }
 
-    init (id idIn: Int, name: String) {
-        id = idIn
+    init (type: PlayableType, id: Int, name: String) {
+        self.type = type
+        self.id = id
         self.name = name
     }
     
@@ -39,40 +41,46 @@ class PlayableItem : Hashable, Identifiable {
         return name.localizedCaseInsensitiveContains (searchText)
     }
     
-    /*
-    func getAlbum () -> String? {
-        guard let metadata = metadata else {
-            return nil
-        }
-        
-        guard let name = metadata.metadataDict["id3/TALB"] else {
-            return nil
-        }
-        
-        return name
-    }
-     */
-    
     func getImage () -> Image {
         let defaultImageName = "waveform"
         
         guard let metadata = metadata else {
+            print ("Image: \(self.name), default uiImage")
             return Image (systemName: defaultImageName)
         }
         
         guard let uiimage = metadata.uiimage else {
+            print ("Image: \(self.name), default uiImage")
             return Image (systemName: defaultImageName)
         }
         
+        print ("Image: \(self.name), found uiImage")
         return Image (uiImage: uiimage)
     }
     
+    private func getMetadataProperty (property: PlayableProperty) -> String? {
+        guard let metadata = metadata else { return nil }
+        
+        guard let propertyDataDict = PlayableType.getPlayablePropertyTagIdDict (playableType: type) else { return nil }
+        guard let tagIdData = propertyDataDict[property] else { return nil }
+        
+        let data = metadata.getTag (tagId: tagIdData.tagId)
+        print ("Property : \(self.name), property: \(property.rawValue) value: \(String(describing: data))")
+        return data
+    }
+    
+
     func getProperty (property: PlayableProperty?) -> String? {
         guard let property = property else { return nil }
-        guard let metadata = metadata else { return nil }
-        guard let propertyData = PlayablePropertyDict[property] else { return nil }
         
-        return metadata.getTag (tagId: propertyData.tagId)
+        switch self.type {
+        case .mp3:
+            return getMetadataProperty (property: property)
+        case .mp4:
+            return getMetadataProperty (property: property)
+        default: // For MpMediaItem .. UserLibraryPlayableItem should override the implementation
+            return nil
+        }
     }
     
     func loadMetadata () async {

@@ -8,6 +8,8 @@
 import Foundation
 import AVKit
 
+
+/// Store of metadata extracted from the PlayableItem's url/file.
 class Metadata {
     var metadataDict: [String:String]
     var uiimage: UIImage?

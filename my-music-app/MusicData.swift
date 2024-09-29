@@ -41,8 +41,10 @@ private func extractMusicItemsFromSimulatorResourceBundle () -> [Playable] {
         for item in items {
             for suffix in suffixList {
                 if (item.hasSuffix (suffix)) {
+                    var type = PlayableType.mp3
+                    if suffix == "m4a" { type = PlayableType.mp4 }
                     let name = (item as NSString).deletingPathExtension
-                    let embeddedPlayableItem = EmbeddedPlayableItem (id:id, name:name, suffix: suffix)
+                    let embeddedPlayableItem = EmbeddedPlayableItem (type: type, id:id, name:name, suffix: suffix)
                     let playable = Playable (playableItem: embeddedPlayableItem)
                     playableList.append (playable)
                     id += 1
@@ -58,25 +60,28 @@ private func extractMusicItemsFromSimulatorResourceBundle () -> [Playable] {
 private func extractMusicItemsFromUserLibrary () -> [Playable] {
     var playableList = [Playable] ()
     
-    do {
-        // let songs = MPMediaQuery.songs ()
-        let songs = MPMediaQuery ()
-        // A collection of MPMediaItem instances (https://developer.apple.com/documentation/mediaplayer/mpmediaitem)
-        let items = songs.items
-        
-        if items == nil {
-            print ("No songs founds on device")
-            return playableList
-        }
+    // let songs = MPMediaQuery.songs ()
+    let songs = MPMediaQuery ()
+    // A collection of MPMediaItem instances (https://developer.apple.com/documentation/mediaplayer/mpmediaitem)
+    let items = songs.items
+    
+    if items == nil {
+        print ("No songs founds on device")
+        return playableList
+    }
 
-        var id = 0
-        for item in items! {
-            let name = item.title
-            let userLibraryPlayableItem = UserLibraryPlayableItem (id:id, name:name!, mediaItem: item)
-            let playable = Playable (playableItem: userLibraryPlayableItem)
-            playableList.append (playable)
-            id += 1
+    var id = 0
+    for item in items! {
+        let mediaType = item.mediaType
+        if (mediaType != MPMediaType.music) { // Can use anyAudio too .. for later when we support podcasts, etc.
+            continue
         }
+        
+        let name = item.title
+        let userLibraryPlayableItem = UserLibraryPlayableItem (type: PlayableType.mp3, id:id, name:name!, mediaItem: item)
+        let playable = Playable (playableItem: userLibraryPlayableItem)
+        playableList.append (playable)
+        id += 1
     }
     return playableList
 }

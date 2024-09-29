@@ -16,8 +16,35 @@ class UserLibraryPlayableItem: PlayableItem {
         mediaItem.value (forProperty: MPMediaItemPropertyAssetURL) as? URL
     }
     
-    init (id: Int, name: String, mediaItem: MPMediaItem) {
+    init (type: PlayableType, id: Int, name: String, mediaItem: MPMediaItem) {
         self.mediaItem = mediaItem
-        super.init (id: id, name: name)
+        super.init (type: type, id: id, name: name)
+    }
+    
+    override func getProperty (property: PlayableProperty?) -> String? {
+        guard let property = property else { return nil }
+        
+        switch property {
+        case .Album:
+            return mediaItem.albumTitle
+        case .Artist:
+            return mediaItem.artist
+        case .Composer:
+            return mediaItem.comments
+        case .Genre:
+            return mediaItem.genre
+        case .Language:
+            return nil // not supported by MPMediaItem
+        case .Title:
+            return mediaItem.title
+        case .Track:
+            return String (mediaItem.albumTrackNumber)
+        case .Year:
+            guard let releaseDate = mediaItem.releaseDate else { return nil }
+            let dateFormatter = DateFormatter ()
+            dateFormatter.dateFormat = "yyyy"
+            let year: String = dateFormatter.string (from: releaseDate)
+            return year
+        }
     }
 }

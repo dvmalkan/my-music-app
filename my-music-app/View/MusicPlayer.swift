@@ -175,10 +175,12 @@ struct MusicPlayer: View {
             selection.playAt (atTime: 0.0)
         }
             
+        /*
         if getCurrentTime () == 0 {
             let speechSynthesizerHandler = SpeechSynthesizerHandler ()
             speechSynthesizerHandler.speakInIndianEnglish (text: "Now Playing \(selection.name)")
         }
+         */
 
         selection.play ()
         updateIsPlaying ()

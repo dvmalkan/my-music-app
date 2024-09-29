@@ -56,7 +56,14 @@ class Playable: SetElement, Hashable, Identifiable {
             print ("URL not found")
             return nil
         }
-        return try! AVAudioPlayer (contentsOf: url)
+        
+        do {
+            let player = try AVAudioPlayer (contentsOf: url)
+            return player
+        } catch {
+            print ("Cannot create Audio plyaer")
+            return nil
+        }
     }
     
     func play () {
@@ -144,17 +151,13 @@ class Playable: SetElement, Hashable, Identifiable {
     }
     
     func evaluatePropertyAtomicOperand (property: String, value: String) -> EvalResult {
-        guard let metadata = playableItem.metadata else {
-            return EvalResult.False
-        }
-        let tagIdDict = getTagIdPlayablePropertyDict ()
-        for (itemTagId, itemValue) in metadata.metadataDict {
-            let playablePropertyData = tagIdDict[itemTagId]
-            if playablePropertyData == nil {
+        let allPlayableProperties = PlayableProperty.getAll ()
+        for playableProperty in allPlayableProperties {
+            if !playableProperty.rawValue.localizedCaseInsensitiveContains (property) {
                 continue
             }
-            if !playablePropertyData!.property.rawValue.localizedCaseInsensitiveContains (property) {
-                continue
+            guard let itemValue = self.playableItem.getProperty (property: playableProperty) else {
+                return EvalResult.False
             }
             
             if itemValue.localizedCaseInsensitiveContains (value) {
