@@ -15,7 +15,7 @@ struct TagIdData {
     }
 }
     
-enum PlayableType {
+enum MetadataFormat {
     case mp3
     case mp4
     case mpMediaItem
@@ -49,7 +49,7 @@ enum PlayableType {
     }
     
     /// Mapping of commonly used properties to its respective tagIds depending on type
-    static func getPlayablePropertyTagIdDict (playableType: PlayableType) -> [PlayableProperty: TagIdData]? {
+    static func getPlayablePropertyTagIdDict (playableType: MetadataFormat) -> [PlayableProperty: TagIdData]? {
         switch playableType {
         case .mp3:
             return getPlayablePropertyMp3TagIdDict ()
@@ -71,7 +71,7 @@ enum PlayableType {
         return tagIdDict
     }
     
-    static func getTagIdDict (playableType: PlayableType) -> [String: TagIdData]? {
+    static func getTagIdDict (playableType: MetadataFormat) -> [String: TagIdData]? {
         switch playableType {
         case .mp3:
             return getTagIdDict (tagDict: getPlayablePropertyMp3TagIdDict())
