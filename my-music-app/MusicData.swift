@@ -41,10 +41,8 @@ private func extractMusicItemsFromSimulatorResourceBundle () -> [Playable] {
         for item in items {
             for suffix in suffixList {
                 if (item.hasSuffix (suffix)) {
-                    var type = PlayableType.mp3
-                    if suffix == "m4a" { type = PlayableType.mp4 }
                     let name = (item as NSString).deletingPathExtension
-                    let embeddedPlayableItem = EmbeddedPlayableItem (type: type, id:id, name:name, suffix: suffix)
+                    let embeddedPlayableItem = EmbeddedPlayableItem (id:id, name:name, suffix: suffix)
                     let playable = Playable (playableItem: embeddedPlayableItem)
                     playableList.append (playable)
                     id += 1
@@ -78,7 +76,7 @@ private func extractMusicItemsFromUserLibrary () -> [Playable] {
         }
         
         let name = item.title
-        let userLibraryPlayableItem = UserLibraryPlayableItem (type: PlayableType.mp3, id:id, name:name!, mediaItem: item)
+        let userLibraryPlayableItem = UserLibraryPlayableItem (id:id, name:name!, mediaItem: item)
         let playable = Playable (playableItem: userLibraryPlayableItem)
         playableList.append (playable)
         id += 1

@@ -19,7 +19,7 @@ func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
     case "Year":
         return PlayableProperty.Year
     default:
-        return nil
+        return PlayableProperty.Artist
     }
 }
     
@@ -39,7 +39,7 @@ struct MusicPlayer: View {
     @State private var musicPlayerObserver: MusicPlayerObserver?
     
     @State private var filterText: String = ""
-    @State var organizeBy: String = "Genre"
+    @State var organizeBy: String = "Song"
     
     init (playablesProvider: PlayablesProvider) {
         self.playablesProvider = playablesProvider

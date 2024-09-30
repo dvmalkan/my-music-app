@@ -7,6 +7,8 @@
 
 import Foundation
 import MediaPlayer
+import SwiftUI
+import AVKit
 
 /// A PlayableItem that represents an audio item in the user's media library (manually downloaded audio data)
 class UserLibraryPlayableItem: PlayableItem {
@@ -16,11 +18,18 @@ class UserLibraryPlayableItem: PlayableItem {
         mediaItem.value (forProperty: MPMediaItemPropertyAssetURL) as? URL
     }
     
-    init (type: PlayableType, id: Int, name: String, mediaItem: MPMediaItem) {
+    init (id: Int, name: String, mediaItem: MPMediaItem) {
         self.mediaItem = mediaItem
-        super.init (type: type, id: id, name: name)
+        super.init (id: id, name: name)
     }
     
+    override func getImage () -> Image {
+        guard let artwork = mediaItem.artwork else { return getDefaultImage () }
+        guard let uiimage = artwork.image (at: CGSize (width: 40, height: 40)) else { return getDefaultImage ()}
+        return Image (uiImage: uiimage)
+    }
+    
+    /*
     override func getProperty (property: PlayableProperty?) -> String? {
         guard let property = property else { return nil }
         
@@ -47,4 +56,5 @@ class UserLibraryPlayableItem: PlayableItem {
             return year
         }
     }
+     */
 }

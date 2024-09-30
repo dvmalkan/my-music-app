@@ -11,9 +11,9 @@ import AVKit
 
 /// A base class that represents a music/audio item
 class PlayableItem : Hashable, Identifiable {
-    let type: PlayableType
     let id: Int
     let name: String
+    var metadataFormat: MetadataFormat?
     var metadata: Metadata?
 
     // URL is a readonly computed property, that sub-types are expected to implement
@@ -21,8 +21,7 @@ class PlayableItem : Hashable, Identifiable {
        return nil
     }
 
-    init (type: PlayableType, id: Int, name: String) {
-        self.type = type
+    init (id: Int, name: String) {
         self.id = id
         self.name = name
     }
@@ -41,31 +40,25 @@ class PlayableItem : Hashable, Identifiable {
         return name.localizedCaseInsensitiveContains (searchText)
     }
     
+    func getDefaultImage () -> Image {
+        return Image (systemName: "waveform")
+    }
+    
     func getImage () -> Image {
-        let defaultImageName = "waveform"
+        guard let metadata = metadata else { return getDefaultImage () }
+        guard let uiimage = metadata.uiimage else { return getDefaultImage () }
         
-        guard let metadata = metadata else {
-            print ("Image: \(self.name), default uiImage")
-            return Image (systemName: defaultImageName)
-        }
-        
-        guard let uiimage = metadata.uiimage else {
-            print ("Image: \(self.name), default uiImage")
-            return Image (systemName: defaultImageName)
-        }
-        
-        print ("Image: \(self.name), found uiImage")
         return Image (uiImage: uiimage)
     }
     
     private func getMetadataProperty (property: PlayableProperty) -> String? {
+        guard let metadataFormat = metadataFormat else { return nil }
         guard let metadata = metadata else { return nil }
         
-        guard let propertyDataDict = PlayableType.getPlayablePropertyTagIdDict (playableType: type) else { return nil }
+        guard let propertyDataDict = MetadataFormat.getPlayablePropertyTagIdDict (format: metadataFormat) else { return nil }
         guard let tagIdData = propertyDataDict[property] else { return nil }
         
         let data = metadata.getTag (tagId: tagIdData.tagId)
-        print ("Property : \(self.name), property: \(property.rawValue) value: \(String(describing: data))")
         return data
     }
     
@@ -73,14 +66,7 @@ class PlayableItem : Hashable, Identifiable {
     func getProperty (property: PlayableProperty?) -> String? {
         guard let property = property else { return nil }
         
-        switch self.type {
-        case .mp3:
-            return getMetadataProperty (property: property)
-        case .mp4:
-            return getMetadataProperty (property: property)
-        default: // For MpMediaItem .. UserLibraryPlayableItem should override the implementation
-            return nil
-        }
+        return getMetadataProperty (property: property)
     }
     
     func loadMetadata () async {
@@ -98,6 +84,29 @@ class PlayableItem : Hashable, Identifiable {
         var uiimage: UIImage? = nil
         let asset = AVAsset (url: url)
         do {
+            let formats = try await asset.load (.availableMetadataFormats)
+            // Even though the formats array implies that there can be multiple data formats, we pick the first one found
+            // Generally formats.count is = 1. But sometimes, it is = 2. This case needs more work. For now, we pick the first
+            // format that we recognize & support.
+            var formatFound = false
+            for format in formats {
+                switch format {
+                case AVMetadataFormat.id3Metadata:
+                    self.metadataFormat = MetadataFormat.mp3
+                    formatFound = true
+                case AVMetadataFormat.iTunesMetadata:
+                    self.metadataFormat = MetadataFormat.mp4
+                    formatFound = true
+                default:
+                    print ("Unsupported metadataformat \(format) for \(name)")
+                }
+                if formatFound { break }
+            }
+            if !formatFound {
+                print ("Did not find a recognized format, returning without loading metadata")
+                return
+            }
+            
             let assetMetadata = try await asset.load (.metadata)
             
             for item in assetMetadata {
@@ -107,7 +116,9 @@ class PlayableItem : Hashable, Identifiable {
                 }
                 
                 let value = try await item.load (.value)
-                if identifier.rawValue == "id3/APIC" {
+                
+                // Load image data, if identifier is of type image
+                if metadataFormat == MetadataFormat.mp3 && identifier.rawValue == "id3/APIC" {
                     guard let imageData = value as? Data else {
                         print ("Cannot extract image from metadata")
                         continue

@@ -1,5 +1,5 @@
 //
-//  PlayableType.swift
+//  MetadataFormat.swift
 //  my-music-app
 //
 //  Created by Deepak Malkan on 9/28/24.
@@ -18,7 +18,6 @@ struct TagIdData {
 enum MetadataFormat {
     case mp3
     case mp4
-    case mpMediaItem
     
     /// Mapping of commonly used properties to mp3 (id3_2) tags
     private static func getPlayablePropertyMp3TagIdDict () -> [PlayableProperty: TagIdData] {
@@ -38,7 +37,7 @@ enum MetadataFormat {
     private static func getPlayablePropertyMp4TagIdDict () -> [PlayableProperty: TagIdData] {
         return [
             PlayableProperty.Album: TagIdData (property: .Album, tagId: "itsk/%A9alb"),
-            PlayableProperty.Artist: TagIdData (property: .Artist, tagId: "itsk/%A9art"),
+            PlayableProperty.Artist: TagIdData (property: .Artist, tagId: "itsk/%A9ART"),
             PlayableProperty.Composer: TagIdData (property: .Composer, tagId: "itsk/%A9wrt"),
             PlayableProperty.Genre: TagIdData (property: .Genre, tagId: "itsk/%A9gen"),
             PlayableProperty.Language: TagIdData (property: .Language, tagId: "itsk/aArt"), // ???
@@ -49,14 +48,12 @@ enum MetadataFormat {
     }
     
     /// Mapping of commonly used properties to its respective tagIds depending on type
-    static func getPlayablePropertyTagIdDict (playableType: MetadataFormat) -> [PlayableProperty: TagIdData]? {
-        switch playableType {
+    static func getPlayablePropertyTagIdDict (format: MetadataFormat) -> [PlayableProperty: TagIdData]? {
+        switch format {
         case .mp3:
             return getPlayablePropertyMp3TagIdDict ()
         case .mp4:
             return getPlayablePropertyMp4TagIdDict ()
-        case .mpMediaItem:
-            return nil
         }
     }
     
@@ -71,14 +68,12 @@ enum MetadataFormat {
         return tagIdDict
     }
     
-    static func getTagIdDict (playableType: MetadataFormat) -> [String: TagIdData]? {
-        switch playableType {
+    static func getTagIdDict (format: MetadataFormat) -> [String: TagIdData]? {
+        switch format {
         case .mp3:
             return getTagIdDict (tagDict: getPlayablePropertyMp3TagIdDict())
         case .mp4:
             return getTagIdDict (tagDict: getPlayablePropertyMp4TagIdDict())
-        case .mpMediaItem:
-            return nil
         }
     }
 }

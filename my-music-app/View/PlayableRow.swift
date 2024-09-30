@@ -11,6 +11,15 @@ struct PlayableRow: View {
     var playable: Playable
     var organizeBy: String
 
+    func getFirstLine () -> String {
+        return playable.name
+    }
+    
+    func getSecondLine () -> String {
+        return (playable.playableItem.getProperty (
+            property: getOrganizeByProperty (organizeBy: organizeBy)) ?? "")
+    }
+    
     var body: some View {
         HStack (spacing: 3) {
             playable.playableItem.getImage ()
@@ -18,12 +27,13 @@ struct PlayableRow: View {
                 .frame (width: 40, height: 40)
                 .aspectRatio(contentMode: .fit)
             VStack (alignment: .leading, spacing: 3) {
-                Text (playable.name)
+                Text (getFirstLine ())
                     .foregroundColor (.primary)
-                    .font (.headline)
-                Text (playable.playableItem.getProperty (property: getOrganizeByProperty (organizeBy: organizeBy)) ?? "")
+                    .font (.body)
+                Text (getSecondLine ())
                     .foregroundColor (.secondary)
-                    .font (.subheadline)
+                    // .font(.callout)
+                    .font (Font.custom ("OpenSans-Bold", size: 12.3))
             }
         }
     }
@@ -32,5 +42,5 @@ struct PlayableRow: View {
 #Preview {
     let playableSource = PlayableSource.playableSources![0]
     let playList = playableSource.playables
-    PlayableRow (playable: playList![0], organizeBy: "Song")
+    PlayableRow (playable: playList![1], organizeBy: "Song")
 }

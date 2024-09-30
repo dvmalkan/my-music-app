@@ -17,9 +17,9 @@ class EmbeddedPlayableItem: PlayableItem {
         Bundle.main.url (forResource: name, withExtension: suffix)
     }
     
-    init (type: PlayableType, id: Int, name: String, suffix suffixIn: String) {
+    init (id: Int, name: String, suffix suffixIn: String) {
         suffix = suffixIn
-        super.init (type: type, id: id, name: name)
+        super.init (id: id, name: name)
     }
 }
  
