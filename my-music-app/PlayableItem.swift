@@ -85,6 +85,10 @@ class PlayableItem : Hashable, Identifiable {
         let asset = AVAsset (url: url)
         do {
             let formats = try await asset.load (.availableMetadataFormats)
+            if formats.count <= 0 {
+                print ("No metadataformat for \(self.name)")
+                return
+            }
             // Even though the formats array implies that there can be multiple data formats, we pick the first one found
             // Generally formats.count is = 1. But sometimes, it is = 2. This case needs more work. For now, we pick the first
             // format that we recognize & support.
@@ -98,12 +102,12 @@ class PlayableItem : Hashable, Identifiable {
                     self.metadataFormat = MetadataFormat.mp4
                     formatFound = true
                 default:
-                    print ("Unsupported metadataformat \(format) for \(name)")
+                    print ("Unsupported metadataformat \(format) for \(self.name)")
                 }
                 if formatFound { break }
             }
             if !formatFound {
-                print ("Did not find a recognized format, returning without loading metadata")
+                print ("Did not find a recognized metadataformat \(self.name)")
                 return
             }
             

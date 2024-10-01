@@ -71,9 +71,10 @@ struct MusicPlayer: View {
                             if musicPlayerObserver == nil {
                                 musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
                             }
-                        playSelection (fromStart: true)
-                        selection!.addObserver (observer: musicPlayerObserver!)
-                        selection!.playableItem.printMetadata ()
+                            playSelection (fromStart: true)
+                            selection!.addObserver (observer: musicPlayerObserver!)
+                            let filterMessage = selection!.filterMessage ?? ""
+                            print ("Filter Message = \(filterMessage)")
                         }
                     }
                     .searchable (text: $filterText)

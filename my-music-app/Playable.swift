@@ -17,6 +17,8 @@ import MyUtilLib
 class Playable: SetElement, Hashable, Identifiable {
     var playableItem: PlayableItem
     var selectionId: Int = 0
+    
+    var filterMessage: String?
 
     private var audioPlayer: AVAudioPlayer? = nil
     private var audioPlayerHandler: AudioPlayerHandler? = nil
@@ -126,14 +128,14 @@ class Playable: SetElement, Hashable, Identifiable {
     
     func evaluateAtomicOperand (operand: String) -> EvalResult {
         if name.localizedStandardContains (operand) {
-            return EvalResult.True
+            return EvalResult.True("Matched \(name)")
         }
         guard let metadata = playableItem.metadata else {
             return EvalResult.False
         }
-        for (_, itemValue) in metadata.metadataDict {
+        for (itemKey, itemValue) in metadata.metadataDict {
             if itemValue.localizedCaseInsensitiveContains (operand) {
-                return EvalResult.True
+                return EvalResult.True("Matched \(itemKey): \(itemValue)")
             }
         }
         return EvalResult.False
@@ -147,7 +149,7 @@ class Playable: SetElement, Hashable, Identifiable {
             return EvalResult.False
         }
         
-        return year >= from && year <= to ? EvalResult.True : EvalResult.False
+        return year >= from && year <= to ? EvalResult.True("Matched Range for year \(year)") : EvalResult.False
     }
     
     func evaluatePropertyAtomicOperand (property: String, value: String) -> EvalResult {
@@ -161,7 +163,7 @@ class Playable: SetElement, Hashable, Identifiable {
             }
             
             if itemValue.localizedCaseInsensitiveContains (value) {
-                return EvalResult.True
+                return EvalResult.True("Matched \(itemValue)")
             }
         }
         return EvalResult.False

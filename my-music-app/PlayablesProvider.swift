@@ -39,7 +39,11 @@ class PlayablesProvider {
     
     func updateCurrentPlayables () {
         let processor = SetExpressionProcessor (inputExpression: filterText)
-        currentPlayables = masterPlayables.filter { try! processor.evaluate (setElement: $0) }
+        currentPlayables = masterPlayables.filter {
+            let (result, message) = try! processor.evaluate (setElement: $0)
+            $0.filterMessage = message
+            return result
+        }
         
         updateSelectionIds ()
     }
