@@ -113,6 +113,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		CF2992BA2CAEEA66004868F9 /* Playable */ = {
+			isa = PBXGroup;
+			children = (
+				CFB96AD22C86D338003CBAED /* PlayableSource.swift */,
+				CF0F186E2C909EC000B2558A /* Playable.swift */,
+				CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */,
+				CF0F18792C98553000B2558A /* PlayableItem.swift */,
+				CF0F18722C92A0C800B2558A /* UserLibraryPlayableItem.swift */,
+				CFB96AE22C87E1E7003CBAED /* EmbeddedPlayableItem.swift */,
+				CF0F187B2C989C4800B2558A /* Metadata.swift */,
+				CF4168182CA435B100FF08A9 /* PlayableProperty.swift */,
+				CF3455042CA8AFD600A0F1EF /* MetadataFormat.swift */,
+			);
+			path = Playable;
+			sourceTree = "<group>";
+		};
 		CFA383DF2C8C020F0083C62C /* Utility */ = {
 			isa = PBXGroup;
 			children = (
@@ -147,15 +163,7 @@
 				CF0F18782C975EB000B2558A /* Info.plist */,
 				CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */,
 				CFB96AE02C87E17F003CBAED /* MusicData.swift */,
-				CFB96AD22C86D338003CBAED /* PlayableSource.swift */,
-				CF0F186E2C909EC000B2558A /* Playable.swift */,
-				CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */,
-				CF0F18792C98553000B2558A /* PlayableItem.swift */,
-				CF0F18722C92A0C800B2558A /* UserLibraryPlayableItem.swift */,
-				CFB96AE22C87E1E7003CBAED /* EmbeddedPlayableItem.swift */,
-				CF0F187B2C989C4800B2558A /* Metadata.swift */,
-				CF4168182CA435B100FF08A9 /* PlayableProperty.swift */,
-				CF3455042CA8AFD600A0F1EF /* MetadataFormat.swift */,
+				CF2992BA2CAEEA66004868F9 /* Playable */,
 				CFB96AD62C87AD99003CBAED /* View */,
 				CFA383DF2C8C020F0083C62C /* Utility */,
 				CFB96AD92C87B1FE003CBAED /* Resources */,
