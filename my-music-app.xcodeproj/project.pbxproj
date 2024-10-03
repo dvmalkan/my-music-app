@@ -23,6 +23,7 @@
 		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
 		CFA383DE2C8938B40083C62C /* AudioPlayerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */; };
 		CFA383E32C8C07C80083C62C /* MusicPlayerProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */; };
+		CFA69A742CAE1C4F0080A66B /* SetExpression in Frameworks */ = {isa = PBXBuildFile; productRef = CFA69A732CAE1C4F0080A66B /* SetExpression */; };
 		CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */; };
 		CFB96AC72C86AA7C003CBAED /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC62C86AA7C003CBAED /* ContentView.swift */; };
 		CFB96AC92C86AA7E003CBAED /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AC82C86AA7E003CBAED /* Assets.xcassets */; };
@@ -96,6 +97,7 @@
 				CFBC5F952CA0657200D5666D /* MyUtilLib in Frameworks */,
 				CF4168032CA0673600FF08A9 /* MyUtilLib in Frameworks */,
 				CFBC5F922CA062D800D5666D /* MyUtilLib in Frameworks */,
+				CFA69A742CAE1C4F0080A66B /* SetExpression in Frameworks */,
 				CFBC5F8F2CA061EF00D5666D /* MyUtilLib in Frameworks */,
 				CFBC5F8C2CA0593C00D5666D /* MyUtilLib in Frameworks */,
 			);
@@ -273,6 +275,7 @@
 			mainGroup = CFB96AB82C86AA7C003CBAED;
 			packageReferences = (
 				CF4168012CA0673600FF08A9 /* XCLocalSwiftPackageReference "../MyUtilLib" */,
+				CFA69A722CAE1C4F0080A66B /* XCLocalSwiftPackageReference "../SetExpression" */,
 			);
 			productRefGroup = CFB96AC22C86AA7C003CBAED /* Products */;
 			projectDirPath = "";
@@ -612,6 +615,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../MyUtilLib;
 		};
+		CFA69A722CAE1C4F0080A66B /* XCLocalSwiftPackageReference "../SetExpression" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../SetExpression;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -634,6 +641,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CF4168012CA0673600FF08A9 /* XCLocalSwiftPackageReference "../MyUtilLib" */;
 			productName = MyUtilLib;
+		};
+		CFA69A732CAE1C4F0080A66B /* SetExpression */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SetExpression;
 		};
 		CFBC5F8B2CA0593C00D5666D /* MyUtilLib */ = {
 			isa = XCSwiftPackageProductDependency;

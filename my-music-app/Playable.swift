@@ -8,6 +8,7 @@
 import Foundation
 import AVKit
 import MyUtilLib
+import SetExpression
 
 /// A Playable consists of a PlayableItem that can be played.
 /// The observations mechanism implementation is based on: https://www.swiftbysundell.com/articles/observers-in-swift-part-1/

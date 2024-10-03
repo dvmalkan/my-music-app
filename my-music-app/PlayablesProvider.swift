@@ -7,6 +7,7 @@
 
 import Foundation
 import MyUtilLib
+import SetExpression
 
 /// A PlayablesProvider manages the list of playables that a MusicPlayer lists.
 class PlayablesProvider {
