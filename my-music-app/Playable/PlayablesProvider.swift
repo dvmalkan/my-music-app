@@ -10,7 +10,7 @@ import MyUtilLib
 import SetExpression
 
 /// A PlayablesProvider manages the list of playables that a MusicPlayer lists.
-class PlayablesProvider {
+class PlayablesProvider: ObservableObject {
     let allPlaylist: Playlist
     let selectedPlaylist: Playlist
     var masterPlayables: [Playable]?
@@ -18,12 +18,13 @@ class PlayablesProvider {
     var inEditMode: Bool = false {
         didSet {
             if inEditMode {
-                self.masterPlayables = selectedPlaylist.playables
-                self.currentPlayables = selectedPlaylist.playables
-            } else {
                 self.masterPlayables = allPlaylist.playables
                 self.currentPlayables = allPlaylist.playables
+            } else {
+                self.masterPlayables = selectedPlaylist.playables
+                self.currentPlayables = selectedPlaylist.playables
             }
+            objectWillChange.send ()
         }
     }
     
@@ -33,11 +34,11 @@ class PlayablesProvider {
         self.allPlaylist = allPlaylist
         self.selectedPlaylist = selectedPlaylist
         if inEditMode {
-            self.masterPlayables = selectedPlaylist.playables
-            self.currentPlayables = selectedPlaylist.playables
-        } else {
             self.masterPlayables = allPlaylist.playables
             self.currentPlayables = allPlaylist.playables
+        } else {
+            self.masterPlayables = selectedPlaylist.playables
+            self.currentPlayables = selectedPlaylist.playables
         }
     }
     

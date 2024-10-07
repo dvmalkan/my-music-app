@@ -78,7 +78,7 @@ class StaticPlaylist: Playlist {
         }
         
         for index in 0..<self.playables!.count {
-            if playables![0].name == playable.name {
+            if playables![index].name == playable.name {
                 playables!.remove (at: index)
                 return
             }

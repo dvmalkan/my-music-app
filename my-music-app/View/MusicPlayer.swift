@@ -24,7 +24,7 @@ func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
 }
     
 struct MusicPlayer: View {
-    let playablesProvider: PlayablesProvider
+    @ObservedObject var playablesProvider: PlayablesProvider
     
     @State private var selection: Playable?
     
@@ -124,7 +124,6 @@ struct MusicPlayer: View {
                         inPlaylist: getInPlaylist (playable: playable))
                 }
                 .onChange (of: selection) {
-                    print ("OnChange")
                     if selection != nil {
                         if musicPlayerObserver == nil {
                             musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
@@ -136,7 +135,6 @@ struct MusicPlayer: View {
                     }
                 }
                 .onChange (of: organizeBy) {
-                    print ("Change organizeBy \(organizeBy)")
                     sort ()
                 }
 
