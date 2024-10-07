@@ -28,7 +28,7 @@ struct MusicPlayer: View {
     
     @State private var selection: Playable?
     
-    @State var isPlaying : Bool = false
+    @State var isPlaying: Bool = false
 
     @State var sliderValueUser: Float = 0
     @State var sliderValueTimer: Float = 0
@@ -39,7 +39,12 @@ struct MusicPlayer: View {
     @State private var musicPlayerObserver: MusicPlayerObserver?
     
     @State private var filterText: String = ""
-    @State var organizeBy: String = "Song"
+    @State private var organizeBy: String = "Song"
+    @State private var inSavePlaylist = false
+    @State private var playlistName: String = ""
+    @State private var editSelectedPlaylist = false
+    
+    private let buttonIconSize = 30.0
     
     init (playablesProvider: PlayablesProvider) {
         self.playablesProvider = playablesProvider
@@ -48,92 +53,148 @@ struct MusicPlayer: View {
     
     var body: some View {
 
-            NavigationStack {
-                VStack {
-                    HStack {
-                        Spacer ()
-                        Text ("Organize By")
-                        Picker(selection: $organizeBy, label: Text("Organize By")) {
-                            Text("Song").tag("Song")
-                            Text("Album").tag("Album")
-                            Text("Genre").tag("Genre")
-                            Text("Year").tag("Year")
-                        }
-                        Spacer ()
-                    }
-                    
-                    List (playablesProvider.getCurrentPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
-                        PlayableRow (playable: playable, organizeBy: organizeBy)
-                    }
-                    .onChange (of: selection) {
-                        print ("OnChange")
-                        if selection != nil {
-                            if musicPlayerObserver == nil {
-                                musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
+            VStack {
+                HStack {
+                    Text ("Selected Playlist: \(playablesProvider.selectedPlaylist.name)")
+                        .padding (.leading)
+                    Spacer ()
+                    if selectedPlaylistCanBeEdited () {
+                        Toggle ("", isOn: $editSelectedPlaylist)
+                            .onChange (of: editSelectedPlaylist) {
+                                playablesProvider.inEditMode = editSelectedPlaylist
                             }
-                            playSelection (fromStart: true)
-                            selection!.addObserver (observer: musicPlayerObserver!)
-                            let filterMessage = selection!.filterMessage ?? ""
-                            print ("Filter Message = \(filterMessage)")
-                        }
                     }
-                    .searchable (text: $filterText)
-                    .onChange (of: organizeBy) {
-                        print ("Change organizeBy \(organizeBy)")
-                        sort ()
+                    Spacer ()
+                }
+                HStack {
+                    Spacer ()
+                    TextField ("", text:$filterText, prompt: Text("Find"))
+                        .padding ()
+                        .textInputAutocapitalization (.never)
+                        .disableAutocorrection (true)
+                        .overlay(
+                                RoundedRectangle (cornerRadius: 10)
+                                    .stroke (Color.cyan, lineWidth: 2)
+                            )
+                    Spacer ()
+                    if !filterText.isEmpty {
+                        Button (action: {
+                            inSavePlaylist = true
+                        }) {
+                            Image (systemName: "arrow.down.document.fill")
+                                .resizable()
+                                .frame (width: buttonIconSize, height: buttonIconSize)
+                        }
+                        .padding (.trailing)
+                    }
+                }
+                
+                HStack {
+                    if inSavePlaylist {
+                        Spacer ()
+                        TextField ("", text:$playlistName, prompt: Text("Enter playlist name"))
+                            .padding ()
+                            .textInputAutocapitalization (.never)
+                            .disableAutocorrection (true)
+                            .overlay(
+                                    RoundedRectangle (cornerRadius: 10)
+                                        .stroke (Color.cyan, lineWidth: 2)
+                                )
+                            .onSubmit {
+                                let playlist = DynamicPlaylist (name: playlistName, filterExpression: filterText)
+                                PlaylistData.get ().playlistDict[playlistName] = playlist
+                                inSavePlaylist = false
+                                print ("Dynamic Playlist: \(playlist) created")
+                            }
+                        Button (action: {
+                            inSavePlaylist = false
+                        }) {
+                            Text ("Cancel")
+                        }
+                        .padding (.trailing)
                     }
                 }
 
-                HStack {
-                    Spacer ()
-                    Button (action: {
-                        sortOrder = sortOrder.getNext ()
-                        sort ()
-                    }) {
-                        Image (systemName: sortOrder.getDisplayImageName ())
-                            .resizable ()
-                            .frame (width: 50, height: 50)
-                    }
-                    Spacer ()
-                    Button (action: {
-                        if isPlaying {
-                            pauseSelection ()
-                        } else {
-                            playSelection (fromStart: false)
-                        }
-                    }) {
-                        Image (systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                            .resizable()
-                            .frame (width: 50, height: 50)
-                    }
-                    Button (action: {
-                        playNext ()
-                    }) {
-                        Image (systemName: "forward.circle.fill")
-                            .resizable ()
-                            .frame (width: 50, height: 50)
-                    }
-                    Spacer ()
+                List (playablesProvider.getCurrentPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
+                    PlayableRow (
+                        playablesProvider: playablesProvider,
+                        playable: playable,
+                        organizeBy: organizeBy,
+                        showInPlaylist: showInPlaylist (playable: playable),
+                        inPlaylist: getInPlaylist (playable: playable))
                 }
-                HStack {
-                    Text (currentTimeString)
-                        .padding ()
-                    MusicPlayerProgressBar (getSliderValue: getSliderValue, sliderValueUser: $sliderValueUser, sliderValueTimer: $sliderValueTimer, isPlaying: $isPlaying)
-                        .padding ()
-                        .onChange (of: sliderValueUser) {
-                            let duration = getDuration ()
-                            let atTime = duration * Double (sliderValueUser)
-                            
-                            playAt (atTime: atTime)
-                            setTimeStrings ()
+                .onChange (of: selection) {
+                    print ("OnChange")
+                    if selection != nil {
+                        if musicPlayerObserver == nil {
+                            musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
                         }
-                        .onChange (of: sliderValueTimer) {
-                            setTimeStrings ()
-                        }
-                    Text (durationTimeString)
-                        .padding ()
+                        playSelection (fromStart: true)
+                        selection!.addObserver (observer: musicPlayerObserver!)
+                        let filterMessage = selection!.filterMessage ?? ""
+                        print ("Filter Message = \(filterMessage)")
+                    }
                 }
+                .onChange (of: organizeBy) {
+                    print ("Change organizeBy \(organizeBy)")
+                    sort ()
+                }
+
+            HStack {
+                Picker (selection: $organizeBy, label: Text("Organize By")) {
+                    Text("Song").tag("Song")
+                    Text("Album").tag("Album")
+                    Text("Genre").tag("Genre")
+                    Text("Year").tag("Year")
+                }
+                Button (action: {
+                    sortOrder = sortOrder.getNext ()
+                    sort ()
+                }) {
+                    Image (systemName: sortOrder.getDisplayImageName ())
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
+                Spacer ()
+                Button (action: {
+                    if isPlaying {
+                        pauseSelection ()
+                    } else {
+                        playSelection (fromStart: false)
+                    }
+                }) {
+                    Image (systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                        .resizable()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
+                Button (action: {
+                    playNext ()
+                }) {
+                    Image (systemName: "forward.circle.fill")
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
+                Spacer ()
             }
+            HStack {
+                Text (currentTimeString)
+                    .padding ()
+                MusicPlayerProgressBar (getSliderValue: getSliderValue, sliderValueUser: $sliderValueUser, sliderValueTimer: $sliderValueTimer, isPlaying: $isPlaying)
+                    .padding ()
+                    .onChange (of: sliderValueUser) {
+                        let duration = getDuration ()
+                        let atTime = duration * Double (sliderValueUser)
+                        
+                        playAt (atTime: atTime)
+                        setTimeStrings ()
+                    }
+                    .onChange (of: sliderValueTimer) {
+                        setTimeStrings ()
+                    }
+                Text (durationTimeString)
+                    .padding ()
+            }
+        }
         .onDisappear {
             if selection != nil {
                 selection!.stop ()
@@ -163,14 +224,12 @@ struct MusicPlayer: View {
             selection!.stop ()
         }
         
-        let playables = playablesProvider.currentPlayables
+        guard let playables = playablesProvider.currentPlayables else { return }
         if selection == nil && playables.count > 0 {
             selection = playables[0]
         }
         
-        guard let selection = selection else {
-            return
-        }
+        guard let selection = selection else { return }
             
         if fromStart {
             selection.playAt (atTime: 0.0)
@@ -196,7 +255,7 @@ struct MusicPlayer: View {
             var selectionId = selection!.selectionId
             selectionId += 1
             
-            let playables = playablesProvider.currentPlayables
+            guard let playables = playablesProvider.currentPlayables else { return }
             let count = playables.count
             if selectionId >= count {
                 selectionId = 0
@@ -248,6 +307,22 @@ struct MusicPlayer: View {
         let value = Float (currentTime) / Float (duration)
         return value
     }
+    
+    private func selectedPlaylistCanBeEdited () -> Bool {
+        guard let selectedPlaylist = playablesProvider.selectedPlaylist as? StaticPlaylist else { return false }
+        return !selectedPlaylist.isReadOnly
+        }
+    
+    private func showInPlaylist (playable: Playable) -> Bool {
+        return editSelectedPlaylist
+    }
+
+    private func getInPlaylist (playable: Playable) -> Bool {
+        guard let staticPlaylist = playablesProvider.selectedPlaylist as? StaticPlaylist else {
+            return false
+        }
+        return staticPlaylist.hasPlayable (playable: playable)
+    }
 }
 
 class MusicPlayerObserver: PlayableObserver {
@@ -279,6 +354,7 @@ func setupNotificationView () {
  */
 
 #Preview {
-    let playableSource = PlayableSource.playableSources![0]
-    return MusicPlayer (playablesProvider: PlayablesProvider (masterPlayables: playableSource.playables!))
+    let allPlaylist = PlaylistData.allPlaylist
+    let playablesProvider = PlayablesProvider (allPlaylist: allPlaylist!, selectedPlaylist: allPlaylist!)
+    MusicPlayer (playablesProvider: playablesProvider)
 }

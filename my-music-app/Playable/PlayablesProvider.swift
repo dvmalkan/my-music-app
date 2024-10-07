@@ -11,19 +11,41 @@ import SetExpression
 
 /// A PlayablesProvider manages the list of playables that a MusicPlayer lists.
 class PlayablesProvider {
-    let masterPlayables: [Playable]
-    var currentPlayables: [Playable]
+    let allPlaylist: Playlist
+    let selectedPlaylist: Playlist
+    var masterPlayables: [Playable]?
+    var currentPlayables: [Playable]?
+    var inEditMode: Bool = false {
+        didSet {
+            if inEditMode {
+                self.masterPlayables = selectedPlaylist.playables
+                self.currentPlayables = selectedPlaylist.playables
+            } else {
+                self.masterPlayables = allPlaylist.playables
+                self.currentPlayables = allPlaylist.playables
+            }
+        }
+    }
     
     private var filterText: String = ""
     
-    init (masterPlayables: [Playable]) {
-        self.masterPlayables = masterPlayables
-        currentPlayables = masterPlayables
+    init (allPlaylist: Playlist, selectedPlaylist: Playlist) {
+        self.allPlaylist = allPlaylist
+        self.selectedPlaylist = selectedPlaylist
+        if inEditMode {
+            self.masterPlayables = selectedPlaylist.playables
+            self.currentPlayables = selectedPlaylist.playables
+        } else {
+            self.masterPlayables = allPlaylist.playables
+            self.currentPlayables = allPlaylist.playables
+        }
     }
     
     private func updateSelectionIds () {
+        if currentPlayables == nil { return }
+        
         var selectionId = 0
-        for playable in currentPlayables {
+        for playable in currentPlayables! {
             playable.selectionId = selectionId
             selectionId += 1
         }
@@ -35,12 +57,17 @@ class PlayablesProvider {
             updateCurrentPlayables ()
         }
         
-        return currentPlayables
+        return currentPlayables ?? [Playable] ()
     }
     
-    func updateCurrentPlayables () {
+    private func updateCurrentPlayables () {
+        if masterPlayables == nil {
+            currentPlayables = nil
+            return
+        }
+        
         let processor = SetExpressionProcessor (inputExpression: filterText)
-        currentPlayables = masterPlayables.filter {
+        currentPlayables = masterPlayables!.filter {
             let (result, message) = try! processor.evaluate (setElement: $0)
             $0.filterMessage = message
             return result
@@ -72,13 +99,17 @@ class PlayablesProvider {
     }
         
     func sortCurrentPlayables (sortOrder: SortOrder, organizeBy: PlayableProperty?) {
+        if currentPlayables == nil {
+            return
+        }
+        
         switch sortOrder {
         case .Ascending:
-            currentPlayables = currentPlayables.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedAscending }
+            currentPlayables = currentPlayables!.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedAscending }
         case .Descending:
-            currentPlayables = currentPlayables.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedDescending }
+            currentPlayables = currentPlayables!.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedDescending }
         case .Shuffle:
-            currentPlayables.shuffle ()
+            currentPlayables!.shuffle ()
         }
     updateSelectionIds ()
     }

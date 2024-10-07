@@ -8,16 +8,23 @@
 import SwiftUI
 
 struct PlayableRow: View {
+    var playablesProvider: PlayablesProvider
     var playable: Playable
     var organizeBy: String
-
-    func getFirstLine () -> String {
+    var showInPlaylist: Bool
+    @State var inPlaylist: Bool
+    
+    private func getFirstLine () -> String {
         return playable.name
     }
     
-    func getSecondLine () -> String {
+    private func getSecondLine () -> String {
         return (playable.playableItem.getProperty (
             property: getOrganizeByProperty (organizeBy: organizeBy)) ?? "")
+    }
+    
+    private func isSelectedPlaylistReadOnly () -> Bool {
+        return playablesProvider.selectedPlaylist.isReadOnly
     }
     
     var body: some View {
@@ -35,12 +42,29 @@ struct PlayableRow: View {
                     // .font(.callout)
                     .font (Font.custom ("OpenSans-Bold", size: 12.3))
             }
+            Spacer ()
+            if showInPlaylist {
+                InPlaylistButton (inPlaylist: $inPlaylist)
+                    .disabled (isSelectedPlaylistReadOnly ())
+                    .onChange (of: inPlaylist) {
+                        if isSelectedPlaylistReadOnly () { return }
+                        guard let playlist = playablesProvider.selectedPlaylist as? StaticPlaylist else { return }
+                        if inPlaylist {
+                            print ("Add Playable")
+                            playlist.addPlayable (playable: playable)
+                        } else {
+                            print ("Remove Playable")
+                            playlist.removePlayable (playable: playable)
+                        }
+                    }
+            }
         }
     }
 }
 
 #Preview {
-    let playableSource = PlayableSource.playableSources![0]
-    let playList = playableSource.playables
-    PlayableRow (playable: playList![1], organizeBy: "Song")
+    let allPlaylist = PlaylistData.allPlaylist
+    let playablesProvider = PlayablesProvider (allPlaylist: allPlaylist!, selectedPlaylist: allPlaylist!)
+    let playable = allPlaylist!.playables![0]
+    PlayableRow (playablesProvider: playablesProvider, playable: playable, organizeBy: "Song", showInPlaylist: true, inPlaylist: false)
 }

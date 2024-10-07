@@ -36,13 +36,11 @@ struct my_music_appApp: App {
                 print (error)
             }
 
-            MusicData.setup ()
-            PlayableSource.setupPlayableSourceList ()
+            PlaylistData.setupAllPlaylist ()
                 
             Task {
-                for playableSource in PlayableSource.playableSources! {
-                    await Playable.loadMetadata (playables: playableSource.playables!)
-                }
+                let allPlaylist = PlaylistData.allPlaylist
+                await allPlaylist!.loadMetadata ()
             }
             return true
         }

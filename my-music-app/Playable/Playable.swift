@@ -169,12 +169,6 @@ class Playable: SetElement, Hashable, Identifiable {
         }
         return EvalResult.False
     }
-
-    static func loadMetadata (playables: [Playable]) async {
-        for playable in playables {
-            await playable.playableItem.loadMetadata ()
-        }
-    }
 }
 
 

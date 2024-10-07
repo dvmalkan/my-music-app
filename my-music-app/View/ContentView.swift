@@ -9,19 +9,74 @@ import SwiftUI
 
 
 struct ContentView: View {
+    @State private var filterText: String = ""
+    @State private var inSavePlaylist = false
+    @State private var playlistName: String = ""
 
     var body: some View {
-        Text ("yo..play")
-            .font (.title)
         
-        Spacer ()
+        VStack {
+            Text ("yo..play")
+                .font (.title)
         
-        NavigationStack {
-            List (PlayableSource.playableSources!) { playableSource in
-                NavigationLink {
-                    MusicPlayer (playablesProvider: PlayablesProvider (masterPlayables: playableSource.playables!))
-                } label: {
-                    PlayableSourceRow (playableSource: playableSource)
+            NavigationStack {
+                
+                HStack {
+                    Spacer ()
+                    TextField ("", text:$filterText, prompt: Text("Find"))
+                        .padding ()
+                        .textInputAutocapitalization (.never)
+                        .disableAutocorrection (true)
+                        .overlay(
+                            RoundedRectangle (cornerRadius: 10)
+                                .stroke (Color.cyan, lineWidth: 2)
+                        )
+                    Spacer ()
+                }
+                HStack {
+                    Button (action: {
+                        inSavePlaylist = true
+                    }) {
+                        StaticPlaylist.getImage ()
+                            .resizable()
+                            .frame (width: 40, height: 40)
+                        Text ("New Playlist")
+                    }
+                    .padding (.leading)
+                    Spacer ()
+                }
+                HStack {
+                    if inSavePlaylist {
+                        Spacer ()
+                        TextField ("", text:$playlistName, prompt: Text("Enter playlist name"))
+                            .padding ()
+                            .textInputAutocapitalization (.never)
+                            .disableAutocorrection (true)
+                            .overlay(
+                                RoundedRectangle (cornerRadius: 10)
+                                    .stroke (Color.cyan, lineWidth: 2)
+                            )
+                            .onSubmit {
+                                let playlist = StaticPlaylist (name: playlistName)
+                                PlaylistData.get ().playlistDict[playlistName] = playlist
+                                inSavePlaylist = false
+                                print ("Static Playlist: \(playlist) created")
+                            }
+                        Button (action: {
+                            inSavePlaylist = false
+                        }) {
+                            Text ("Cancel")
+                        }
+                        .padding (.trailing)
+                    }
+                }
+        
+                List (PlaylistData.get ().getPlaylists ()) { playlist in
+                    NavigationLink {
+                        MusicPlayer (playablesProvider: PlayablesProvider (allPlaylist: PlaylistData.allPlaylist!, selectedPlaylist: playlist))
+                    } label: {
+                        PlaylistRow (playlist: playlist)
+                    }
                 }
             }
         }
