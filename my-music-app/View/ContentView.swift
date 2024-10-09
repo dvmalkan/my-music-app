@@ -9,6 +9,8 @@ import SwiftUI
 
 
 struct ContentView: View {
+    @ObservedObject var playlistProvider: PlaylistProvider
+    
     @State private var filterText: String = ""
     @State private var inSavePlaylist = false
     @State private var playlistName: String = ""
@@ -58,7 +60,7 @@ struct ContentView: View {
                             )
                             .onSubmit {
                                 let playlist = StaticPlaylist (name: playlistName)
-                                PlaylistData.get ().playlistDict[playlistName] = playlist
+                                playlistProvider.addPlaylist (playlist: playlist)
                                 inSavePlaylist = false
                                 print ("Static Playlist: \(playlist) created")
                             }
@@ -71,9 +73,12 @@ struct ContentView: View {
                     }
                 }
         
-                List (PlaylistData.get ().getPlaylists ()) { playlist in
+                List (playlistProvider.getPlaylists ()) { playlist in
                     NavigationLink {
-                        MusicPlayer (playablesProvider: PlayablesProvider (allPlaylist: PlaylistData.allPlaylist!, selectedPlaylist: playlist))
+                        MusicPlayer (
+                            playablesProvider: PlayablesProvider (allPlaylist: PlaylistProvider.allPlaylist!, selectedPlaylist: playlist),
+                            playlistProvider: playlistProvider
+                        )
                     } label: {
                         PlaylistRow (playlist: playlist)
                     }
@@ -84,5 +89,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView (playlistProvider: PlaylistProvider.get ())
 }

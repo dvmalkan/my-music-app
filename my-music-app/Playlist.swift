@@ -7,15 +7,17 @@
 
 import Foundation
 import SwiftUI
+import SetExpression
 
 /// Base class. A Playlist has a name and an array of Playable instances. There are two types of Playlists.
 /// The first is a traditional Playlist which is a static array of 0 or more Playables.
 /// The second is a dynamic Playlist which is specified by a Filter (SetExpression) which on evaluation generates an array of 0 or more Playables.
 ///  Each of these two types of Playlists can be saved on disk. The base class by itself cannot be saved on disk.
-    class Playlist: Identifiable {
+class Playlist: Identifiable {
     var name: String
     let isReadOnly: Bool
-    var playables: [Playable]?
+        
+    fileprivate var playables: [Playable]?
 
     init (name: String, isReadOnly: Bool) {
         self.name = name
@@ -31,16 +33,12 @@ import SwiftUI
         return nil
     }
     
-    func loadMetadata () async {
-        guard let playables = self.playables else { return }
-        for playable in playables {
-            await playable.playableItem.loadMetadata ()
-        }
+    func getPlayables () -> [Playable]? {
+        return playables
     }
 }
 
 class StaticPlaylist: Playlist {
-    
     override init (name: String) {
         super.init (name: name)
     }
@@ -95,16 +93,50 @@ class StaticPlaylist: Playlist {
 }
 
 class DynamicPlaylist: Playlist {
-    var filterExpression: String?
+    private var basePlaylist: Playlist
+    private var filterExpression: String?
     
-    init (name: String, filterExpression: String?) {
+    init (basePlaylist: Playlist, name: String, filterExpression: String?) {
+        self.basePlaylist = basePlaylist
         self.filterExpression = filterExpression
         
-        super.init(name: name)
+        super.init (name: name)
+    }
+    
+    func setBasePlaylist (basePlaylist: Playlist) {
+        self.basePlaylist = basePlaylist
+        self.playables = nil
     }
     
     func setFilterExpression (filterExpression: String?) {
         self.filterExpression = filterExpression
+        self.playables = nil
+    }
+    
+    override func getPlayables() -> [Playable]? {
+        if self.playables == nil {
+            updateCurrentPlayables()
+        }
+        
+        return self.playables
+    }
+    
+    private func updateCurrentPlayables () {
+        print ("In updatecurrentplayables")
+        guard let basePlayables = basePlaylist.getPlayables () else { return }
+        if filterExpression == nil {
+            self.playables = basePlayables
+            return
+        }
+        
+        guard let filterExpression = filterExpression else { return }
+        let processor = SetExpressionProcessor (inputExpression: filterExpression)
+
+        self.playables = basePlayables.filter {
+            let (result, message) = try! processor.evaluate (setElement: $0)
+            $0.filterMessage = message
+            return result
+        }
     }
     
     func filter (playables: [Playable]?) -> [Playable]? {

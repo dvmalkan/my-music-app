@@ -9,71 +9,63 @@ import Foundation
 import MyUtilLib
 import SetExpression
 
-/// A PlayablesProvider manages the list of playables that a MusicPlayer lists.
+/// A PlayablesProvider manages & provides the list of playables that a MusicPlayer lists.
 class PlayablesProvider: ObservableObject {
-    let allPlaylist: Playlist
+    private let allPlaylist: StaticPlaylist
     let selectedPlaylist: Playlist
-    var masterPlayables: [Playable]?
-    var currentPlayables: [Playable]?
-    var inEditMode: Bool = false {
-        didSet {
-            if inEditMode {
-                self.masterPlayables = allPlaylist.playables
-                self.currentPlayables = allPlaylist.playables
-            } else {
-                self.masterPlayables = selectedPlaylist.playables
-                self.currentPlayables = selectedPlaylist.playables
-            }
-            objectWillChange.send ()
-        }
-    }
     
-    private var filterText: String = ""
+    private var workingPlaylist: DynamicPlaylist?
+    private var filterText: String?
     
-    init (allPlaylist: Playlist, selectedPlaylist: Playlist) {
+    var workingPlayables: [Playable]?
+    
+    private var inEditMode: Bool?
+    
+    init (allPlaylist: StaticPlaylist, selectedPlaylist: Playlist) {
         self.allPlaylist = allPlaylist
         self.selectedPlaylist = selectedPlaylist
-        if inEditMode {
-            self.masterPlayables = allPlaylist.playables
-            self.currentPlayables = allPlaylist.playables
-        } else {
-            self.masterPlayables = selectedPlaylist.playables
-            self.currentPlayables = selectedPlaylist.playables
+        setInEditMode (inEditMode: false)
+    }
+    
+    func setInEditMode (inEditMode: Bool) {
+        if self.inEditMode != nil && self.inEditMode! == inEditMode {
+            return  // Nothing to do
         }
+            
+        self.inEditMode = inEditMode
+        
+        if inEditMode {
+            workingPlaylist = DynamicPlaylist (basePlaylist: allPlaylist, name: "working", filterExpression: filterText)
+        } else {
+            workingPlaylist = DynamicPlaylist (basePlaylist: selectedPlaylist, name: "working", filterExpression: filterText)
+        }
+        objectWillChange.send ()
     }
     
     private func updateSelectionIds () {
-        if currentPlayables == nil { return }
+        if workingPlayables == nil { return }
         
         var selectionId = 0
-        for playable in currentPlayables! {
+        for playable in workingPlayables! {
             playable.selectionId = selectionId
             selectionId += 1
         }
     }
     
     func getCurrentPlayables (filterText: String) -> [Playable] {
+        print ("In Provider:getCurrentPlayables -\(filterText)-, :\(self.filterText ?? "xxx"):")
         if (filterText != self.filterText) {
-            self.filterText = filterText
+            print ("if not equal")
+            workingPlaylist?.setFilterExpression (filterExpression: filterText)
             updateCurrentPlayables ()
         }
         
-        return currentPlayables ?? [Playable] ()
+        return workingPlayables ?? [Playable] ()
     }
     
     private func updateCurrentPlayables () {
-        if masterPlayables == nil {
-            currentPlayables = nil
-            return
-        }
-        
-        let processor = SetExpressionProcessor (inputExpression: filterText)
-        currentPlayables = masterPlayables!.filter {
-            let (result, message) = try! processor.evaluate (setElement: $0)
-            $0.filterMessage = message
-            return result
-        }
-        
+        guard let workingPlaylist = self.workingPlaylist else { return }
+        workingPlayables = workingPlaylist.getPlayables ()
         updateSelectionIds ()
     }
     
@@ -100,17 +92,17 @@ class PlayablesProvider: ObservableObject {
     }
         
     func sortCurrentPlayables (sortOrder: SortOrder, organizeBy: PlayableProperty?) {
-        if currentPlayables == nil {
+        if workingPlayables == nil {
             return
         }
         
         switch sortOrder {
         case .Ascending:
-            currentPlayables = currentPlayables!.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedAscending }
+            workingPlayables = workingPlayables!.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedAscending }
         case .Descending:
-            currentPlayables = currentPlayables!.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedDescending }
+            workingPlayables = workingPlayables!.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedDescending }
         case .Shuffle:
-            currentPlayables!.shuffle ()
+            workingPlayables!.shuffle ()
         }
     updateSelectionIds ()
     }

@@ -18,7 +18,7 @@
 		CF0F18882C9C4A4E00B2558A /* PlayablesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */; };
 		CF0F188C2C9D9C0100B2558A /* SortOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F188B2C9D9C0100B2558A /* SortOrder.swift */; };
 		CF2992BC2CAF6814004868F9 /* Playlist.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BB2CAF680E004868F9 /* Playlist.swift */; };
-		CF2992BE2CAF69E0004868F9 /* PlaylistData.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BD2CAF69D8004868F9 /* PlaylistData.swift */; };
+		CF2992BE2CAF69E0004868F9 /* PlaylistProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BD2CAF69D8004868F9 /* PlaylistProvider.swift */; };
 		CF2992C02CB376F9004868F9 /* InPlaylistButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BF2CB376DB004868F9 /* InPlaylistButton.swift */; };
 		CF3455052CA8AFDA00A0F1EF /* MetadataFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3455042CA8AFD600A0F1EF /* MetadataFormat.swift */; };
 		CF4168032CA0673600FF08A9 /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CF4168022CA0673600FF08A9 /* MyUtilLib */; };
@@ -66,7 +66,7 @@
 		CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayablesProvider.swift; sourceTree = "<group>"; };
 		CF0F188B2C9D9C0100B2558A /* SortOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortOrder.swift; sourceTree = "<group>"; };
 		CF2992BB2CAF680E004868F9 /* Playlist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playlist.swift; sourceTree = "<group>"; };
-		CF2992BD2CAF69D8004868F9 /* PlaylistData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistData.swift; sourceTree = "<group>"; };
+		CF2992BD2CAF69D8004868F9 /* PlaylistProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistProvider.swift; sourceTree = "<group>"; };
 		CF2992BF2CB376DB004868F9 /* InPlaylistButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InPlaylistButton.swift; sourceTree = "<group>"; };
 		CF3455042CA8AFD600A0F1EF /* MetadataFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataFormat.swift; sourceTree = "<group>"; };
 		CF4168182CA435B100FF08A9 /* PlayableProperty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableProperty.swift; sourceTree = "<group>"; };
@@ -163,7 +163,7 @@
 			children = (
 				CF0F18782C975EB000B2558A /* Info.plist */,
 				CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */,
-				CF2992BD2CAF69D8004868F9 /* PlaylistData.swift */,
+				CF2992BD2CAF69D8004868F9 /* PlaylistProvider.swift */,
 				CF2992BB2CAF680E004868F9 /* Playlist.swift */,
 				CF2992BA2CAEEA66004868F9 /* Playable */,
 				CFB96AD62C87AD99003CBAED /* View */,
@@ -333,7 +333,7 @@
 				CF0F18732C92A0C800B2558A /* UserLibraryPlayableItem.swift in Sources */,
 				CFB96AD52C86D368003CBAED /* PlaylistRow.swift in Sources */,
 				CF2992BC2CAF6814004868F9 /* Playlist.swift in Sources */,
-				CF2992BE2CAF69E0004868F9 /* PlaylistData.swift in Sources */,
+				CF2992BE2CAF69E0004868F9 /* PlaylistProvider.swift in Sources */,
 				CF0F188C2C9D9C0100B2558A /* SortOrder.swift in Sources */,
 				CF0F187A2C98553000B2558A /* PlayableItem.swift in Sources */,
 				CF0F18882C9C4A4E00B2558A /* PlayablesProvider.swift in Sources */,

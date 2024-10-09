@@ -14,13 +14,21 @@ struct my_music_appApp: App {
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView (playlistProvider: PlaylistProvider.get ())
         }
     }
     
     /// AppDelegate
     /// Adapted from https://www.kodeco.com/books/swiftui-cookbook/v1.0/chapters/4-playing-audio-video-in-the-background-in-swiftui
     class AppDelegate: NSObject, UIApplicationDelegate {
+        
+        func loadMetadata (playlist: StaticPlaylist?) async {
+            guard let playlist = playlist else { return }
+            guard let playables = playlist.getPlayables () else { return }
+            for playable in playables {
+                await playable.playableItem.loadMetadata ()
+            }
+        }
         
         // This method is called when the application finishes launching
         func application (_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
@@ -36,11 +44,11 @@ struct my_music_appApp: App {
                 print (error)
             }
 
-            PlaylistData.setupAllPlaylist ()
+            PlaylistProvider.setupAllPlaylist ()
                 
             Task {
-                let allPlaylist = PlaylistData.allPlaylist
-                await allPlaylist!.loadMetadata ()
+                let allPlaylist = PlaylistProvider.allPlaylist
+                await loadMetadata (playlist: allPlaylist)
             }
             return true
         }

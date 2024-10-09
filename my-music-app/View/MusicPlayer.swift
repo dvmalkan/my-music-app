@@ -25,7 +25,8 @@ func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
     
 struct MusicPlayer: View {
     @ObservedObject var playablesProvider: PlayablesProvider
-    
+    var playlistProvider: PlaylistProvider
+
     @State private var selection: Playable?
     
     @State var isPlaying: Bool = false
@@ -40,14 +41,17 @@ struct MusicPlayer: View {
     
     @State private var filterText: String = ""
     @State private var organizeBy: String = "Song"
-    @State private var inSavePlaylist = false
-    @State private var playlistName: String = ""
-    @State private var editSelectedPlaylist = false
+    
+    @State private var inSaveDynamicPlaylist = false
+    @State private var dynamicPlaylistName: String = ""
+    @State private var inEditSelectedStaticPlaylist = false
     
     private let buttonIconSize = 30.0
     
-    init (playablesProvider: PlayablesProvider) {
+    init (playablesProvider: PlayablesProvider, playlistProvider: PlaylistProvider) {
         self.playablesProvider = playablesProvider
+        self.playlistProvider = playlistProvider
+        
         playablesProvider.sortCurrentPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
@@ -59,9 +63,9 @@ struct MusicPlayer: View {
                         .padding (.leading)
                     Spacer ()
                     if selectedPlaylistCanBeEdited () {
-                        Toggle ("", isOn: $editSelectedPlaylist)
-                            .onChange (of: editSelectedPlaylist) {
-                                playablesProvider.inEditMode = editSelectedPlaylist
+                        Toggle ("", isOn: $inEditSelectedStaticPlaylist)
+                            .onChange (of: inEditSelectedStaticPlaylist) {
+                                playablesProvider.setInEditMode (inEditMode: inEditSelectedStaticPlaylist)
                             }
                     }
                     Spacer ()
@@ -77,9 +81,9 @@ struct MusicPlayer: View {
                                     .stroke (Color.cyan, lineWidth: 2)
                             )
                     Spacer ()
-                    if !filterText.isEmpty {
+                    if !filterText.isEmpty && !inEditSelectedStaticPlaylist {
                         Button (action: {
-                            inSavePlaylist = true
+                            inSaveDynamicPlaylist = true
                         }) {
                             Image (systemName: "arrow.down.document.fill")
                                 .resizable()
@@ -90,9 +94,9 @@ struct MusicPlayer: View {
                 }
                 
                 HStack {
-                    if inSavePlaylist {
+                    if inSaveDynamicPlaylist {
                         Spacer ()
-                        TextField ("", text:$playlistName, prompt: Text("Enter playlist name"))
+                        TextField ("", text:$dynamicPlaylistName, prompt: Text("Enter playlist name"))
                             .padding ()
                             .textInputAutocapitalization (.never)
                             .disableAutocorrection (true)
@@ -101,13 +105,16 @@ struct MusicPlayer: View {
                                         .stroke (Color.cyan, lineWidth: 2)
                                 )
                             .onSubmit {
-                                let playlist = DynamicPlaylist (name: playlistName, filterExpression: filterText)
-                                PlaylistData.get ().playlistDict[playlistName] = playlist
-                                inSavePlaylist = false
+                                let playlist = DynamicPlaylist (
+                                    basePlaylist: playablesProvider.selectedPlaylist,
+                                    name: dynamicPlaylistName,
+                                    filterExpression: filterText)
+                                playlistProvider.addPlaylist (playlist: playlist)
+                                inSaveDynamicPlaylist = false
                                 print ("Dynamic Playlist: \(playlist) created")
                             }
                         Button (action: {
-                            inSavePlaylist = false
+                            inSaveDynamicPlaylist = false
                         }) {
                             Text ("Cancel")
                         }
@@ -222,7 +229,7 @@ struct MusicPlayer: View {
             selection!.stop ()
         }
         
-        guard let playables = playablesProvider.currentPlayables else { return }
+        guard let playables = playablesProvider.workingPlayables else { return }
         if selection == nil && playables.count > 0 {
             selection = playables[0]
         }
@@ -253,7 +260,7 @@ struct MusicPlayer: View {
             var selectionId = selection!.selectionId
             selectionId += 1
             
-            guard let playables = playablesProvider.currentPlayables else { return }
+            guard let playables = playablesProvider.workingPlayables else { return }
             let count = playables.count
             if selectionId >= count {
                 selectionId = 0
@@ -307,12 +314,13 @@ struct MusicPlayer: View {
     }
     
     private func selectedPlaylistCanBeEdited () -> Bool {
+        if inSaveDynamicPlaylist { return false }
         guard let selectedPlaylist = playablesProvider.selectedPlaylist as? StaticPlaylist else { return false }
         return !selectedPlaylist.isReadOnly
         }
     
     private func showInPlaylist (playable: Playable) -> Bool {
-        return editSelectedPlaylist
+        return inEditSelectedStaticPlaylist
     }
 
     private func getInPlaylist (playable: Playable) -> Bool {
@@ -352,7 +360,8 @@ func setupNotificationView () {
  */
 
 #Preview {
-    let allPlaylist = PlaylistData.allPlaylist
+    let allPlaylist = PlaylistProvider.allPlaylist
     let playablesProvider = PlayablesProvider (allPlaylist: allPlaylist!, selectedPlaylist: allPlaylist!)
-    MusicPlayer (playablesProvider: playablesProvider)
+    let playlistProvider = PlaylistProvider.get ()
+    MusicPlayer (playablesProvider: playablesProvider, playlistProvider: playlistProvider)
 }

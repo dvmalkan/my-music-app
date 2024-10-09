@@ -8,13 +8,13 @@
 import Foundation
 import MediaPlayer
 
-class PlaylistData {
-    static var singleton = PlaylistData ()
+class PlaylistProvider: ObservableObject {
+    static var singleton = PlaylistProvider ()
+    static var allPlaylist: StaticPlaylist?
     
-    static var allPlaylist: Playlist?
-    var playlistDict = [String: Playlist] ()
+    private var playlistDict = [String: Playlist] ()
     
-    static func get () -> PlaylistData {
+    static func get () -> PlaylistProvider {
         return singleton
     }
     
@@ -29,17 +29,23 @@ class PlaylistData {
         singleton.playlistDict[allPlaylist!.name] = allPlaylist!
         }
     
+    func addPlaylist (playlist: Playlist) {
+        playlistDict[playlist.name] = playlist
+        
+        objectWillChange.send ()
+    }
+    
     func getPlaylists () -> [Playlist] {
         var playlists = [Playlist] ()
         
         for (_, playlist) in playlistDict {
-            playlists.append(playlist)
+            playlists.append (playlist)
         }
         return playlists
     }
 }
 
-    private func extractMusicItemsFromSimulatorResourceBundle () -> Playlist {
+    private func extractMusicItemsFromSimulatorResourceBundle () -> StaticPlaylist {
         let suffixList = ["m4a", "mp3"]
         var playableList = [Playable] ()
         
@@ -68,7 +74,7 @@ class PlaylistData {
         return StaticPlaylist (name: "All", isReadOnly: true, playables: playableList)
     }
 
-    private func extractMusicItemsFromUserLibrary () -> Playlist {
+    private func extractMusicItemsFromUserLibrary () -> StaticPlaylist {
         var playableList = [Playable] ()
         
         // let songs = MPMediaQuery.songs ()

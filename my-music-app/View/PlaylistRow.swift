@@ -28,7 +28,7 @@ struct PlaylistRow : View {
 }
 
 #Preview {
-    let playlistData = PlaylistData.get ()
+    let playlistData = PlaylistProvider.get ()
     let playlists = playlistData.getPlaylists ()
     PlaylistRow (playlist: playlists[0])
 }

@@ -63,8 +63,8 @@ struct PlayableRow: View {
 }
 
 #Preview {
-    let allPlaylist = PlaylistData.allPlaylist
+    let allPlaylist = PlaylistProvider.allPlaylist
     let playablesProvider = PlayablesProvider (allPlaylist: allPlaylist!, selectedPlaylist: allPlaylist!)
-    let playable = allPlaylist!.playables![0]
+    let playable = allPlaylist!.getPlayables()![0]
     PlayableRow (playablesProvider: playablesProvider, playable: playable, organizeBy: "Song", showInPlaylist: true, inPlaylist: false)
 }
