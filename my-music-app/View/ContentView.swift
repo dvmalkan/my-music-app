@@ -78,7 +78,7 @@ struct ContentView: View {
                     }
                 }
         
-                List (playlistProvider.getPlaylists ()) { playlist in
+                List (playlistProvider.getPlaylists (filterText: filterText)) { playlist in
                     NavigationLink {
                         MusicPlayer (
                             playablesProvider: PlayablesProvider (allPlaylist: PlaylistProvider.allPlaylist!, selectedPlaylist: playlist),

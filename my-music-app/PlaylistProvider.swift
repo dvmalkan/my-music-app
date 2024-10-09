@@ -7,6 +7,7 @@
 
 import Foundation
 import MediaPlayer
+import SetExpression
 
 class PlaylistProvider: ObservableObject {
     static var singleton = PlaylistProvider ()
@@ -35,12 +36,19 @@ class PlaylistProvider: ObservableObject {
         objectWillChange.send ()
     }
     
-    func getPlaylists () -> [Playlist] {
+    func getPlaylists (filterText: String) -> [Playlist] {
         var playlists = [Playlist] ()
         
         for (_, playlist) in playlistDict {
             playlists.append (playlist)
         }
+        
+        let processor = SetExpressionProcessor (inputExpression: filterText)
+        playlists = playlists.filter {
+            let (result, _) = try! processor.evaluate(setElement: $0)
+            return result
+        }
+        
         return playlists
     }
 }

@@ -13,7 +13,7 @@ import SetExpression
 /// The first is a traditional Playlist which is a static array of 0 or more Playables.
 /// The second is a dynamic Playlist which is specified by a Filter (SetExpression) which on evaluation generates an array of 0 or more Playables.
 ///  Each of these two types of Playlists can be saved on disk. The base class by itself cannot be saved on disk.
-class Playlist: Identifiable {
+class Playlist: SetElement, Identifiable {
     var name: String
     let isReadOnly: Bool
     
@@ -74,6 +74,21 @@ class Playlist: Identifiable {
         case .Shuffle:
             self.playables?.shuffle ()
         }
+    }
+    
+    func evaluateAtomicOperand (operand: String) -> EvalResult {
+        if name.localizedStandardContains (operand) {
+            return EvalResult.True("Matched \(name)")
+        }
+        return EvalResult.False
+    }
+
+    func evaluateRangeOperand (from: Int, to: Int) -> EvalResult {
+        return EvalResult.False
+    }
+    
+    func evaluatePropertyAtomicOperand (property: String, value: String) -> EvalResult {
+        return EvalResult.False
     }
 }
 
@@ -158,16 +173,15 @@ class DynamicPlaylist: Playlist {
         self.playables = nil
     }
     
-    override func getPlayables() -> [Playable]? {
+    override func getPlayables () -> [Playable]? {
         if self.playables == nil {
-            updateCurrentPlayables()
+            updateCurrentPlayables ()
         }
         
         return self.playables
     }
     
     private func updateCurrentPlayables () {
-        print ("In updatecurrentplayables")
         guard let basePlayables = basePlaylist.getPlayables () else { return }
         if filterExpression == nil {
             self.playables = basePlayables
