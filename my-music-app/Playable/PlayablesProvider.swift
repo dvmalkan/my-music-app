@@ -14,17 +14,17 @@ class PlayablesProvider: ObservableObject {
     private let allPlaylist: StaticPlaylist
     let selectedPlaylist: Playlist
     
-    private var workingPlaylist: DynamicPlaylist?
-    private var filterText: String?
-    
-    var workingPlayables: [Playable]?
-    
+    private var workingPlaylist: DynamicPlaylist
     private var inEditMode: Bool?
+    // private(set) var workingPlayables: [Playable]?
+    // private var filterText: String?
+    
     
     init (allPlaylist: StaticPlaylist, selectedPlaylist: Playlist) {
         self.allPlaylist = allPlaylist
         self.selectedPlaylist = selectedPlaylist
-        setInEditMode (inEditMode: false)
+        self.inEditMode = false
+        self.workingPlaylist = DynamicPlaylist (name: "working", basePlaylist: selectedPlaylist)
     }
     
     func setInEditMode (inEditMode: Bool) {
@@ -33,40 +33,31 @@ class PlayablesProvider: ObservableObject {
         }
             
         self.inEditMode = inEditMode
-        
-        if inEditMode {
-            workingPlaylist = DynamicPlaylist (basePlaylist: allPlaylist, name: "working", filterExpression: filterText)
-        } else {
-            workingPlaylist = DynamicPlaylist (basePlaylist: selectedPlaylist, name: "working", filterExpression: filterText)
-        }
+        self.workingPlaylist.setBasePlaylist (basePlaylist: inEditMode ? allPlaylist : selectedPlaylist)
         objectWillChange.send ()
     }
     
     private func updateSelectionIds () {
-        if workingPlayables == nil { return }
+        guard let workingPlayables = self.workingPlaylist.getPlayables () else { return }
         
         var selectionId = 0
-        for playable in workingPlayables! {
+        for playable in workingPlayables {
             playable.selectionId = selectionId
             selectionId += 1
         }
     }
     
-    func getCurrentPlayables (filterText: String) -> [Playable] {
-        print ("In Provider:getCurrentPlayables -\(filterText)-, :\(self.filterText ?? "xxx"):")
-        if (filterText != self.filterText) {
-            print ("if not equal")
-            workingPlaylist?.setFilterExpression (filterExpression: filterText)
-            updateCurrentPlayables ()
-        }
-        
-        return workingPlayables ?? [Playable] ()
+    func getWorkingPlayables () -> [Playable] {
+        return self.workingPlaylist.getPlayables () ?? [Playable] ()
     }
     
-    private func updateCurrentPlayables () {
-        guard let workingPlaylist = self.workingPlaylist else { return }
-        workingPlayables = workingPlaylist.getPlayables ()
-        updateSelectionIds ()
+    func getWorkingPlayables (filterText: String) -> [Playable] {
+        if !filterText.isEqual (self.workingPlaylist.filterExpression) {
+            self.workingPlaylist.setFilterExpression (filterExpression: filterText)
+            updateSelectionIds ()
+        }
+        
+        return getWorkingPlayables ()
     }
     
     private static func comparePlayables (playable0: Playable, playable1: Playable, organizeBy: PlayableProperty?) -> ComparisonResult {
@@ -91,19 +82,13 @@ class PlayablesProvider: ObservableObject {
         return compare
     }
         
-    func sortCurrentPlayables (sortOrder: SortOrder, organizeBy: PlayableProperty?) {
-        if workingPlayables == nil {
-            return
-        }
+    func sortWorkingPlayables (sortOrder: SortOrder, organizeBy: PlayableProperty?) {
+        workingPlaylist.sortOrder = sortOrder
+        workingPlaylist.organizeBy = organizeBy
+        workingPlaylist.sort ()
         
-        switch sortOrder {
-        case .Ascending:
-            workingPlayables = workingPlayables!.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedAscending }
-        case .Descending:
-            workingPlayables = workingPlayables!.sorted { PlayablesProvider.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedDescending }
-        case .Shuffle:
-            workingPlayables!.shuffle ()
-        }
-    updateSelectionIds ()
+        updateSelectionIds ()
+        
+        objectWillChange.send ()
     }
 }

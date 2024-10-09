@@ -52,7 +52,7 @@ struct MusicPlayer: View {
         self.playablesProvider = playablesProvider
         self.playlistProvider = playlistProvider
         
-        playablesProvider.sortCurrentPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
+        playablesProvider.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
     var body: some View {
@@ -106,8 +106,8 @@ struct MusicPlayer: View {
                                 )
                             .onSubmit {
                                 let playlist = DynamicPlaylist (
-                                    basePlaylist: playablesProvider.selectedPlaylist,
                                     name: dynamicPlaylistName,
+                                    basePlaylist: playablesProvider.selectedPlaylist,
                                     filterExpression: filterText)
                                 playlistProvider.addPlaylist (playlist: playlist)
                                 inSaveDynamicPlaylist = false
@@ -122,7 +122,7 @@ struct MusicPlayer: View {
                     }
                 }
 
-                List (playablesProvider.getCurrentPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
+                List (playablesProvider.getWorkingPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
                     PlayableRow (
                         playablesProvider: playablesProvider,
                         playable: playable,
@@ -229,7 +229,7 @@ struct MusicPlayer: View {
             selection!.stop ()
         }
         
-        guard let playables = playablesProvider.workingPlayables else { return }
+        let playables = playablesProvider.getWorkingPlayables ()
         if selection == nil && playables.count > 0 {
             selection = playables[0]
         }
@@ -252,7 +252,7 @@ struct MusicPlayer: View {
     }
     
     func sort () {
-        playablesProvider.sortCurrentPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
+        playablesProvider.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
     func playNext () {
@@ -260,8 +260,10 @@ struct MusicPlayer: View {
             var selectionId = selection!.selectionId
             selectionId += 1
             
-            guard let playables = playablesProvider.workingPlayables else { return }
+            let playables = playablesProvider.getWorkingPlayables ()
             let count = playables.count
+            if count <= 0 { return }
+            
             if selectionId >= count {
                 selectionId = 0
             }

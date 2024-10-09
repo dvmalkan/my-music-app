@@ -46,6 +46,14 @@ struct ContentView: View {
                     }
                     .padding (.leading)
                     Spacer ()
+                    if inSavePlaylist {
+                        Button (action: {
+                            createStatiePlaylist ()
+                        }) {
+                            Text ("Save")
+                        }
+                        .padding (.trailing)
+                    }
                 }
                 HStack {
                     if inSavePlaylist {
@@ -59,10 +67,7 @@ struct ContentView: View {
                                     .stroke (Color.cyan, lineWidth: 2)
                             )
                             .onSubmit {
-                                let playlist = StaticPlaylist (name: playlistName)
-                                playlistProvider.addPlaylist (playlist: playlist)
-                                inSavePlaylist = false
-                                print ("Static Playlist: \(playlist) created")
+                                createStatiePlaylist ()
                             }
                         Button (action: {
                             inSavePlaylist = false
@@ -85,6 +90,15 @@ struct ContentView: View {
                 }
             }
         }
+    }
+    
+    private func createStatiePlaylist () {
+        let playlist = StaticPlaylist (name: playlistName)
+        playlistProvider.addPlaylist (playlist: playlist)
+        
+        playlistName = ""
+        inSavePlaylist = false
+        print ("Static Playlist: \(playlist) created")
     }
 }
 

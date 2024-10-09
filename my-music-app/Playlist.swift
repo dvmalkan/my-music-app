@@ -16,7 +16,10 @@ import SetExpression
 class Playlist: Identifiable {
     var name: String
     let isReadOnly: Bool
-        
+    
+    var sortOrder: SortOrder?
+    var organizeBy: PlayableProperty?
+
     fileprivate var playables: [Playable]?
 
     init (name: String, isReadOnly: Bool) {
@@ -35,6 +38,42 @@ class Playlist: Identifiable {
     
     func getPlayables () -> [Playable]? {
         return playables
+    }
+    
+    private static func comparePlayables (playable0: Playable, playable1: Playable, organizeBy: PlayableProperty?) -> ComparisonResult {
+        let propValue0 = (organizeBy != nil) ? playable0.playableItem.getProperty (property: organizeBy!) : nil
+        let propValue1 = (organizeBy != nil) ? playable1.playableItem.getProperty (property: organizeBy!) : nil
+        
+        var compare = ComparisonResult.orderedSame
+        if propValue0 == nil {
+            if propValue1 == nil {
+                compare = ComparisonResult.orderedSame
+            } else {
+                compare = ComparisonResult.orderedAscending
+            }
+        }
+        else if propValue1 == nil { compare = ComparisonResult.orderedDescending }
+        else { compare = propValue0!.localizedCaseInsensitiveCompare (propValue1!) }
+        
+        if compare == ComparisonResult.orderedSame {
+            compare = playable0.name.localizedCaseInsensitiveCompare (playable1.name)
+        }
+        
+        return compare
+    }
+    
+    func sort () {
+        guard let sortOrder = self.sortOrder else { return }
+        guard let playables = self.getPlayables () else { return }
+        
+        switch sortOrder {
+        case .Ascending:
+            self.playables = playables.sorted { Playlist.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedAscending }
+        case .Descending:
+            self.playables = playables.sorted { Playlist.comparePlayables (playable0: $0, playable1: $1, organizeBy: organizeBy) == ComparisonResult.orderedDescending }
+        case .Shuffle:
+            self.playables?.shuffle ()
+        }
     }
 }
 
@@ -94,9 +133,15 @@ class StaticPlaylist: Playlist {
 
 class DynamicPlaylist: Playlist {
     private var basePlaylist: Playlist
-    private var filterExpression: String?
+    private(set) var filterExpression: String?
     
-    init (basePlaylist: Playlist, name: String, filterExpression: String?) {
+    init (name: String, basePlaylist: Playlist) {
+        self.basePlaylist = basePlaylist
+        
+        super.init (name: name)
+    }
+    
+    init (name: String, basePlaylist: Playlist, filterExpression: String?) {
         self.basePlaylist = basePlaylist
         self.filterExpression = filterExpression
         
@@ -143,7 +188,11 @@ class DynamicPlaylist: Playlist {
         return nil
     }
     
-    override func getImage () -> Image? {
+    static func getImage () -> Image {
         return Image (systemName: "camera.filters")
+    }
+
+    override func getImage () -> Image? {
+        return DynamicPlaylist.getImage ()
     }
 }
