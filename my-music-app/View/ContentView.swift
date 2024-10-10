@@ -79,18 +79,30 @@ struct ContentView: View {
                         .padding (.trailing)
                     }
                 }
-                List (playlistProvider.getPlaylists (filterText: filterText)) { playlist in
-                    NavigationLink {
-                        MusicPlayer (
-                            playablesProvider: PlayablesProvider (allPlaylist: PlaylistProvider.allPlaylist!, selectedPlaylist: playlist),
-                            playlistProvider: playlistProvider
-                        )
-                    } label: {
-                        PlaylistRow (playlist: playlist)
+                List {
+                    ForEach (playlistProvider.getPlaylists (filterText: filterText)) { playlist in
+                        NavigationLink {
+                            MusicPlayer (
+                                playablesProvider: PlayablesProvider (allPlaylist: PlaylistProvider.allPlaylist!, selectedPlaylist: playlist),
+                                playlistProvider: playlistProvider
+                            )
+                        } label: {
+                            PlaylistRow (playlist: playlist)
+                        }
+                        .deleteDisabled(playlist.isReadOnly)
                     }
+                    .onDelete(perform: removeRows)
                 }
             }
         }
+    }
+    
+    private func removeRows (indexset: IndexSet) {
+        for index in indexset {
+            let playlist = playlistProvider.getPlaylist (selectionId: index)
+            playlistProvider.removePlaylist(playlist: playlist)
+        }
+        
     }
     
     private func createStaticPlaylist () {

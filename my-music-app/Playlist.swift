@@ -16,7 +16,8 @@ import SetExpression
 class Playlist: SetElement, Identifiable {
     var name: String
     let isReadOnly: Bool
-    
+    var selectionId: Int?
+
     var sortOrder: SortOrder?
     var organizeBy: PlayableProperty?
 

@@ -41,20 +41,43 @@ class PlaylistProvider: ObservableObject {
         objectWillChange.send ()
     }
     
+    func removePlaylist (playlist: Playlist?) {
+        guard let playlist = playlist else { return }
+        playlistDict.removeValue (forKey: playlist.name)
+    }
+    
     func getPlaylists (filterText: String) -> [Playlist] {
-        var playlists = [Playlist] ()
+        var allPlaylists = [Playlist] ()
         
         for (_, playlist) in playlistDict {
-            playlists.append (playlist)
+            playlist.selectionId = nil
+            allPlaylists.append (playlist)
         }
         
         let processor = SetExpressionProcessor (inputExpression: filterText)
-        playlists = playlists.filter {
+        let filterPlaylists = allPlaylists.filter {
             let (result, _) = try! processor.evaluate(setElement: $0)
             return result
         }
         
-        return playlists
+        var selectionId = 0
+        for playlist in filterPlaylists {
+            playlist.selectionId = selectionId
+            selectionId += 1
+        }
+        
+        return filterPlaylists
+    }
+    
+    func getPlaylist (selectionId: Int) -> Playlist? {
+        for (_, playlist) in playlistDict {
+            if playlist.selectionId != nil {
+                if playlist.selectionId == selectionId {
+                    return playlist
+                }
+            }
+        }
+        return nil
     }
 }
 
@@ -81,7 +104,6 @@ class PlaylistProvider: ObservableObject {
                     }
                 }
             }
-            print ("ID = \(id)")
         }
         
         return StaticPlaylist (name: "All", isReadOnly: true, playables: playableList)
