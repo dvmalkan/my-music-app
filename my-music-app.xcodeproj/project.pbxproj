@@ -132,6 +132,15 @@
 			path = Playable;
 			sourceTree = "<group>";
 		};
+		CF2992CB2CB8785D004868F9 /* Playlist */ = {
+			isa = PBXGroup;
+			children = (
+				CF2992BD2CAF69D8004868F9 /* PlaylistProvider.swift */,
+				CF2992BB2CAF680E004868F9 /* Playlist.swift */,
+			);
+			path = Playlist;
+			sourceTree = "<group>";
+		};
 		CFA383DF2C8C020F0083C62C /* Utility */ = {
 			isa = PBXGroup;
 			children = (
@@ -166,8 +175,7 @@
 			children = (
 				CF0F18782C975EB000B2558A /* Info.plist */,
 				CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */,
-				CF2992BD2CAF69D8004868F9 /* PlaylistProvider.swift */,
-				CF2992BB2CAF680E004868F9 /* Playlist.swift */,
+				CF2992CB2CB8785D004868F9 /* Playlist */,
 				CF2992BA2CAEEA66004868F9 /* Playable */,
 				CFB96AD62C87AD99003CBAED /* View */,
 				CFA383DF2C8C020F0083C62C /* Utility */,
