@@ -8,6 +8,7 @@
 import Foundation
 import MediaPlayer
 import SetExpression
+import MyUtilLib
 
 class PlaylistProvider: ObservableObject {
     static var singleton = PlaylistProvider ()
@@ -30,7 +31,11 @@ class PlaylistProvider: ObservableObject {
         singleton.playlistDict[allPlaylist!.name] = allPlaylist!
         }
     
-    func addPlaylist (playlist: Playlist) {
+    func addPlaylist (playlist: Playlist) throws {
+        if playlistDict[caseInsensitive: playlist.name] != nil {
+            throw ErrorPlaylistCreate.AlreadyExists ("Playlist \(playlist.name) already exists")
+        }
+        
         playlistDict[playlist.name] = playlist
         
         objectWillChange.send ()

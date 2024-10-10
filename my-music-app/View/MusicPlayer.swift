@@ -46,6 +46,9 @@ struct MusicPlayer: View {
     @State private var dynamicPlaylistName: String = ""
     @State private var inEditSelectedStaticPlaylist = false
     
+    @State private var showAlert = false
+    @State private var alertMessage = ""
+    
     private let buttonIconSize = 30.0
     
     init (playablesProvider: PlayablesProvider, playlistProvider: PlaylistProvider) {
@@ -80,12 +83,15 @@ struct MusicPlayer: View {
                                 RoundedRectangle (cornerRadius: 10)
                                     .stroke (Color.cyan, lineWidth: 2)
                             )
+                        .alert (alertMessage, isPresented: $showAlert) {
+                            Button ("OK", role: .cancel) { }
+                        }
                     Spacer ()
-                    if !filterText.isEmpty && !inEditSelectedStaticPlaylist {
+                    if !filterText.isEmpty && !inEditSelectedStaticPlaylist && !inSaveDynamicPlaylist {
                         Button (action: {
                             inSaveDynamicPlaylist = true
                         }) {
-                            Image (systemName: "arrow.down.document.fill")
+                            DynamicPlaylist.getImage ()
                                 .resizable()
                                 .frame (width: buttonIconSize, height: buttonIconSize)
                         }
@@ -96,7 +102,7 @@ struct MusicPlayer: View {
                 HStack {
                     if inSaveDynamicPlaylist {
                         Spacer ()
-                        TextField ("", text:$dynamicPlaylistName, prompt: Text("Enter playlist name"))
+                        TextField ("", text:$dynamicPlaylistName, prompt: Text("New playlist name"))
                             .padding ()
                             .textInputAutocapitalization (.never)
                             .disableAutocorrection (true)
@@ -105,14 +111,15 @@ struct MusicPlayer: View {
                                         .stroke (Color.cyan, lineWidth: 2)
                                 )
                             .onSubmit {
-                                let playlist = DynamicPlaylist (
-                                    name: dynamicPlaylistName,
-                                    basePlaylist: playablesProvider.selectedPlaylist,
-                                    filterExpression: filterText)
-                                playlistProvider.addPlaylist (playlist: playlist)
-                                inSaveDynamicPlaylist = false
-                                print ("Dynamic Playlist: \(playlist) created")
+                                createDynamicPlaylist ()
+
                             }
+                        Button (action: {
+                            createDynamicPlaylist ()
+                        }) {
+                            Text ("Save")
+                        }
+                        .padding (.trailing)
                         Button (action: {
                             inSaveDynamicPlaylist = false
                         }) {
@@ -330,6 +337,29 @@ struct MusicPlayer: View {
             return false
         }
         return staticPlaylist.hasPlayable (playable: playable)
+    }
+    
+    private func createDynamicPlaylist () {
+        let playlist = DynamicPlaylist (
+            name: dynamicPlaylistName,
+            basePlaylist: playablesProvider.selectedPlaylist,
+            filterExpression: filterText)
+        
+        do {
+            try playlistProvider.addPlaylist (playlist: playlist)
+            dynamicPlaylistName = ""
+            inSaveDynamicPlaylist = false
+
+            print ("Dynamic Playlist: \(playlist.name) created")
+        } catch {
+            switch error {
+            case let ErrorPlaylistCreate.AlreadyExists(value):
+                alertMessage = value
+                showAlert = true
+            default:
+                print ("Unknown error")
+            }
+        }
     }
 }
 

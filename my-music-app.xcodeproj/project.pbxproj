@@ -20,6 +20,7 @@
 		CF2992BC2CAF6814004868F9 /* Playlist.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BB2CAF680E004868F9 /* Playlist.swift */; };
 		CF2992BE2CAF69E0004868F9 /* PlaylistProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BD2CAF69D8004868F9 /* PlaylistProvider.swift */; };
 		CF2992C02CB376F9004868F9 /* InPlaylistButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BF2CB376DB004868F9 /* InPlaylistButton.swift */; };
+		CF2992C42CB74167004868F9 /* Errors.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992C32CB74140004868F9 /* Errors.swift */; };
 		CF3455052CA8AFDA00A0F1EF /* MetadataFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3455042CA8AFD600A0F1EF /* MetadataFormat.swift */; };
 		CF4168032CA0673600FF08A9 /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CF4168022CA0673600FF08A9 /* MyUtilLib */; };
 		CF4168192CA435BB00FF08A9 /* PlayableProperty.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF4168182CA435B100FF08A9 /* PlayableProperty.swift */; };
@@ -68,6 +69,7 @@
 		CF2992BB2CAF680E004868F9 /* Playlist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playlist.swift; sourceTree = "<group>"; };
 		CF2992BD2CAF69D8004868F9 /* PlaylistProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistProvider.swift; sourceTree = "<group>"; };
 		CF2992BF2CB376DB004868F9 /* InPlaylistButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InPlaylistButton.swift; sourceTree = "<group>"; };
+		CF2992C32CB74140004868F9 /* Errors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Errors.swift; sourceTree = "<group>"; };
 		CF3455042CA8AFD600A0F1EF /* MetadataFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataFormat.swift; sourceTree = "<group>"; };
 		CF4168182CA435B100FF08A9 /* PlayableProperty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableProperty.swift; sourceTree = "<group>"; };
 		CF7A5E762C8FD7A600897594 /* sample-3.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sample-3.mp3"; sourceTree = "<group>"; };
@@ -133,6 +135,7 @@
 		CFA383DF2C8C020F0083C62C /* Utility */ = {
 			isa = PBXGroup;
 			children = (
+				CF2992C32CB74140004868F9 /* Errors.swift */,
 				CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */,
 				CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */,
 				CF0F188B2C9D9C0100B2558A /* SortOrder.swift */,
@@ -345,6 +348,7 @@
 				CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */,
 				CFA383DE2C8938B40083C62C /* AudioPlayerHandler.swift in Sources */,
 				CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */,
+				CF2992C42CB74167004868F9 /* Errors.swift in Sources */,
 				CFA383E32C8C07C80083C62C /* MusicPlayerProgressBar.swift in Sources */,
 				CF4168192CA435BB00FF08A9 /* PlayableProperty.swift in Sources */,
 				CF0F186F2C909EC000B2558A /* Playable.swift in Sources */,

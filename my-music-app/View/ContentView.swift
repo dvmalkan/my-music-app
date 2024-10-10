@@ -14,15 +14,16 @@ struct ContentView: View {
     @State private var filterText: String = ""
     @State private var inSavePlaylist = false
     @State private var playlistName: String = ""
-
+    @State private var showAlert = false
+    @State private var alertMessage = ""
+    
     var body: some View {
         
         VStack {
             Text ("yo..play")
                 .font (.title)
-        
+            
             NavigationStack {
-                
                 HStack {
                     Spacer ()
                     TextField ("", text:$filterText, prompt: Text("Find"))
@@ -46,19 +47,11 @@ struct ContentView: View {
                     }
                     .padding (.leading)
                     Spacer ()
-                    if inSavePlaylist {
-                        Button (action: {
-                            createStatiePlaylist ()
-                        }) {
-                            Text ("Save")
-                        }
-                        .padding (.trailing)
-                    }
                 }
                 HStack {
                     if inSavePlaylist {
                         Spacer ()
-                        TextField ("", text:$playlistName, prompt: Text("Enter playlist name"))
+                        TextField ("", text:$playlistName, prompt: Text("New playlist name"))
                             .padding ()
                             .textInputAutocapitalization (.never)
                             .disableAutocorrection (true)
@@ -67,8 +60,17 @@ struct ContentView: View {
                                     .stroke (Color.cyan, lineWidth: 2)
                             )
                             .onSubmit {
-                                createStatiePlaylist ()
+                                createStaticPlaylist ()
                             }
+                        Button (action: {
+                            createStaticPlaylist ()
+                        }) {
+                            Text ("Save")
+                        }
+                        .padding (.trailing)
+                        .alert (alertMessage, isPresented: $showAlert) {
+                            Button ("OK", role: .cancel) { }
+                        }
                         Button (action: {
                             inSavePlaylist = false
                         }) {
@@ -77,7 +79,6 @@ struct ContentView: View {
                         .padding (.trailing)
                     }
                 }
-        
                 List (playlistProvider.getPlaylists (filterText: filterText)) { playlist in
                     NavigationLink {
                         MusicPlayer (
@@ -92,16 +93,26 @@ struct ContentView: View {
         }
     }
     
-    private func createStatiePlaylist () {
+    private func createStaticPlaylist () {
         let playlist = StaticPlaylist (name: playlistName)
-        playlistProvider.addPlaylist (playlist: playlist)
         
-        playlistName = ""
-        inSavePlaylist = false
-        print ("Static Playlist: \(playlist) created")
+        do {
+            try playlistProvider.addPlaylist (playlist: playlist)
+            playlistName = ""
+            inSavePlaylist = false
+            print ("Static Playlist: \(playlist) created")
+        } catch {
+            switch error {
+            case let ErrorPlaylistCreate.AlreadyExists(value):
+                alertMessage = value
+                showAlert = true
+            default:
+                print ("Unknown error")
+            }
+        }
     }
 }
-
+    
 #Preview {
     ContentView (playlistProvider: PlaylistProvider.get ())
 }
