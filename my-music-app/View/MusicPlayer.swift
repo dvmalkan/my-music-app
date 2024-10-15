@@ -19,7 +19,9 @@ func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
         return PlayableProperty.Genre
     case "Year":
         return PlayableProperty.Year
-    case "Song":
+    case "Name":
+        return PlayableProperty.Name
+    case "Title":
         return PlayableProperty.Title
     default:
         return PlayableProperty.Artist
@@ -43,7 +45,7 @@ struct MusicPlayer: View {
     @State private var musicPlayerObserver: MusicPlayerObserver?
     
     @State private var filterText: String = ""
-    @State private var organizeBy: String = "Song"
+    @State private var organizeBy: String = "Name"
     
     @State private var inSaveDynamicPlaylist = false
     @State private var dynamicPlaylistName: String = ""
@@ -157,7 +159,8 @@ struct MusicPlayer: View {
 
             HStack {
                 Picker (selection: $organizeBy, label: Text("Organize By")) {
-                    Text("Song").tag("Song")
+                    Text("Name").tag("Name")
+                    Text("Title").tag("Title")
                     Text("Album").tag("Album")
                     Text("Genre").tag("Genre")
                     Text("Year").tag("Year")
@@ -382,7 +385,7 @@ class MusicPlayerObserver: PlayableObserver {
 /*
 func setupNotificationView () {
     var nowPlayingInfo = [String(), String()]
-    nowPlayingInfo[MPMediaItemPropertyTitle] = "song name"
+    nowPlayingInfo[MPMediaItemPropertyTitle] = "title name"
     nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = "album name"
     nowPlayingInfo[MPMediaItemPropertyArtist] = "artist name"
     nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = currentSongDuration
