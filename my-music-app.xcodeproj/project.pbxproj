@@ -7,24 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		CF0F186F2C909EC000B2558A /* Playable.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F186E2C909EC000B2558A /* Playable.swift */; };
-		CF0F18732C92A0C800B2558A /* UserLibraryPlayableItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F18722C92A0C800B2558A /* UserLibraryPlayableItem.swift */; };
-		CF0F187A2C98553000B2558A /* PlayableItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F18792C98553000B2558A /* PlayableItem.swift */; };
-		CF0F187C2C989C4800B2558A /* Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F187B2C989C4800B2558A /* Metadata.swift */; };
 		CF0F187E2C98F9B800B2558A /* Albela - (Shola Jo Bhadke).mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF0F187D2C98F9B800B2558A /* Albela - (Shola Jo Bhadke).mp3 */; };
 		CF0F18802C98F9C900B2558A /* Albela - (Sham Dhale Khidki Tale).mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF0F187F2C98F9C900B2558A /* Albela - (Sham Dhale Khidki Tale).mp3 */; };
 		CF0F18822C98F9D800B2558A /* Agent Vinod - Siyaah Raatein.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF0F18812C98F9D800B2558A /* Agent Vinod - Siyaah Raatein.mp3 */; };
 		CF0F18842C98F9F200B2558A /* Agent Vinod - Kehte Hain Khuda.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF0F18832C98F9F200B2558A /* Agent Vinod - Kehte Hain Khuda.mp3 */; };
-		CF0F18882C9C4A4E00B2558A /* PlayablesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */; };
-		CF0F188C2C9D9C0100B2558A /* SortOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0F188B2C9D9C0100B2558A /* SortOrder.swift */; };
-		CF2992BC2CAF6814004868F9 /* Playlist.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BB2CAF680E004868F9 /* Playlist.swift */; };
-		CF2992BE2CAF69E0004868F9 /* PlaylistProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BD2CAF69D8004868F9 /* PlaylistProvider.swift */; };
+		CF2992BE2CAF69E0004868F9 /* GetAllPlaylist.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BD2CAF69D8004868F9 /* GetAllPlaylist.swift */; };
 		CF2992C02CB376F9004868F9 /* InPlaylistButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BF2CB376DB004868F9 /* InPlaylistButton.swift */; };
-		CF2992C42CB74167004868F9 /* Errors.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992C32CB74140004868F9 /* Errors.swift */; };
-		CF3455052CA8AFDA00A0F1EF /* MetadataFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3455042CA8AFD600A0F1EF /* MetadataFormat.swift */; };
-		CF4168192CA435BB00FF08A9 /* PlayableProperty.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF4168182CA435B100FF08A9 /* PlayableProperty.swift */; };
 		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
-		CFA383DE2C8938B40083C62C /* AudioPlayerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */; };
 		CFA383E32C8C07C80083C62C /* MusicPlayerProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */; };
 		CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */; };
 		CFB96AC72C86AA7C003CBAED /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC62C86AA7C003CBAED /* ContentView.swift */; };
@@ -34,7 +23,6 @@
 		CFB96ADD2C87B602003CBAED /* MusicPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96ADC2C87B602003CBAED /* MusicPlayer.swift */; };
 		CFB96ADE2C87C0DF003CBAED /* sample-1.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AD72C87B1DD003CBAED /* sample-1.m4a */; };
 		CFB96ADF2C87C0E5003CBAED /* sample-2.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AD82C87B1F5003CBAED /* sample-2.m4a */; };
-		CFB96AE32C87E1E7003CBAED /* EmbeddedPlayableItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AE22C87E1E7003CBAED /* EmbeddedPlayableItem.swift */; };
 		CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */; };
 		CFE8F0BC2CBC8A41001DB2E0 /* Playlist in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BB2CBC8A41001DB2E0 /* Playlist */; };
 		CFE8F0BE2CBC8A48001DB2E0 /* SetExpression in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BD2CBC8A48001DB2E0 /* SetExpression */; };
@@ -52,25 +40,14 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		CF0F186E2C909EC000B2558A /* Playable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playable.swift; sourceTree = "<group>"; };
-		CF0F18722C92A0C800B2558A /* UserLibraryPlayableItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserLibraryPlayableItem.swift; sourceTree = "<group>"; };
 		CF0F18782C975EB000B2558A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		CF0F18792C98553000B2558A /* PlayableItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableItem.swift; sourceTree = "<group>"; };
-		CF0F187B2C989C4800B2558A /* Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Metadata.swift; sourceTree = "<group>"; };
 		CF0F187D2C98F9B800B2558A /* Albela - (Shola Jo Bhadke).mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "Albela - (Shola Jo Bhadke).mp3"; sourceTree = "<group>"; };
 		CF0F187F2C98F9C900B2558A /* Albela - (Sham Dhale Khidki Tale).mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "Albela - (Sham Dhale Khidki Tale).mp3"; sourceTree = "<group>"; };
 		CF0F18812C98F9D800B2558A /* Agent Vinod - Siyaah Raatein.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "Agent Vinod - Siyaah Raatein.mp3"; sourceTree = "<group>"; };
 		CF0F18832C98F9F200B2558A /* Agent Vinod - Kehte Hain Khuda.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "Agent Vinod - Kehte Hain Khuda.mp3"; sourceTree = "<group>"; };
-		CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayablesProvider.swift; sourceTree = "<group>"; };
-		CF0F188B2C9D9C0100B2558A /* SortOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortOrder.swift; sourceTree = "<group>"; };
-		CF2992BB2CAF680E004868F9 /* Playlist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playlist.swift; sourceTree = "<group>"; };
-		CF2992BD2CAF69D8004868F9 /* PlaylistProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistProvider.swift; sourceTree = "<group>"; };
+		CF2992BD2CAF69D8004868F9 /* GetAllPlaylist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetAllPlaylist.swift; sourceTree = "<group>"; };
 		CF2992BF2CB376DB004868F9 /* InPlaylistButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InPlaylistButton.swift; sourceTree = "<group>"; };
-		CF2992C32CB74140004868F9 /* Errors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Errors.swift; sourceTree = "<group>"; };
-		CF3455042CA8AFD600A0F1EF /* MetadataFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataFormat.swift; sourceTree = "<group>"; };
-		CF4168182CA435B100FF08A9 /* PlayableProperty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableProperty.swift; sourceTree = "<group>"; };
 		CF7A5E762C8FD7A600897594 /* sample-3.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sample-3.mp3"; sourceTree = "<group>"; };
-		CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerHandler.swift; sourceTree = "<group>"; };
 		CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlayerProgressBar.swift; sourceTree = "<group>"; };
 		CFB96AC12C86AA7C003CBAED /* my-music-app.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "my-music-app.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = my_music_appApp.swift; sourceTree = "<group>"; };
@@ -81,7 +58,6 @@
 		CFB96AD72C87B1DD003CBAED /* sample-1.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = "sample-1.m4a"; sourceTree = "<group>"; };
 		CFB96AD82C87B1F5003CBAED /* sample-2.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = "sample-2.m4a"; sourceTree = "<group>"; };
 		CFB96ADC2C87B602003CBAED /* MusicPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlayer.swift; sourceTree = "<group>"; };
-		CFB96AE22C87E1E7003CBAED /* EmbeddedPlayableItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbeddedPlayableItem.swift; sourceTree = "<group>"; };
 		CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableRow.swift; sourceTree = "<group>"; };
 		CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "my-music-appTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -111,37 +87,11 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		CF2992BA2CAEEA66004868F9 /* Playable */ = {
-			isa = PBXGroup;
-			children = (
-				CF0F186E2C909EC000B2558A /* Playable.swift */,
-				CF0F18872C9C4A4E00B2558A /* PlayablesProvider.swift */,
-				CF0F18792C98553000B2558A /* PlayableItem.swift */,
-				CF0F18722C92A0C800B2558A /* UserLibraryPlayableItem.swift */,
-				CFB96AE22C87E1E7003CBAED /* EmbeddedPlayableItem.swift */,
-				CF0F187B2C989C4800B2558A /* Metadata.swift */,
-				CF4168182CA435B100FF08A9 /* PlayableProperty.swift */,
-				CF3455042CA8AFD600A0F1EF /* MetadataFormat.swift */,
-			);
-			path = Playable;
-			sourceTree = "<group>";
-		};
-		CF2992CB2CB8785D004868F9 /* Playlist */ = {
-			isa = PBXGroup;
-			children = (
-				CF2992BD2CAF69D8004868F9 /* PlaylistProvider.swift */,
-				CF2992BB2CAF680E004868F9 /* Playlist.swift */,
-			);
-			path = Playlist;
-			sourceTree = "<group>";
-		};
 		CFA383DF2C8C020F0083C62C /* Utility */ = {
 			isa = PBXGroup;
 			children = (
-				CF2992C32CB74140004868F9 /* Errors.swift */,
-				CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */,
 				CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */,
-				CF0F188B2C9D9C0100B2558A /* SortOrder.swift */,
+				CF2992BD2CAF69D8004868F9 /* GetAllPlaylist.swift */,
 			);
 			path = Utility;
 			sourceTree = "<group>";
@@ -169,8 +119,6 @@
 			children = (
 				CF0F18782C975EB000B2558A /* Info.plist */,
 				CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */,
-				CF2992CB2CB8785D004868F9 /* Playlist */,
-				CF2992BA2CAEEA66004868F9 /* Playable */,
 				CFB96AD62C87AD99003CBAED /* View */,
 				CFA383DF2C8C020F0083C62C /* Utility */,
 				CFB96AD92C87B1FE003CBAED /* Resources */,
@@ -336,26 +284,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CFB96AE32C87E1E7003CBAED /* EmbeddedPlayableItem.swift in Sources */,
-				CF0F18732C92A0C800B2558A /* UserLibraryPlayableItem.swift in Sources */,
 				CFB96AD52C86D368003CBAED /* PlaylistRow.swift in Sources */,
-				CF2992BC2CAF6814004868F9 /* Playlist.swift in Sources */,
-				CF2992BE2CAF69E0004868F9 /* PlaylistProvider.swift in Sources */,
-				CF0F188C2C9D9C0100B2558A /* SortOrder.swift in Sources */,
-				CF0F187A2C98553000B2558A /* PlayableItem.swift in Sources */,
-				CF0F18882C9C4A4E00B2558A /* PlayablesProvider.swift in Sources */,
+				CF2992BE2CAF69E0004868F9 /* GetAllPlaylist.swift in Sources */,
 				CF2992C02CB376F9004868F9 /* InPlaylistButton.swift in Sources */,
-				CF0F187C2C989C4800B2558A /* Metadata.swift in Sources */,
-				CF3455052CA8AFDA00A0F1EF /* MetadataFormat.swift in Sources */,
 				CFB96AC72C86AA7C003CBAED /* ContentView.swift in Sources */,
 				CFB96ADD2C87B602003CBAED /* MusicPlayer.swift in Sources */,
 				CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */,
-				CFA383DE2C8938B40083C62C /* AudioPlayerHandler.swift in Sources */,
 				CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */,
-				CF2992C42CB74167004868F9 /* Errors.swift in Sources */,
 				CFA383E32C8C07C80083C62C /* MusicPlayerProgressBar.swift in Sources */,
-				CF4168192CA435BB00FF08A9 /* PlayableProperty.swift in Sources */,
-				CF0F186F2C909EC000B2558A /* Playable.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

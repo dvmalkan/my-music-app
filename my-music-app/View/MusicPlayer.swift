@@ -19,6 +19,8 @@ func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
         return PlayableProperty.Genre
     case "Year":
         return PlayableProperty.Year
+    case "Song":
+        return PlayableProperty.Title
     default:
         return PlayableProperty.Artist
     }
