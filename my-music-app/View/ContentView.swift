@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-
+import Playlist
 
 struct ContentView: View {
     @ObservedObject var playlistProvider: PlaylistProvider
@@ -83,7 +83,7 @@ struct ContentView: View {
                     ForEach (playlistProvider.getPlaylists (filterText: filterText)) { playlist in
                         NavigationLink {
                             MusicPlayer (
-                                playablesProvider: PlayablesProvider (allPlaylist: PlaylistProvider.allPlaylist!, selectedPlaylist: playlist),
+                                playablesProvider: PlayablesProvider (allPlaylist: playlistProvider.allPlaylist, selectedPlaylist: playlist),
                                 playlistProvider: playlistProvider
                             )
                         } label: {
@@ -100,7 +100,10 @@ struct ContentView: View {
     private func removeRows (indexset: IndexSet) {
         for index in indexset {
             let playlist = playlistProvider.getPlaylist (selectionId: index)
-            playlistProvider.removePlaylist(playlist: playlist)
+            
+            if playlist != nil {
+                playlistProvider.removePlaylist (playlist: playlist!)
+            }
         }
         
     }
@@ -126,5 +129,7 @@ struct ContentView: View {
 }
     
 #Preview {
-    ContentView (playlistProvider: PlaylistProvider.get ())
+    let allPlaylist = getAllPlaylist ()
+    let playlistProvider = PlaylistProvider (allPlaylist: allPlaylist)
+    ContentView (playlistProvider: playlistProvider)
 }

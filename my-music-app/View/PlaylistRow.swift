@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Playlist
 
 struct PlaylistRow : View {
     var playlist: Playlist
@@ -28,7 +29,8 @@ struct PlaylistRow : View {
 }
 
 #Preview {
-    let playlistData = PlaylistProvider.get ()
-    let playlists = playlistData.getPlaylists (filterText: "")
+    let allPlaylist = getAllPlaylist ()
+    let playlistProvider = PlaylistProvider (allPlaylist: allPlaylist)
+    let playlists = playlistProvider.getPlaylists (filterText: "")
     PlaylistRow (playlist: playlists[0])
 }

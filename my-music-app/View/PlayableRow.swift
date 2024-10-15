@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Playlist
 
 struct PlayableRow: View {
     var playablesProvider: PlayablesProvider
@@ -63,8 +64,8 @@ struct PlayableRow: View {
 }
 
 #Preview {
-    let allPlaylist = PlaylistProvider.allPlaylist
-    let playablesProvider = PlayablesProvider (allPlaylist: allPlaylist!, selectedPlaylist: allPlaylist!)
-    let playable = allPlaylist!.getPlayables()![0]
+    let allPlaylist = getAllPlaylist ()
+    let playablesProvider = PlayablesProvider (allPlaylist: allPlaylist, selectedPlaylist: allPlaylist)
+    let playable = allPlaylist.getPlayables()![0]
     PlayableRow (playablesProvider: playablesProvider, playable: playable, organizeBy: "Song", showInPlaylist: true, inPlaylist: false)
 }

@@ -9,6 +9,7 @@ import SwiftUI
 import AVKit
 import MediaPlayer
 import MyUtilLib
+import Playlist
 
 func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
     switch organizeBy {
@@ -35,7 +36,7 @@ struct MusicPlayer: View {
     @State var sliderValueTimer: Float = 0
     @State var currentTimeString: String = ""
     @State var durationTimeString: String = ""
-    @State var sortOrder: SortOrder = SortOrder.Ascending
+    @State var sortOrder: PlayableSortOrder = PlayableSortOrder.Ascending
 
     @State private var musicPlayerObserver: MusicPlayerObserver?
     
@@ -392,8 +393,8 @@ func setupNotificationView () {
  */
 
 #Preview {
-    let allPlaylist = PlaylistProvider.allPlaylist
-    let playablesProvider = PlayablesProvider (allPlaylist: allPlaylist!, selectedPlaylist: allPlaylist!)
-    let playlistProvider = PlaylistProvider.get ()
+    let allPlaylist = getAllPlaylist ()
+    let playlistProvider = PlaylistProvider (allPlaylist: allPlaylist)
+    let playablesProvider = PlayablesProvider (allPlaylist: allPlaylist, selectedPlaylist: allPlaylist)
     MusicPlayer (playablesProvider: playablesProvider, playlistProvider: playlistProvider)
 }

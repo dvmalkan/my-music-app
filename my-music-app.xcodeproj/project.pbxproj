@@ -22,12 +22,10 @@
 		CF2992C02CB376F9004868F9 /* InPlaylistButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BF2CB376DB004868F9 /* InPlaylistButton.swift */; };
 		CF2992C42CB74167004868F9 /* Errors.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992C32CB74140004868F9 /* Errors.swift */; };
 		CF3455052CA8AFDA00A0F1EF /* MetadataFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3455042CA8AFD600A0F1EF /* MetadataFormat.swift */; };
-		CF4168032CA0673600FF08A9 /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CF4168022CA0673600FF08A9 /* MyUtilLib */; };
 		CF4168192CA435BB00FF08A9 /* PlayableProperty.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF4168182CA435B100FF08A9 /* PlayableProperty.swift */; };
 		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
 		CFA383DE2C8938B40083C62C /* AudioPlayerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383DD2C8938B40083C62C /* AudioPlayerHandler.swift */; };
 		CFA383E32C8C07C80083C62C /* MusicPlayerProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E22C8C07C80083C62C /* MusicPlayerProgressBar.swift */; };
-		CFA69A742CAE1C4F0080A66B /* SetExpression in Frameworks */ = {isa = PBXBuildFile; productRef = CFA69A732CAE1C4F0080A66B /* SetExpression */; };
 		CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */; };
 		CFB96AC72C86AA7C003CBAED /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC62C86AA7C003CBAED /* ContentView.swift */; };
 		CFB96AC92C86AA7E003CBAED /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AC82C86AA7E003CBAED /* Assets.xcassets */; };
@@ -38,10 +36,9 @@
 		CFB96ADF2C87C0E5003CBAED /* sample-2.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AD82C87B1F5003CBAED /* sample-2.m4a */; };
 		CFB96AE32C87E1E7003CBAED /* EmbeddedPlayableItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AE22C87E1E7003CBAED /* EmbeddedPlayableItem.swift */; };
 		CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */; };
-		CFBC5F8C2CA0593C00D5666D /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFBC5F8B2CA0593C00D5666D /* MyUtilLib */; };
-		CFBC5F8F2CA061EF00D5666D /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFBC5F8E2CA061EF00D5666D /* MyUtilLib */; };
-		CFBC5F922CA062D800D5666D /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFBC5F912CA062D800D5666D /* MyUtilLib */; };
-		CFBC5F952CA0657200D5666D /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFBC5F942CA0657200D5666D /* MyUtilLib */; };
+		CFE8F0BC2CBC8A41001DB2E0 /* Playlist in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BB2CBC8A41001DB2E0 /* Playlist */; };
+		CFE8F0BE2CBC8A48001DB2E0 /* SetExpression in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BD2CBC8A48001DB2E0 /* SetExpression */; };
+		CFE8F0C12CBC8A6F001DB2E0 /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0C02CBC8A6F001DB2E0 /* MyUtilLib */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -94,16 +91,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		CFB96ABE2C86AA7C003CBAED /* Frameworks */ = {
+		CFE8F0B92CBC8A28001DB2E0 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CFBC5F952CA0657200D5666D /* MyUtilLib in Frameworks */,
-				CF4168032CA0673600FF08A9 /* MyUtilLib in Frameworks */,
-				CFBC5F922CA062D800D5666D /* MyUtilLib in Frameworks */,
-				CFA69A742CAE1C4F0080A66B /* SetExpression in Frameworks */,
-				CFBC5F8F2CA061EF00D5666D /* MyUtilLib in Frameworks */,
-				CFBC5F8C2CA0593C00D5666D /* MyUtilLib in Frameworks */,
+				CFE8F0C12CBC8A6F001DB2E0 /* MyUtilLib in Frameworks */,
+				CFE8F0BC2CBC8A41001DB2E0 /* Playlist in Frameworks */,
+				CFE8F0BE2CBC8A48001DB2E0 /* SetExpression in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -228,13 +222,14 @@
 			buildConfigurationList = CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "my-music-app" */;
 			buildPhases = (
 				CFB96ABD2C86AA7C003CBAED /* Sources */,
-				CFB96ABE2C86AA7C003CBAED /* Frameworks */,
+				CFE8F0B92CBC8A28001DB2E0 /* Frameworks */,
 				CFB96ABF2C86AA7C003CBAED /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				CF4168052CA0675500FF08A9 /* PBXTargetDependency */,
+				CF63011B2CBC562E0061788F /* PBXTargetDependency */,
+				CF6301192CBC56280061788F /* PBXTargetDependency */,
 			);
 			name = "my-music-app";
 			productName = "my-music-app";
@@ -296,8 +291,9 @@
 			);
 			mainGroup = CFB96AB82C86AA7C003CBAED;
 			packageReferences = (
-				CF4168012CA0673600FF08A9 /* XCLocalSwiftPackageReference "../MyUtilLib" */,
 				CFA69A722CAE1C4F0080A66B /* XCLocalSwiftPackageReference "../SetExpression" */,
+				CF6301142CBC55AA0061788F /* XCLocalSwiftPackageReference "../Playlist" */,
+				CFE8F0BF2CBC8A6F001DB2E0 /* XCLocalSwiftPackageReference "../MyUtilLib" */,
 			);
 			productRefGroup = CFB96AC22C86AA7C003CBAED /* Products */;
 			projectDirPath = "";
@@ -373,9 +369,13 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		CF4168052CA0675500FF08A9 /* PBXTargetDependency */ = {
+		CF6301192CBC56280061788F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			productRef = CF4168042CA0675500FF08A9 /* MyUtilLib */;
+			productRef = CF6301182CBC56280061788F /* Playlist */;
+		};
+		CF63011B2CBC562E0061788F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = CF63011A2CBC562E0061788F /* SetExpression */;
 		};
 		CFF6C2022C9F65B400EE9C2B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -635,55 +635,42 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		CF4168012CA0673600FF08A9 /* XCLocalSwiftPackageReference "../MyUtilLib" */ = {
+		CF6301142CBC55AA0061788F /* XCLocalSwiftPackageReference "../Playlist" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ../MyUtilLib;
+			relativePath = ../Playlist;
 		};
 		CFA69A722CAE1C4F0080A66B /* XCLocalSwiftPackageReference "../SetExpression" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../SetExpression;
 		};
+		CFE8F0BF2CBC8A6F001DB2E0 /* XCLocalSwiftPackageReference "../MyUtilLib" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../MyUtilLib;
+		};
 /* End XCLocalSwiftPackageReference section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		CFBC5F8A2CA0593C00D5666D /* XCRemoteSwiftPackageReference "MyUtilLib" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/dvmalkan/MyUtilLib";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
 /* Begin XCSwiftPackageProductDependency section */
-		CF4168022CA0673600FF08A9 /* MyUtilLib */ = {
+		CF6301182CBC56280061788F /* Playlist */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = MyUtilLib;
+			package = CF6301142CBC55AA0061788F /* XCLocalSwiftPackageReference "../Playlist" */;
+			productName = Playlist;
 		};
-		CF4168042CA0675500FF08A9 /* MyUtilLib */ = {
+		CF63011A2CBC562E0061788F /* SetExpression */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = CF4168012CA0673600FF08A9 /* XCLocalSwiftPackageReference "../MyUtilLib" */;
-			productName = MyUtilLib;
-		};
-		CFA69A732CAE1C4F0080A66B /* SetExpression */ = {
-			isa = XCSwiftPackageProductDependency;
+			package = CFA69A722CAE1C4F0080A66B /* XCLocalSwiftPackageReference "../SetExpression" */;
 			productName = SetExpression;
 		};
-		CFBC5F8B2CA0593C00D5666D /* MyUtilLib */ = {
+		CFE8F0BB2CBC8A41001DB2E0 /* Playlist */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = CFBC5F8A2CA0593C00D5666D /* XCRemoteSwiftPackageReference "MyUtilLib" */;
-			productName = MyUtilLib;
+			package = CF6301142CBC55AA0061788F /* XCLocalSwiftPackageReference "../Playlist" */;
+			productName = Playlist;
 		};
-		CFBC5F8E2CA061EF00D5666D /* MyUtilLib */ = {
+		CFE8F0BD2CBC8A48001DB2E0 /* SetExpression */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = MyUtilLib;
+			package = CFA69A722CAE1C4F0080A66B /* XCLocalSwiftPackageReference "../SetExpression" */;
+			productName = SetExpression;
 		};
-		CFBC5F912CA062D800D5666D /* MyUtilLib */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = MyUtilLib;
-		};
-		CFBC5F942CA0657200D5666D /* MyUtilLib */ = {
+		CFE8F0C02CBC8A6F001DB2E0 /* MyUtilLib */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MyUtilLib;
 		};

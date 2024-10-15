@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AVKit
+import Playlist
 
 @main
 struct my_music_appApp: App {
@@ -14,7 +15,10 @@ struct my_music_appApp: App {
     
     var body: some Scene {
         WindowGroup {
-            ContentView (playlistProvider: PlaylistProvider.get ())
+            let allPlaylist = getAllPlaylist ()
+            let playlistProvider = PlaylistProvider (allPlaylist: allPlaylist)
+
+            ContentView (playlistProvider: playlistProvider)
         }
     }
     
@@ -22,18 +26,10 @@ struct my_music_appApp: App {
     /// Adapted from https://www.kodeco.com/books/swiftui-cookbook/v1.0/chapters/4-playing-audio-video-in-the-background-in-swiftui
     class AppDelegate: NSObject, UIApplicationDelegate {
         
-        func loadMetadata (playlist: StaticPlaylist?) async {
-            guard let playlist = playlist else { return }
-            guard let playables = playlist.getPlayables () else { return }
-            for playable in playables {
-                await playable.playableItem.loadMetadata ()
-            }
-        }
-        
         // This method is called when the application finishes launching
         func application (_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
             print ("In AppDelegate")
-            let audioSession = AVAudioSession.sharedInstance()
+            let audioSession = AVAudioSession.sharedInstance ()
             do {
                 // try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers, .allowAirPlay])
                 try audioSession.setCategory (.playback, mode: .default, options: [.allowAirPlay])
@@ -44,12 +40,6 @@ struct my_music_appApp: App {
                 print (error)
             }
 
-            PlaylistProvider.setupAllPlaylist ()
-                
-            Task {
-                let allPlaylist = PlaylistProvider.allPlaylist
-                await loadMetadata (playlist: allPlaylist)
-            }
             return true
         }
     }

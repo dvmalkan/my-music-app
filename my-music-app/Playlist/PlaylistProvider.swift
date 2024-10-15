@@ -9,7 +9,24 @@ import Foundation
 import MediaPlayer
 import SetExpression
 import MyUtilLib
+import Playlist
 
+func getAllPlaylist () -> StaticPlaylist {
+#if targetEnvironment(simulator)
+    print ("Simulator Resource Bundle")
+    let playlist = extractMusicItemsFromSimulatorResourceBundle ()
+#else
+    print ("User Library")
+    let playlist = extractMusicItemsFromUserLibrary ()
+#endif
+    
+    Task {
+        await playlist.loadMetadata ()
+    }
+    return playlist
+}
+
+/*
 class PlaylistProvider: ObservableObject {
     static var singleton = PlaylistProvider ()
     static var allPlaylist: StaticPlaylist?
@@ -19,17 +36,6 @@ class PlaylistProvider: ObservableObject {
     static func get () -> PlaylistProvider {
         return singleton
     }
-    
-    static func setupAllPlaylist () {
-    #if targetEnvironment(simulator)
-            print ("Simulator Resource Bundle")
-            allPlaylist = extractMusicItemsFromSimulatorResourceBundle ()
-    #else
-            print ("User Library")
-            allPlaylist = extractMusicItemsFromUserLibrary ()
-    #endif
-        singleton.playlistDict[allPlaylist!.name] = allPlaylist!
-        }
     
     func addPlaylist (playlist: Playlist) throws {
         if playlistDict[caseInsensitive: playlist.name] != nil {
@@ -49,7 +55,7 @@ class PlaylistProvider: ObservableObject {
     func getPlaylists (filterText: String) -> [Playlist] {
         var allPlaylists = [Playlist] ()
         
-        for (_, playlist) in playlistDict {
+        for playlist in playlistDict.values {
             playlist.selectionId = nil
             allPlaylists.append (playlist)
         }
@@ -70,7 +76,7 @@ class PlaylistProvider: ObservableObject {
     }
     
     func getPlaylist (selectionId: Int) -> Playlist? {
-        for (_, playlist) in playlistDict {
+        for playlist in playlistDict.values {
             if playlist.selectionId != nil {
                 if playlist.selectionId == selectionId {
                     return playlist
@@ -108,7 +114,13 @@ class PlaylistProvider: ObservableObject {
         
         return StaticPlaylist (name: "All", isReadOnly: true, playables: playableList)
     }
+ */
 
+    private func extractMusicItemsFromSimulatorResourceBundle () -> StaticPlaylist {
+        let path = Bundle.main.resourcePath
+        return extractMusicItemsFromPath (path: path!)
+    }
+    
     private func extractMusicItemsFromUserLibrary () -> StaticPlaylist {
         var playableList = [Playable] ()
         
@@ -138,4 +150,3 @@ class PlaylistProvider: ObservableObject {
         }
         return StaticPlaylist (name: "All", isReadOnly: true, playables: playableList)
     }
-
