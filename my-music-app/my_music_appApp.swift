@@ -16,9 +16,9 @@ struct my_music_appApp: App {
     var body: some Scene {
         WindowGroup {
             let allPlaylist = getAllPlaylist ()
-            let playlistProvider = PlaylistProvider (allPlaylist: allPlaylist)
+            let playlistManager = PlaylistManager (allPlaylist: allPlaylist)
 
-            ContentView (playlistProvider: playlistProvider)
+            ContentView (playlistManager: playlistManager)
         }
     }
     

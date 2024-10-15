@@ -9,7 +9,7 @@ import SwiftUI
 import Playlist
 
 struct ContentView: View {
-    @ObservedObject var playlistProvider: PlaylistProvider
+    @ObservedObject var playlistManager: PlaylistManager
     
     @State private var filterText: String = ""
     @State private var inSavePlaylist = false
@@ -80,11 +80,11 @@ struct ContentView: View {
                     }
                 }
                 List {
-                    ForEach (playlistProvider.getPlaylists (filterText: filterText)) { playlist in
+                    ForEach (playlistManager.getPlaylists (filterText: filterText)) { playlist in
                         NavigationLink {
                             MusicPlayer (
-                                playablesProvider: PlayablesProvider (allPlaylist: playlistProvider.allPlaylist, selectedPlaylist: playlist),
-                                playlistProvider: playlistProvider
+                                playablesManager: PlayablesManager (allPlaylist: playlistManager.allPlaylist, selectedPlaylist: playlist),
+                                playlistManager: playlistManager
                             )
                         } label: {
                             PlaylistRow (playlist: playlist)
@@ -99,10 +99,10 @@ struct ContentView: View {
     
     private func removeRows (indexset: IndexSet) {
         for index in indexset {
-            let playlist = playlistProvider.getPlaylist (selectionId: index)
+            let playlist = playlistManager.getPlaylist (selectionId: index)
             
             if playlist != nil {
-                playlistProvider.removePlaylist (playlist: playlist!)
+                playlistManager.removePlaylist (playlist: playlist!)
             }
         }
         
@@ -112,7 +112,7 @@ struct ContentView: View {
         let playlist = StaticPlaylist (name: playlistName)
         
         do {
-            try playlistProvider.addPlaylist (playlist: playlist)
+            try playlistManager.addPlaylist (playlist: playlist)
             playlistName = ""
             inSavePlaylist = false
             print ("Static Playlist: \(playlist) created")
@@ -130,6 +130,6 @@ struct ContentView: View {
     
 #Preview {
     let allPlaylist = getAllPlaylist ()
-    let playlistProvider = PlaylistProvider (allPlaylist: allPlaylist)
-    ContentView (playlistProvider: playlistProvider)
+    let playlistManager = PlaylistManager (allPlaylist: allPlaylist)
+    ContentView (playlistManager: playlistManager)
 }

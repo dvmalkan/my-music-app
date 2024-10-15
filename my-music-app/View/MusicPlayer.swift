@@ -27,8 +27,8 @@ func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
 }
     
 struct MusicPlayer: View {
-    @ObservedObject var playablesProvider: PlayablesProvider
-    var playlistProvider: PlaylistProvider
+    @ObservedObject var playablesManager: PlayablesManager
+    var playlistManager: PlaylistManager
 
     @State private var selection: Playable?
     
@@ -54,24 +54,24 @@ struct MusicPlayer: View {
     
     private let buttonIconSize = 30.0
     
-    init (playablesProvider: PlayablesProvider, playlistProvider: PlaylistProvider) {
-        self.playablesProvider = playablesProvider
-        self.playlistProvider = playlistProvider
+    init (playablesManager: PlayablesManager, playlistManager: PlaylistManager) {
+        self.playablesManager = playablesManager
+        self.playlistManager = playlistManager
         
-        playablesProvider.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
+        playablesManager.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
     var body: some View {
 
             VStack {
                 HStack {
-                    Text ("Selected Playlist: \(playablesProvider.selectedPlaylist.name)")
+                    Text ("Selected Playlist: \(playablesManager.selectedPlaylist.name)")
                         .padding (.leading)
                     Spacer ()
                     if selectedPlaylistCanBeEdited () {
                         Toggle ("", isOn: $inEditSelectedStaticPlaylist)
                             .onChange (of: inEditSelectedStaticPlaylist) {
-                                playablesProvider.setInEditMode (inEditMode: inEditSelectedStaticPlaylist)
+                                playablesManager.setInEditMode (inEditMode: inEditSelectedStaticPlaylist)
                             }
                     }
                     Spacer ()
@@ -132,9 +132,9 @@ struct MusicPlayer: View {
                     }
                 }
 
-                List (playablesProvider.getWorkingPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
+                List (playablesManager.getWorkingPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
                     PlayableRow (
-                        playablesProvider: playablesProvider,
+                        playablesManager: playablesManager,
                         playable: playable,
                         organizeBy: organizeBy,
                         showInPlaylist: showInPlaylist (playable: playable),
@@ -239,7 +239,7 @@ struct MusicPlayer: View {
             selection!.stop ()
         }
         
-        let playables = playablesProvider.getWorkingPlayables ()
+        let playables = playablesManager.getWorkingPlayables ()
         if selection == nil && playables.count > 0 {
             selection = playables[0]
         }
@@ -262,7 +262,7 @@ struct MusicPlayer: View {
     }
     
     func sort () {
-        playablesProvider.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
+        playablesManager.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
     func playNext () {
@@ -270,7 +270,7 @@ struct MusicPlayer: View {
             var selectionId = selection!.selectionId
             selectionId += 1
             
-            let playables = playablesProvider.getWorkingPlayables ()
+            let playables = playablesManager.getWorkingPlayables ()
             let count = playables.count
             if count <= 0 { return }
             
@@ -327,7 +327,7 @@ struct MusicPlayer: View {
     
     private func selectedPlaylistCanBeEdited () -> Bool {
         if inSaveDynamicPlaylist { return false }
-        guard let selectedPlaylist = playablesProvider.selectedPlaylist as? StaticPlaylist else { return false }
+        guard let selectedPlaylist = playablesManager.selectedPlaylist as? StaticPlaylist else { return false }
         return !selectedPlaylist.isReadOnly
         }
     
@@ -336,7 +336,7 @@ struct MusicPlayer: View {
     }
 
     private func getInPlaylist (playable: Playable) -> Bool {
-        guard let staticPlaylist = playablesProvider.selectedPlaylist as? StaticPlaylist else {
+        guard let staticPlaylist = playablesManager.selectedPlaylist as? StaticPlaylist else {
             return false
         }
         return staticPlaylist.hasPlayable (playable: playable)
@@ -345,11 +345,11 @@ struct MusicPlayer: View {
     private func createDynamicPlaylist () {
         let playlist = DynamicPlaylist (
             name: dynamicPlaylistName,
-            basePlaylist: playablesProvider.selectedPlaylist,
+            basePlaylist: playablesManager.selectedPlaylist,
             filterExpression: filterText)
         
         do {
-            try playlistProvider.addPlaylist (playlist: playlist)
+            try playlistManager.addPlaylist (playlist: playlist)
             dynamicPlaylistName = ""
             inSaveDynamicPlaylist = false
 
@@ -396,7 +396,7 @@ func setupNotificationView () {
 
 #Preview {
     let allPlaylist = getAllPlaylist ()
-    let playlistProvider = PlaylistProvider (allPlaylist: allPlaylist)
-    let playablesProvider = PlayablesProvider (allPlaylist: allPlaylist, selectedPlaylist: allPlaylist)
-    MusicPlayer (playablesProvider: playablesProvider, playlistProvider: playlistProvider)
+    let playlistManager = PlaylistManager (allPlaylist: allPlaylist)
+    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, selectedPlaylist: allPlaylist)
+    MusicPlayer (playablesManager: playablesManager, playlistManager: playlistManager)
 }

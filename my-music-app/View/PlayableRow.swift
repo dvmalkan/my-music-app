@@ -9,7 +9,7 @@ import SwiftUI
 import Playlist
 
 struct PlayableRow: View {
-    var playablesProvider: PlayablesProvider
+    var playablesManager: PlayablesManager
     var playable: Playable
     var organizeBy: String
     var showInPlaylist: Bool
@@ -25,7 +25,7 @@ struct PlayableRow: View {
     }
     
     private func isSelectedPlaylistReadOnly () -> Bool {
-        return playablesProvider.selectedPlaylist.isReadOnly
+        return playablesManager.selectedPlaylist.isReadOnly
     }
     
     var body: some View {
@@ -49,7 +49,7 @@ struct PlayableRow: View {
                     .disabled (isSelectedPlaylistReadOnly ())
                     .onChange (of: inPlaylist) {
                         if isSelectedPlaylistReadOnly () { return }
-                        guard let playlist = playablesProvider.selectedPlaylist as? StaticPlaylist else { return }
+                        guard let playlist = playablesManager.selectedPlaylist as? StaticPlaylist else { return }
                         if inPlaylist {
                             print ("Add Playable")
                             playlist.addPlayable (playable: playable)
@@ -65,7 +65,7 @@ struct PlayableRow: View {
 
 #Preview {
     let allPlaylist = getAllPlaylist ()
-    let playablesProvider = PlayablesProvider (allPlaylist: allPlaylist, selectedPlaylist: allPlaylist)
+    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, selectedPlaylist: allPlaylist)
     let playable = allPlaylist.getPlayables()![0]
-    PlayableRow (playablesProvider: playablesProvider, playable: playable, organizeBy: "Song", showInPlaylist: true, inPlaylist: false)
+    PlayableRow (playablesManager: playablesManager, playable: playable, organizeBy: "Song", showInPlaylist: true, inPlaylist: false)
 }
