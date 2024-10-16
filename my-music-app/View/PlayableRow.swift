@@ -25,7 +25,7 @@ struct PlayableRow: View {
     }
     
     private func isSelectedPlaylistReadOnly () -> Bool {
-        return playablesManager.selectedPlaylist.isReadOnly
+        return playablesManager.basePlaylist.isReadOnly
     }
     
     var body: some View {
@@ -49,7 +49,7 @@ struct PlayableRow: View {
                     .disabled (isSelectedPlaylistReadOnly ())
                     .onChange (of: inPlaylist) {
                         if isSelectedPlaylistReadOnly () { return }
-                        guard let playlist = playablesManager.selectedPlaylist as? StaticPlaylist else { return }
+                        guard let playlist = playablesManager.basePlaylist as? StaticPlaylist else { return }
                         if inPlaylist {
                             print ("Add Playable")
                             playlist.addPlayable (playable: playable)
@@ -65,7 +65,7 @@ struct PlayableRow: View {
 
 #Preview {
     let allPlaylist = getAllPlaylist ()
-    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, selectedPlaylist: allPlaylist)
+    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
     let playable = allPlaylist.getPlayables()![0]
     PlayableRow (playablesManager: playablesManager, playable: playable, organizeBy: "Name", showInPlaylist: true, inPlaylist: false)
 }

@@ -33,7 +33,8 @@ struct MusicPlayer: View {
     var playlistManager: PlaylistManager
 
     @State private var selection: Playable?
-    
+    @State private var previousSelection: Playable?
+
     @State var isPlaying: Bool = false
 
     @State var sliderValueUser: Float = 0
@@ -67,7 +68,7 @@ struct MusicPlayer: View {
 
             VStack {
                 HStack {
-                    Text ("Selected Playlist: \(playablesManager.selectedPlaylist.name)")
+                    Text ("Selected Playlist: \(playablesManager.basePlaylist.name)")
                         .padding (.leading)
                     Spacer ()
                     if selectedPlaylistCanBeEdited () {
@@ -235,11 +236,12 @@ struct MusicPlayer: View {
     
     private func updateIsPlaying () {
         isPlaying = selection != nil && selection!.isPlaying ()
+        previousSelection = selection
     }
     
     private func playSelection (fromStart: Bool) {
         if isPlaying {
-            selection!.stop ()
+            previousSelection!.stop ()
         }
         
         let playables = playablesManager.getWorkingPlayables ()
@@ -330,7 +332,7 @@ struct MusicPlayer: View {
     
     private func selectedPlaylistCanBeEdited () -> Bool {
         if inSaveDynamicPlaylist { return false }
-        guard let selectedPlaylist = playablesManager.selectedPlaylist as? StaticPlaylist else { return false }
+        guard let selectedPlaylist = playablesManager.basePlaylist as? StaticPlaylist else { return false }
         return !selectedPlaylist.isReadOnly
         }
     
@@ -339,7 +341,7 @@ struct MusicPlayer: View {
     }
 
     private func getInPlaylist (playable: Playable) -> Bool {
-        guard let staticPlaylist = playablesManager.selectedPlaylist as? StaticPlaylist else {
+        guard let staticPlaylist = playablesManager.basePlaylist as? StaticPlaylist else {
             return false
         }
         return staticPlaylist.hasPlayable (playable: playable)
@@ -348,7 +350,7 @@ struct MusicPlayer: View {
     private func createDynamicPlaylist () {
         let playlist = DynamicPlaylist (
             name: dynamicPlaylistName,
-            basePlaylist: playablesManager.selectedPlaylist,
+            basePlaylist: playablesManager.basePlaylist,
             filterExpression: filterText)
         
         do {
@@ -400,6 +402,6 @@ func setupNotificationView () {
 #Preview {
     let allPlaylist = getAllPlaylist ()
     let playlistManager = PlaylistManager (allPlaylist: allPlaylist)
-    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, selectedPlaylist: allPlaylist)
+    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
     MusicPlayer (playablesManager: playablesManager, playlistManager: playlistManager)
 }

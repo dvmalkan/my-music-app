@@ -83,7 +83,9 @@ struct ContentView: View {
                     ForEach (playlistManager.getPlaylists (filterText: filterText)) { playlist in
                         NavigationLink {
                             MusicPlayer (
-                                playablesManager: PlayablesManager (allPlaylist: playlistManager.allPlaylist, selectedPlaylist: playlist),
+                                playablesManager: PlayablesManager (
+                                    allPlaylist: playlistManager.allPlaylist,
+                                    basePlaylist: playlist),
                                 playlistManager: playlistManager
                             )
                         } label: {
