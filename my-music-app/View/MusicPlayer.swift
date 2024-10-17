@@ -348,13 +348,11 @@ struct MusicPlayer: View {
     }
     
     private func createDynamicPlaylist () {
-        let playlist = DynamicPlaylist (
-            name: dynamicPlaylistName,
-            basePlaylist: playablesManager.basePlaylist,
-            filterExpression: filterText)
-        
         do {
-            try playlistManager.addPlaylist (playlist: playlist)
+            let playlist = try playlistManager.createDynamicPlaylist(
+                name: dynamicPlaylistName,
+                basePlaylist: playablesManager.basePlaylist,
+                filterExpression: filterText)
             dynamicPlaylistName = ""
             inSaveDynamicPlaylist = false
 

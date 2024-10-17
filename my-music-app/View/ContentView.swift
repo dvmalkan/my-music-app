@@ -111,10 +111,8 @@ struct ContentView: View {
     }
     
     private func createStaticPlaylist () {
-        let playlist = StaticPlaylist (name: playlistName)
-        
         do {
-            try playlistManager.addPlaylist (playlist: playlist)
+            let playlist = try playlistManager.createStaticPlaylist (name: playlistName)
             playlistName = ""
             inSavePlaylist = false
             print ("Static Playlist: \(playlist) created")

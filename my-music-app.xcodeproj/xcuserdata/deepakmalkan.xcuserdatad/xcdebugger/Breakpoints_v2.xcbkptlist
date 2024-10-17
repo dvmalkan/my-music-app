@@ -94,8 +94,8 @@
             filePath = "../Playlist/Sources/Playlist/Playlist.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "68"
-            endingLineNumber = "68"
+            startingLineNumber = "70"
+            endingLineNumber = "70"
             landmarkName = "sort()"
             landmarkType = "7">
          </BreakpointContent>
