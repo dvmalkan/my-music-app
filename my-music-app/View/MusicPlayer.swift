@@ -349,7 +349,7 @@ struct MusicPlayer: View {
     
     private func createDynamicPlaylist () {
         do {
-            let playlist = try playlistManager.createDynamicPlaylist(
+            let playlist = try playlistManager.createDynamicPlaylist (
                 name: dynamicPlaylistName,
                 basePlaylist: playablesManager.basePlaylist,
                 filterExpression: filterText)

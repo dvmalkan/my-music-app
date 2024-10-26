@@ -7,128 +7,80 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "9495A72D-AABC-474B-AFC0-82C333671ADF"
-            shouldBeEnabled = "Yes"
+            uuid = "89CB7FF2-1F1C-4653-BC45-356BB5C4E363"
+            shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "my-music-app/View/ContentView.swift"
+            filePath = "../Playlist/Sources/Playlist/PlaylistManager.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "107"
-            endingLineNumber = "107"
-            landmarkName = "removeRows(indexset:)"
+            startingLineNumber = "26"
+            endingLineNumber = "26"
+            landmarkName = "init(allPlaylist:dbURL:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "5C442C4D-D42C-483B-8A6D-8472881D5F1F"
+            uuid = "7E1CB6DD-BC8B-4666-9FDB-E3F90FB1FC80"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "my-music-app/my_music_appApp.swift"
+            filePath = "../Playlist/Sources/Playlist/StaticPlaylist.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "18"
-            endingLineNumber = "18"
-            landmarkName = "body"
-            landmarkType = "24">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "D9EC0C4C-4DDD-45D5-9B67-BD857E351B9E"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "../Playlist/Sources/Playlist/PlaylistProvider.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "48"
-            endingLineNumber = "48"
-            landmarkName = "getPlaylists(filterText:)"
+            startingLineNumber = "83"
+            endingLineNumber = "83"
+            landmarkName = "init(playlistDb:name:playables:loading:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "8DA9668E-71A2-48EC-8B46-8CB46A8D27D9"
+            uuid = "2B98766C-8113-4E76-9D57-A96393EEAA0C"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "../Playlist/Sources/Playlist/PlayableItem.swift"
+            filePath = "../Playlist/Sources/Playlist/StaticPlaylist.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "25"
-            endingLineNumber = "25"
-            landmarkName = "init(id:name:)"
+            startingLineNumber = "98"
+            endingLineNumber = "98"
+            landmarkName = "addPlayable(playable:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "48C7AF42-35BF-4FF4-8532-466CFE5A46A1"
+            uuid = "DC7724F6-4426-4D1C-BFE6-B1B6E227388A"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "../Playlist/Sources/Playlist/PlaylistProvider.swift"
+            filePath = "../Playlist/Sources/Playlist/StaticPlaylist.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "111"
-            endingLineNumber = "111"
-            landmarkName = "extractMusicItemsFromPath(path:)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "74ADFE30-0AF2-4A94-9D76-9EFC44B5A3FC"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "../Playlist/Sources/Playlist/Playlist.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "70"
-            endingLineNumber = "70"
-            landmarkName = "sort()"
+            startingLineNumber = "104"
+            endingLineNumber = "104"
+            landmarkName = "addPlayableOnLoad(playable:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "6DDA9181-7482-4C56-99D9-D44732B1811C"
+            uuid = "D989D675-2B96-4B98-8CEE-3BBF3AF4B630"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "my-music-app/View/MusicPlayer.swift"
+            filePath = "../Playlist/Sources/Playlist/StaticPlaylist.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "64"
-            endingLineNumber = "64"
-            landmarkName = "init(playablesManager:playlistManager:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "FFA26E12-427D-4A54-A348-8B2651C344F4"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "my-music-app/View/MusicPlayer.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "243"
-            endingLineNumber = "243"
-            landmarkName = "playSelection(fromStart:)"
+            startingLineNumber = "108"
+            endingLineNumber = "108"
+            landmarkName = "removePlayable(playable:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

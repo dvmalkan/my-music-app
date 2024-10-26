@@ -16,7 +16,10 @@ struct my_music_appApp: App {
     var body: some Scene {
         WindowGroup {
             let allPlaylist = getAllPlaylist ()
-            let playlistManager = PlaylistManager (allPlaylist: allPlaylist)
+            
+            let dbURL = try! FileManager.default.url (for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
+                        .appendingPathComponent("yoplay.sqlite")
+            let playlistManager = PlaylistManager (allPlaylist: allPlaylist, dbURL: dbURL)
 
             ContentView (playlistManager: playlistManager)
         }

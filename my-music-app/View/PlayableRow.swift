@@ -51,10 +51,8 @@ struct PlayableRow: View {
                         if isSelectedPlaylistReadOnly () { return }
                         guard let playlist = playablesManager.basePlaylist as? StaticPlaylist else { return }
                         if inPlaylist {
-                            print ("Add Playable")
                             playlist.addPlayable (playable: playable)
                         } else {
-                            print ("Remove Playable")
                             playlist.removePlayable (playable: playable)
                         }
                     }
