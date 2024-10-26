@@ -31,7 +31,7 @@ func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
 struct MusicPlayer: View {
     @ObservedObject var playablesManager: PlayablesManager
     var playlistManager: PlaylistManager
-
+    
     @State private var selection: Playable?
     @State private var previousSelection: Playable?
 
@@ -46,17 +46,18 @@ struct MusicPlayer: View {
     @State private var musicPlayerObserver: MusicPlayerObserver?
     
     @State private var filterText: String = ""
+    @State private var savedFilterText: String = ""
     @State private var organizeBy: String = "Name"
     
     @State private var inSaveDynamicPlaylist = false
     @State private var dynamicPlaylistName: String = ""
-    @State private var inEditSelectedStaticPlaylist = false
+    @State private var inEditMode = false
     
     @State private var showAlert = false
     @State private var alertMessage = ""
     
     private let buttonIconSize = 30.0
-    
+
     init (playablesManager: PlayablesManager, playlistManager: PlaylistManager) {
         self.playablesManager = playablesManager
         self.playlistManager = playlistManager
@@ -65,16 +66,15 @@ struct MusicPlayer: View {
     }
     
     var body: some View {
-
             VStack {
                 HStack {
-                    Text ("Selected Playlist: \(playablesManager.basePlaylist.name)")
+                    Text ("Base Playlist: \(playablesManager.basePlaylist.name)")
                         .padding (.leading)
                     Spacer ()
                     if selectedPlaylistCanBeEdited () {
-                        Toggle ("", isOn: $inEditSelectedStaticPlaylist)
-                            .onChange (of: inEditSelectedStaticPlaylist) {
-                                playablesManager.setInEditMode (inEditMode: inEditSelectedStaticPlaylist)
+                        Toggle ("", isOn: $inEditMode)
+                            .onChange (of: inEditMode) {
+                                setEditModeData ()
                             }
                     }
                     Spacer ()
@@ -93,7 +93,7 @@ struct MusicPlayer: View {
                             Button ("OK", role: .cancel) { }
                         }
                     Spacer ()
-                    if !filterText.isEmpty && !inEditSelectedStaticPlaylist && !inSaveDynamicPlaylist {
+                    if !filterText.isEmpty && !inEditMode && !inSaveDynamicPlaylist {
                         Button (action: {
                             inSaveDynamicPlaylist = true
                         }) {
@@ -113,12 +113,12 @@ struct MusicPlayer: View {
                             .textInputAutocapitalization (.never)
                             .disableAutocorrection (true)
                             .overlay(
-                                    RoundedRectangle (cornerRadius: 10)
-                                        .stroke (Color.cyan, lineWidth: 2)
-                                )
+                                RoundedRectangle (cornerRadius: 10)
+                                    .stroke (Color.cyan, lineWidth: 2)
+                            )
                             .onSubmit {
                                 createDynamicPlaylist ()
-
+                                
                             }
                         Button (action: {
                             createDynamicPlaylist ()
@@ -128,6 +128,20 @@ struct MusicPlayer: View {
                         .padding (.trailing)
                         Button (action: {
                             inSaveDynamicPlaylist = false
+                        }) {
+                            Text ("Cancel")
+                        }
+                        .padding (.trailing)
+                    }
+                    if inEditMode && playablesManager.basePlaylistIsDynamic {
+                        Button (action: {
+                           saveDynamicPlaylistFilterExpression ()
+                        }) {
+                            Text ("Save")
+                        }
+                        .padding (.trailing)
+                        Button (action: {
+                            inEditMode = false
                         }) {
                             Text ("Cancel")
                         }
@@ -332,12 +346,25 @@ struct MusicPlayer: View {
     
     private func selectedPlaylistCanBeEdited () -> Bool {
         if inSaveDynamicPlaylist { return false }
-        guard let selectedPlaylist = playablesManager.basePlaylist as? StaticPlaylist else { return false }
-        return !selectedPlaylist.isReadOnly
+        return !playablesManager.basePlaylist.isReadOnly
         }
     
+    private func setEditModeData () {
+        playablesManager.setInEditMode (inEditMode: inEditMode)
+        if playablesManager.basePlaylistIsDynamic {
+            if inEditMode {
+                let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist
+                savedFilterText = filterText
+                filterText = dynamicPlaylist!.filterExpression ?? ""
+            } else {
+                filterText = savedFilterText
+                savedFilterText = ""
+            }
+        }
+    }
+    
     private func showInPlaylist (playable: Playable) -> Bool {
-        return inEditSelectedStaticPlaylist
+        return inEditMode
     }
 
     private func getInPlaylist (playable: Playable) -> Bool {
@@ -355,8 +382,6 @@ struct MusicPlayer: View {
                 filterExpression: filterText)
             dynamicPlaylistName = ""
             inSaveDynamicPlaylist = false
-
-            print ("Dynamic Playlist: \(playlist.name) created")
         } catch {
             switch error {
             case let ErrorPlaylistCreate.AlreadyExists(value):
@@ -366,6 +391,12 @@ struct MusicPlayer: View {
                 print ("Unknown error")
             }
         }
+    }
+    
+    private func saveDynamicPlaylistFilterExpression () {
+        let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist
+        dynamicPlaylist?.setFilterExpression(filterExpression: filterText)
+        inEditMode = false
     }
 }
 
