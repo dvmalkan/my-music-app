@@ -190,6 +190,13 @@ struct MusicPlayer: View {
                 }
                 Spacer ()
                 Button (action: {
+                    playPrevious ()
+                }) {
+                    Image (systemName: "backward.circle.fill")
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
+                Button (action: {
                     if isPlaying {
                         pauseSelection ()
                     } else {
@@ -280,21 +287,31 @@ struct MusicPlayer: View {
         updateIsPlaying ()
     }
     
-    func sort () {
+    private func sort () {
         playablesManager.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
-    func playNext () {
+    func playNextOrPrevious (playNext: Bool) {
         if selection != nil {
-            var selectionId = selection!.selectionId
-            selectionId += 1
-            
             let playables = playablesManager.getWorkingPlayables ()
             let count = playables.count
             if count <= 0 { return }
             
-            if selectionId >= count {
-                selectionId = 0
+            var selectionId = selection!.selectionId
+            if playNext {
+                selectionId += 1
+            } else {
+                selectionId -= 1
+            }
+            
+            if playNext {
+                if selectionId >= count {
+                    selectionId = 0
+                }
+            } else {
+                if selectionId < 0 {
+                    selectionId = count - 1
+                }
             }
             
             pauseSelection ()
@@ -303,6 +320,14 @@ struct MusicPlayer: View {
         } else {
             print ("Selection is nil")
         }
+    }
+    
+    func playNext () {
+        playNextOrPrevious(playNext: true)
+    }
+
+    func playPrevious () {
+        playNextOrPrevious(playNext: false)
     }
     
     private func pauseSelection () {
