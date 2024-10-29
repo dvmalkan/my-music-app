@@ -176,7 +176,6 @@ struct MusicPlayer: View {
             HStack {
                 Picker (selection: $organizeBy, label: Text("Organize By")) {
                     Text("Name").tag("Name")
-                    Text("Title").tag("Title")
                     Text("Album").tag("Album")
                     Text("Genre").tag("Genre")
                     Text("Year").tag("Year")
