@@ -68,7 +68,7 @@ struct MusicPlayer: View {
     var body: some View {
             VStack {
                 HStack {
-                    Text ("Base Playlist: \(playablesManager.basePlaylist.name)")
+                    Text ("Playlist: \(playablesManager.basePlaylist.name)")
                         .padding (.leading)
                     Spacer ()
                     if selectedPlaylistCanBeEdited () {
@@ -157,6 +157,7 @@ struct MusicPlayer: View {
                         showInPlaylist: showInPlaylist (playable: playable),
                         inPlaylist: getInPlaylist (playable: playable))
                 }
+                .listStyle (.plain)
                 .onChange (of: selection) {
                     if selection != nil {
                         if musicPlayerObserver == nil {

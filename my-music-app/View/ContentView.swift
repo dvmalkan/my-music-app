@@ -21,7 +21,6 @@ struct ContentView: View {
         
         VStack {
             Text ("yo..play")
-                .font (.title)
             
             NavigationStack {
                 HStack {
@@ -95,6 +94,7 @@ struct ContentView: View {
                     }
                     .onDelete(perform: removeRows)
                 }
+                .listStyle (.plain)
             }
         }
     }
