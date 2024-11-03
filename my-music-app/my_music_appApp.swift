@@ -31,16 +31,16 @@ struct my_music_appApp: App {
         
         // This method is called when the application finishes launching
         func application (_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
-            print ("In AppDelegate")
+            debugPrint ("In AppDelegate")
             let audioSession = AVAudioSession.sharedInstance ()
             do {
                 // try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers, .allowAirPlay])
                 try audioSession.setCategory (.playback, mode: .default, options: [.allowAirPlay])
                 try audioSession.setActive (true)
                 
-                print("Playback OK")
+                debugPrint ("Playback OK")
             } catch {
-                print (error)
+                debugPrint (error)
             }
 
             return true

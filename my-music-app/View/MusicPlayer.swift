@@ -166,7 +166,7 @@ struct MusicPlayer: View {
                         playSelection (fromStart: true)
                         selection!.addObserver (observer: musicPlayerObserver!)
                         let filterMessage = selection!.filterMessage ?? ""
-                        print ("Filter Message = \(filterMessage)")
+                        debugPrint ("Filter Message = \(filterMessage)")
                     }
                 }
                 .onChange (of: organizeBy) {
@@ -190,12 +190,22 @@ struct MusicPlayer: View {
                 }
                 Spacer ()
                 Button (action: {   // Play Previous
-                    playPrevious ()
                 }) {
                     Image (systemName: "backward.circle.fill")
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
+                .simultaneousGesture (
+                    SimultaneousGesture (TapGesture(count: 1),TapGesture(count: 2)).onEnded {
+                        gestures in
+                        if gestures.second != nil {
+                            debugPrint ("Double tap")
+                            playPreviousGroup ()
+                        } else if gestures.first != nil {
+                            debugPrint ("Single tap")
+                            playPrevious ()
+                        }
+                    })
                 Button (action: {   // Pause or Play Selection
                     if isPlaying {
                         pauseSelection ()
@@ -208,12 +218,22 @@ struct MusicPlayer: View {
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
                 Button (action: {   // Play Next
-                    playNext ()
                 }) {
                     Image (systemName: "forward.circle.fill")
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
+                .simultaneousGesture (
+                    SimultaneousGesture (TapGesture(count: 1),TapGesture(count: 2)).onEnded {
+                        gestures in
+                        if gestures.second != nil {
+                            debugPrint ("Double tap")
+                            playNextGroup ()
+                        } else if gestures.first != nil {
+                            debugPrint ("Single tap")
+                            playNext ()
+                        }
+                    })
                 Spacer ()
             }
             HStack {
@@ -292,51 +312,154 @@ struct MusicPlayer: View {
         playablesManager.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
-    private func playNextOrPrevious (playNext: Bool) {
-        if selection != nil {
-            let playables = playablesManager.getWorkingPlayables ()
-            let count = playables.count
-            if count <= 0 { return }
-            
-            var selectionId = selection!.selectionId
-            if playNext {
-                selectionId += 1
-            } else {
-                selectionId -= 1
-            }
-            
-            if playNext {
-                if selectionId >= count {
-                    selectionId = 0
-                }
-            } else {
-                if selectionId < 0 {
-                    selectionId = count - 1
-                }
-            }
-            
+    private func setAndPlay (newSelection: Playable) {
+        if newSelection != selection {
             // pauseSelection ()
+            selection!.removeObserver (observer: musicPlayerObserver!)
             
-            let newSelection = playables[selectionId]
-            if newSelection != selection {
-                selection!.removeObserver (observer: musicPlayerObserver!)
-                selection = playables[selectionId]
-            } else {    // Else condition is true when a Playlist has only one Playable
-                // In this case, we directly re-play the selection, since the List's
-                // OnChange(selection) condition will not be triggered
-                playSelection(fromStart: true)
-            }
-        } else {
-            print ("Selection is nil")
+            // We just change 'selection' to 'newSelection' here. The change in 'selection' is
+            // picked up by the List's OnChange(selection) event, which then plays the 'newSelection'
+            selection = newSelection
+        } else {    // Else condition is true when a Playlist has only one Playable
+            // In this case, we directly re-play the selection, since the List's
+            // OnChange(selection) condition will not be triggered.
+            playSelection (fromStart: true)
         }
     }
     
+    // Returns the next (or previous) Id in 'Int'. The 'Bool' value represents if recircling back to
+    // the top (or bottom)
+    private func getNextOrPreviousId (currentId: Int, count: Int, playNext: Bool) -> (Int, Bool) {
+        var newId = playNext ? currentId + 1 : currentId - 1
+        
+        var recircle = false
+        if playNext {
+            if newId >= count {
+                newId = 0
+                recircle = true
+            }
+        } else {
+            if newId < 0 {
+                newId = count - 1
+                recircle = true
+            }
+        }
+        
+        return (newId, recircle)
+    }
+    
+    private func playNextOrPrevious (playNext: Bool) {
+        if selection == nil {
+            debugPrint ("Selection is nil")
+            return
+        }
+        
+        let playables = playablesManager.getWorkingPlayables ()
+        let count = playables.count
+        if count <= 0 { return }
+        
+        let (newId, _) = getNextOrPreviousId (currentId: selection!.selectionId, count: count, playNext: playNext)
+        setAndPlay (newSelection: playables[newId])
+    }
+    
     func playNext () {
-        playNextOrPrevious(playNext: true)
+        playNextOrPrevious (playNext: true)
     }
 
     func playPrevious () {
-        playNextOrPrevious(playNext: false)
+        playNextOrPrevious (playNext: false)
+    }
+    
+    // Returns the next (or previous) Group Id in 'Int'. The 'Bool' value represents if
+    // recircling back to the top (or bottom).
+    private func getNextOrPreviousGroupId (currentId: Int, playables: [Playable], organizeBy: String?, playNext: Bool) -> (Int, Bool) {
+        guard let organizeBy = organizeBy else {
+            return getNextOrPreviousId (currentId: currentId, count: playables.count, playNext: playNext)
+        }
+        
+        let property = getOrganizeByProperty (organizeBy: organizeBy)
+        let currentPropValue = playables[currentId].playableItem.getProperty (property: property!)
+
+        var newId = currentId
+        var recircle = false
+        while true {
+            (newId, recircle) = getNextOrPreviousId (currentId: newId, count: playables.count, playNext: playNext)
+            if recircle { return (newId, recircle) }
+            
+            let newPropValue = playables[newId].playableItem.getProperty (property: property!)
+            
+            if currentPropValue == nil && newPropValue == nil { continue }
+            if currentPropValue == nil || newPropValue == nil { break }
+            
+            let compare = currentPropValue!.localizedCaseInsensitiveCompare (newPropValue!)
+            if compare == ComparisonResult.orderedSame { continue }
+            
+            break
+        }
+        return (newId, false)
+    }
+    
+    private func getTopGroupId (currentId: Int, playables: [Playable], organizeBy: String?) -> Int {
+        guard let organizeBy = organizeBy else {
+            return currentId
+        }
+        
+        let property = getOrganizeByProperty (organizeBy: organizeBy)
+        let currentPropValue = playables[currentId].playableItem.getProperty (property: property!)
+
+        var prevId = currentId
+        var newId = currentId
+        var recircle = false
+        while true {
+            (newId, recircle) = getNextOrPreviousId (currentId: prevId, count: playables.count, playNext: false)
+            if recircle { return prevId }
+            
+            let newPropValue = playables[newId].playableItem.getProperty (property: property!)
+            
+            if currentPropValue == nil && newPropValue == nil {
+                prevId = newId
+                continue
+            }
+            if currentPropValue == nil || newPropValue == nil { break }
+            
+            let compare = currentPropValue!.localizedCaseInsensitiveCompare (newPropValue!)
+            if compare == ComparisonResult.orderedSame {
+                prevId = newId
+                continue
+            }
+            
+            break
+        }
+        return prevId
+    }
+
+    private func playNextOrPreviousGroup (playNext: Bool) {
+        if selection == nil {
+            debugPrint ("Selection is nil")
+            return
+        }
+        
+        let playables = playablesManager.getWorkingPlayables ()
+        let count = playables.count
+        if count <= 0 { return }
+        
+        let (newId, _) = getNextOrPreviousGroupId (currentId: selection!.selectionId, playables: playables, organizeBy: organizeBy, playNext: playNext)
+        if playNext {
+            setAndPlay (newSelection: playables[newId])
+            return
+        }
+        
+        // If !playNext, we need to traverse to the top of the group
+        let topId = getTopGroupId (currentId: newId, playables: playables, organizeBy: organizeBy)
+        setAndPlay (newSelection: playables[topId])
+    }
+    
+    func playNextGroup () {
+        playNextOrPreviousGroup (playNext: true)
+    }
+    
+    func playPreviousGroup () {
+        playNextOrPreviousGroup (playNext: false)
     }
     
     private func pauseSelection () {
@@ -422,7 +545,7 @@ struct MusicPlayer: View {
                 alertMessage = value
                 showAlert = true
             default:
-                print ("Unknown error")
+                debugPrint ("Unknown error")
             }
         }
     }
