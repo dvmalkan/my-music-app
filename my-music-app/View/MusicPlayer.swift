@@ -317,10 +317,15 @@ struct MusicPlayer: View {
             
             // pauseSelection ()
             
-            selection!.removeObserver (observer: musicPlayerObserver!)
-            selection = playables[selectionId]
-
-            
+            let newSelection = playables[selectionId]
+            if newSelection != selection {
+                selection!.removeObserver (observer: musicPlayerObserver!)
+                selection = playables[selectionId]
+            } else {    // Else condition is true when a Playlist has only one Playable
+                // In this case, we directly re-play the selection, since the List's
+                // OnChange(selection) condition will not be triggered
+                playSelection(fromStart: true)
+            }
         } else {
             print ("Selection is nil")
         }
