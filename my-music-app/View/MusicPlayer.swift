@@ -33,7 +33,7 @@ struct MusicPlayer: View {
     var playlistManager: PlaylistManager
     
     @State private var selection: Playable?
-    @State private var previousSelection: Playable?
+    @State private var prevPlayingSelection: Playable?
 
     @State var isPlaying: Bool = false
 
@@ -189,14 +189,14 @@ struct MusicPlayer: View {
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
                 Spacer ()
-                Button (action: {
+                Button (action: {   // Play Previous
                     playPrevious ()
                 }) {
                     Image (systemName: "backward.circle.fill")
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
-                Button (action: {
+                Button (action: {   // Pause or Play Selection
                     if isPlaying {
                         pauseSelection ()
                     } else {
@@ -207,7 +207,7 @@ struct MusicPlayer: View {
                         .resizable()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
-                Button (action: {
+                Button (action: {   // Play Next
                     playNext ()
                 }) {
                     Image (systemName: "forward.circle.fill")
@@ -237,6 +237,7 @@ struct MusicPlayer: View {
         }
         .onDisappear {
             if selection != nil {
+                selection!.removeObserver (observer: musicPlayerObserver!)
                 selection!.stop ()
             }
             selection = nil
@@ -257,12 +258,12 @@ struct MusicPlayer: View {
     
     private func updateIsPlaying () {
         isPlaying = selection != nil && selection!.isPlaying ()
-        previousSelection = selection
+        prevPlayingSelection = selection
     }
     
     private func playSelection (fromStart: Bool) {
         if isPlaying {
-            previousSelection!.stop ()
+            prevPlayingSelection!.stop ()
         }
         
         let playables = playablesManager.getWorkingPlayables ()
@@ -291,7 +292,7 @@ struct MusicPlayer: View {
         playablesManager.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
-    func playNextOrPrevious (playNext: Bool) {
+    private func playNextOrPrevious (playNext: Bool) {
         if selection != nil {
             let playables = playablesManager.getWorkingPlayables ()
             let count = playables.count
@@ -314,8 +315,11 @@ struct MusicPlayer: View {
                 }
             }
             
-            pauseSelection ()
+            // pauseSelection ()
+            
+            selection!.removeObserver (observer: musicPlayerObserver!)
             selection = playables[selectionId]
+
             
         } else {
             print ("Selection is nil")
