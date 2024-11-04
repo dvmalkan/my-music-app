@@ -37,10 +37,6 @@ struct MusicPlayer: View {
 
     @State var isPlaying: Bool = false
 
-    @State var sliderValueUser: Float = 0
-    @State var sliderValueTimer: Float = 0
-    @State var currentTimeString: String = ""
-    @State var durationTimeString: String = ""
     @State var sortOrder: PlayableSortOrder = PlayableSortOrder.Ascending
 
     @State private var musicPlayerObserver: MusicPlayerObserver?
@@ -241,24 +237,7 @@ struct MusicPlayer: View {
                     })
                 Spacer ()
             }
-            HStack {
-                Text (currentTimeString)
-                    .padding ()
-                MusicPlayerProgressBar (getSliderValue: getSliderValue, sliderValueUser: $sliderValueUser, sliderValueTimer: $sliderValueTimer, isPlaying: $isPlaying)
-                    .padding ()
-                    .onChange (of: sliderValueUser) {
-                        let duration = getDuration ()
-                        let atTime = duration * Double (sliderValueUser)
-                        
-                        playAt (atTime: atTime)
-                        setTimeStrings ()
-                    }
-                    .onChange (of: sliderValueTimer) {
-                        setTimeStrings ()
-                    }
-                Text (durationTimeString)
-                    .padding ()
-            }
+            PlayableProgressBar (selection: $selection, isPlaying: $isPlaying)
         }
         .onDisappear {
             if selection != nil {
@@ -267,18 +246,6 @@ struct MusicPlayer: View {
             }
             selection = nil
         }
-    }
-    
-    private func setTimeStrings () {
-        let formatter = DateComponentsFormatter ()
-        
-        let current: TimeInterval = getCurrentTime ()
-        let currentString = formatter.string (from: current)
-        currentTimeString = currentString != nil ? currentString! : ""
-        
-        let duration: TimeInterval = getDuration ()
-        let durationString = formatter.string (from: duration)
-        durationTimeString = durationString != nil ? durationString! : ""
     }
     
     private func updateIsPlaying () {
@@ -332,8 +299,8 @@ struct MusicPlayer: View {
         }
     }
     
-    // Returns the next (or previous) Id in 'Int'. The 'Bool' value represents if recircling back to
-    // the top (or bottom)
+    // Returns the next (or previous) Id in 'Int'. The 'Bool' value represents
+    // if recircling back to the top (or bottom)
     private func getNextOrPreviousId (currentId: Int, count: Int, playNext: Bool) -> (Int, Bool) {
         var newId = playNext ? currentId + 1 : currentId - 1
         
@@ -480,30 +447,11 @@ struct MusicPlayer: View {
         }
     }
     
-    func getDuration () -> TimeInterval {
-        if selection != nil {
-            return selection!.getDuration ()
-        }
-        return 0
-    }
-    
     func getCurrentTime () -> TimeInterval {
         if selection != nil {
             return selection!.getCurrentTime ()
         }
         return 0
-    }
-    
-    func getSliderValue () -> Float {
-        if (selection == nil) {
-            return 0.0
-        }
-        
-        let currentTime = selection!.getCurrentTime ()
-        let duration = selection!.getDuration ()
-        
-        let value = Float (currentTime) / Float (duration)
-        return value
     }
     
     private func selectedPlaylistCanBeEdited () -> Bool {

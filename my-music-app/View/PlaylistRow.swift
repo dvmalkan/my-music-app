@@ -1,5 +1,5 @@
 //
-//  AttributeRow.swift
+//  PlaylistRow.swift
 //  my-music-app
 //
 //  Created by Deepak Malkan on 9/2/24.

@@ -1,5 +1,5 @@
 //
-//  MusicPlayerProgressBar.swift
+//  PlayableSlider.swift
 //  my-music-app
 //
 //  Created by Deepak Malkan on 9/6/24.
@@ -8,11 +8,11 @@
 import SwiftUI
 import AVKit
 
-/// MusicPlayerProgressBar is a thin layer over UISlider, in order to show the progress of the playing of a music item.
-/// It supports a Timer that updates the slider value as the music player's play progresses.
-/// Also supports two binding variables (sliderValueTimer & sliderValueUser) that the music player can react to.
-///  The isPlaying var is simply read by the MusicPlayerProgressBar, and is not modified
-public struct MusicPlayerProgressBar: UIViewRepresentable {
+/// PlayableSlider is a thin layer over UISlider, in order to show the progress of the playing of a Playable
+/// It supports a Timer that updates the slider value as the playing progresses.
+/// Also supports two binding variables (sliderValueTimer & sliderValueUser) that the caller can react to.
+/// The isPlaying var is simply read by the PlayableSlider, and is not modified
+public struct PlayableSlider: UIViewRepresentable {
 
     var getSliderValue: () -> Float
     @Binding var sliderValueUser: Float;
@@ -21,7 +21,7 @@ public struct MusicPlayerProgressBar: UIViewRepresentable {
 
     let slider = UISlider ()
     
-    public func makeUIView (context: UIViewRepresentableContext<MusicPlayerProgressBar>) -> UISlider {
+    public func makeUIView (context: UIViewRepresentableContext<PlayableSlider>) -> UISlider {
         slider.addTarget (
             context.coordinator,
             action: #selector(context.coordinator.changed (slider:)),
@@ -31,7 +31,7 @@ public struct MusicPlayerProgressBar: UIViewRepresentable {
         return slider
     }
     
-    public func updateUIView (_ uiView: UISlider, context: UIViewRepresentableContext<MusicPlayerProgressBar>) {
+    public func updateUIView (_ uiView: UISlider, context: UIViewRepresentableContext<PlayableSlider>) {
         if isPlaying {
             context.coordinator.activateSliderControl ()
         } else {
@@ -42,25 +42,25 @@ public struct MusicPlayerProgressBar: UIViewRepresentable {
     }
     
     public func makeCoordinator () -> Coordinator {
-        MusicPlayerProgressBar.Coordinator (musicPlayerProgressBar: self)
+        Self.Coordinator (playableSlider: self)
     }
     
     public class Coordinator: NSObject {
-        var m_musicPlayerProgressBar: MusicPlayerProgressBar
+        var playableSlider: PlayableSlider
         
         private var myTimer: Timer? = nil
         
-        init (musicPlayerProgressBar: MusicPlayerProgressBar) {
-            m_musicPlayerProgressBar = musicPlayerProgressBar
+        init (playableSlider: PlayableSlider) {
+            self.playableSlider = playableSlider
         }
         
         @MainActor @objc func changed (slider: UISlider) {
-            m_musicPlayerProgressBar.sliderValueUser = slider.value
+            playableSlider.sliderValueUser = slider.value
         }
         
         @MainActor @objc func timerFunc (_ timer: Timer) {
-            m_musicPlayerProgressBar.slider.value = m_musicPlayerProgressBar.getSliderValue ()
-            m_musicPlayerProgressBar.sliderValueTimer = m_musicPlayerProgressBar.slider.value
+            playableSlider.slider.value = playableSlider.getSliderValue ()
+            playableSlider.sliderValueTimer = playableSlider.slider.value
         }
         
         func activateSliderControl () {
