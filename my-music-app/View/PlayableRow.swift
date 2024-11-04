@@ -20,10 +20,15 @@ struct PlayableRow: View {
     }
     
     private func getSecondLine () -> String {
-        var property = getOrganizeByProperty(organizeBy: organizeBy)
+        var property = getOrganizeByProperty (organizeBy: organizeBy)
         if property == .Name { property = .Artist }
         
-        return (playable.playableItem.getProperty (property: property) ?? "")
+        let propValue = playable.playableItem.getProperty (property: property)
+        if nil != propValue {
+            return propValue!
+        } else {
+            return "none"
+        }
     }
     
     private func isSelectedPlaylistReadOnly () -> Bool {

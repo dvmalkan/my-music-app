@@ -66,6 +66,7 @@ struct MusicPlayer: View {
     }
     
     var body: some View {
+        let _ = Self._printChanges ()
             VStack {
                 HStack {
                     Text ("Playlist: \(playablesManager.basePlaylist.name)")
@@ -149,28 +150,32 @@ struct MusicPlayer: View {
                     }
                 }
 
-                List (playablesManager.getWorkingPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
-                    PlayableRow (
-                        playablesManager: playablesManager,
-                        playable: playable,
-                        organizeBy: organizeBy,
-                        showInPlaylist: showInPlaylist (playable: playable),
-                        inPlaylist: getInPlaylist (playable: playable))
-                }
-                .listStyle (.plain)
-                .onChange (of: selection) {
-                    if selection != nil {
-                        if musicPlayerObserver == nil {
-                            musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
-                        }
-                        playSelection (fromStart: true)
-                        selection!.addObserver (observer: musicPlayerObserver!)
-                        let filterMessage = selection!.filterMessage ?? ""
-                        debugPrint ("Filter Message = \(filterMessage)")
+                ScrollViewReader { scrollviewReader in
+                    List (playablesManager.getWorkingPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
+                        PlayableRow (
+                            playablesManager: playablesManager,
+                            playable: playable,
+                            organizeBy: organizeBy,
+                            showInPlaylist: showInPlaylist (playable: playable),
+                            inPlaylist: getInPlaylist (playable: playable))
+                        .id (playable.selectionId)
                     }
-                }
-                .onChange (of: organizeBy) {
-                    sort ()
+                    .listStyle (.plain)
+                    .onChange (of: selection) {
+                        if selection != nil {
+                            if musicPlayerObserver == nil {
+                                musicPlayerObserver = MusicPlayerObserver (musicPlayer: self)
+                            }
+                            playSelection (fromStart: true)
+                            selection!.addObserver (observer: musicPlayerObserver!)
+                            let filterMessage = selection!.filterMessage ?? ""
+                            debugPrint ("Filter Message = \(filterMessage)")
+                        }
+                    }
+                    .onChange (of: organizeBy) {
+                        sort ()
+                        scrollviewReader.scrollTo (selection?.selectionId, anchor: .top)
+                    }
                 }
 
             HStack {
@@ -533,7 +538,7 @@ struct MusicPlayer: View {
     
     private func createDynamicPlaylist () {
         do {
-            let playlist = try playlistManager.createDynamicPlaylist (
+            try playlistManager.createDynamicPlaylist (
                 name: dynamicPlaylistName,
                 basePlaylist: playablesManager.basePlaylist,
                 filterExpression: filterText)
