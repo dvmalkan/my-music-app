@@ -170,7 +170,10 @@ struct MusicPlayer: View {
                     }
                     .onChange (of: organizeBy) {
                         sort ()
-                        scrollviewReader.scrollTo (selection?.selectionId, anchor: .top)
+                        scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
+                    }
+                    .onChange (of: sortOrder) {
+                        scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
                     }
                 }
 
