@@ -30,7 +30,7 @@ struct PlaylistRow : View {
 
 #Preview {
     let allPlaylist = getAllPlaylist ()
-    let playlistManager = PlaylistManager (allPlaylist: allPlaylist)
+    let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
     let playlists = playlistManager.getPlaylists (filterText: "")
     PlaylistRow (playlist: playlists[0])
 }

@@ -8,6 +8,7 @@
 import Foundation
 import MediaPlayer
 import Playlist
+import MyUtilLib
 
 func getAllPlaylist () -> StaticPlaylist {
 #if targetEnvironment(simulator)
@@ -19,8 +20,19 @@ func getAllPlaylist () -> StaticPlaylist {
     let playlist = extractMusicItemsFromUserLibrary ()
 #endif
     
-    Task {
-        await playlist.loadMetadata ()
-    }
     return playlist
+}
+
+// Load metadata in a concurrent task. For large playlists, the metadata takes a long time to load.
+// By loading in a separate task, allows the UI to be responsive, while the metadata is being loaded.
+// When the metadata is loaded, the calling function is sent an 'endLoadCallback', which in turn allows
+// the UI to be reloaded (if so required).
+func loadMetadataAsTask (_ playlist: StaticPlaylist, _ endLoadCallback: @escaping () -> Void) {
+    Task {
+        playlist.loadMetadata ()
+        
+        DispatchQueue.main.async {
+            endLoadCallback ()
+        }
+    }
 }

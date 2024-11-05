@@ -543,7 +543,7 @@ func setupNotificationView () {
 
 #Preview {
     let allPlaylist = getAllPlaylist ()
-    let playlistManager = PlaylistManager (allPlaylist: allPlaylist)
+    let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
     let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
     MusicPlayer (playablesManager: playablesManager, playlistManager: playlistManager)
 }

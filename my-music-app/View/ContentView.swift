@@ -130,6 +130,6 @@ struct ContentView: View {
     
 #Preview {
     let allPlaylist = getAllPlaylist ()
-    let playlistManager = PlaylistManager (allPlaylist: allPlaylist)
+    let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
     ContentView (playlistManager: playlistManager)
 }
