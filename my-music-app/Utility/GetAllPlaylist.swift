@@ -27,6 +27,8 @@ func getAllPlaylist () -> StaticPlaylist {
 // By loading in a separate task, allows the UI to be responsive, while the metadata is being loaded.
 // When the metadata is loaded, the calling function is sent an 'endLoadCallback', which in turn allows
 // the UI to be reloaded (if so required).
+// For now this function is not very relevant, since the UserLibraryPlayableItem overrides the load Metadata method
+// to do nothing. But we keept it, should we need to use it in the future.
 func loadMetadataAsTask (_ playlist: StaticPlaylist, _ endLoadCallback: @escaping () -> Void) {
     Task {
         playlist.loadMetadata ()

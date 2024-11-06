@@ -41,6 +41,16 @@ struct PlayableRow: View {
                 .resizable ()
                 .frame (width: 40, height: 40)
                 .aspectRatio(contentMode: .fit)
+                // Below overlay code extracted from: https://medium.com/@jackvanderpump/how-to-detect-is-an-element-is-visible-in-swiftui-9ff58ca72339
+                .overlay (LazyVStack {
+                    Color.clear
+                    .onAppear {
+                        playable.isVisible = true
+                    }
+                    .onDisappear {
+                        playable.isVisible = false
+                    }
+                })
             VStack (alignment: .leading, spacing: 3) {
                 Text (getFirstLine ())
                     .foregroundColor (.primary)

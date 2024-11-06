@@ -166,6 +166,9 @@ struct MusicPlayer: View {
                             selection!.addObserver (observer: musicPlayerObserver!)
                             let filterMessage = selection!.filterMessage ?? ""
                             debugPrint ("Filter Message = \(filterMessage)")
+                            if !selection!.isVisible {
+                                scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
+                            }
                         }
                     }
                     .onChange (of: organizeBy) {
@@ -203,10 +206,8 @@ struct MusicPlayer: View {
                     SimultaneousGesture (TapGesture(count: 1),TapGesture(count: 2)).onEnded {
                         gestures in
                         if gestures.second != nil {
-                            debugPrint ("Double tap")
                             playPreviousGroup ()
                         } else if gestures.first != nil {
-                            debugPrint ("Single tap")
                             playPrevious ()
                         }
                     })
@@ -231,10 +232,8 @@ struct MusicPlayer: View {
                     SimultaneousGesture (TapGesture(count: 1),TapGesture(count: 2)).onEnded {
                         gestures in
                         if gestures.second != nil {
-                            debugPrint ("Double tap")
                             playNextGroup ()
                         } else if gestures.first != nil {
-                            debugPrint ("Single tap")
                             playNext ()
                         }
                     })
