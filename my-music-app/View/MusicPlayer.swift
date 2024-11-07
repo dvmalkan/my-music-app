@@ -46,6 +46,7 @@ struct MusicPlayer: View {
     @State private var organizeBy: String = "Name"
     
     @State private var inSaveDynamicPlaylist = false
+    @FocusState private var saveDynamicPlaylistFocused: Bool
     @State private var dynamicPlaylistName: String = ""
     @State private var inEditMode = false
     
@@ -62,7 +63,7 @@ struct MusicPlayer: View {
     }
     
     var body: some View {
-        let _ = Self._printChanges ()
+        // let _ = Self._printChanges ()
             VStack {
                 HStack {
                     Text ("Playlist: \(playablesManager.basePlaylist.name)")
@@ -93,6 +94,7 @@ struct MusicPlayer: View {
                     if !filterText.isEmpty && !inEditMode && !inSaveDynamicPlaylist {
                         Button (action: {
                             inSaveDynamicPlaylist = true
+                            saveDynamicPlaylistFocused = true
                         }) {
                             DynamicPlaylist.getImage ()
                                 .resizable()
@@ -115,8 +117,8 @@ struct MusicPlayer: View {
                             )
                             .onSubmit {
                                 createDynamicPlaylist ()
-                                
                             }
+                            .focused($saveDynamicPlaylistFocused)
                         Button (action: {
                             createDynamicPlaylist ()
                         }) {
@@ -125,6 +127,7 @@ struct MusicPlayer: View {
                         .padding (.trailing)
                         Button (action: {
                             inSaveDynamicPlaylist = false
+                            saveDynamicPlaylistFocused = false
                         }) {
                             Text ("Cancel")
                         }
@@ -211,6 +214,12 @@ struct MusicPlayer: View {
                             playPrevious ()
                         }
                     })
+                /*
+                .simultaneousgesture (LongPressGesture ()
+                    .onChanged { _ in print ("Long press gesture") }
+                    .onEnded { _ in print ("Long press ended") }
+                )
+                 */
                 Button (action: {   // Pause or Play Selection
                     if isPlaying {
                         pauseSelection ()
@@ -494,6 +503,7 @@ struct MusicPlayer: View {
                 filterExpression: filterText)
             dynamicPlaylistName = ""
             inSaveDynamicPlaylist = false
+            saveDynamicPlaylistFocused = false
         } catch {
             switch error {
             case let ErrorPlaylistCreate.AlreadyExists(value):

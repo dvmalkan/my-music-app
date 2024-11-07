@@ -13,6 +13,7 @@ struct ContentView: View {
     
     @State private var filterText: String = ""
     @State private var inSavePlaylist = false
+    @FocusState private var newPlaylistFocused: Bool
     @State private var playlistName: String = ""
     @State private var showAlert = false
     @State private var alertMessage = ""
@@ -38,6 +39,7 @@ struct ContentView: View {
                 HStack {
                     Button (action: {
                         inSavePlaylist = true
+                        newPlaylistFocused = true
                     }) {
                         StaticPlaylist.getImage ()
                             .resizable()
@@ -61,6 +63,7 @@ struct ContentView: View {
                             .onSubmit {
                                 createStaticPlaylist ()
                             }
+                            .focused($newPlaylistFocused)
                         Button (action: {
                             createStaticPlaylist ()
                         }) {
@@ -72,6 +75,7 @@ struct ContentView: View {
                         }
                         Button (action: {
                             inSavePlaylist = false
+                            newPlaylistFocused = false
                         }) {
                             Text ("Cancel")
                         }
@@ -115,6 +119,7 @@ struct ContentView: View {
             let playlist = try playlistManager.createStaticPlaylist (name: playlistName)
             playlistName = ""
             inSavePlaylist = false
+            newPlaylistFocused = false
             print ("Static Playlist: \(playlist) created")
         } catch {
             switch error {
