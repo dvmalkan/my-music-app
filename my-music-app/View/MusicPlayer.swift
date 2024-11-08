@@ -248,7 +248,17 @@ struct MusicPlayer: View {
                     })
                 Spacer ()
             }
-            PlayableProgressBar (selection: $selection, isPlaying: $isPlaying)
+            
+            if isPlaying {
+                PlayableProgressBar (selection: $selection, isPlaying: $isPlaying)
+            }
+            else {
+                HStack {
+                    Text ("\(playablesManager.getWorkingPlayables().count) songs, Time = \(getTotalDuration ())")
+                        .padding ()
+                    Spacer ()
+                }
+            }
         }
         .onDisappear {
             if selection != nil {
@@ -464,7 +474,18 @@ struct MusicPlayer: View {
         }
         return 0
     }
+     private func getTotalDuration () -> String {
+         var duration: TimeInterval = 0
+         
+         for playable in playablesManager.getWorkingPlayables () {
+             duration = duration + playable.getDuration ()
+         }
+         let formatter = DateComponentsFormatter ()
+         let durationString = formatter.string (from: duration)
+         return durationString!
+    }
     
+   
     private func selectedPlaylistCanBeEdited () -> Bool {
         if inSaveDynamicPlaylist { return false }
         return !playablesManager.basePlaylist.isReadOnly
