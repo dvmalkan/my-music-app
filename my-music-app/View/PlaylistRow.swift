@@ -10,6 +10,8 @@ import Playlist
 
 struct PlaylistRow : View {
     var playlist: Playlist
+    var canBeRenamed: Bool
+    @State var playlistName: String
     
     private func getImage () -> Image {
         guard let image = playlist.getImage () else { return Image ("music.note") }
@@ -21,9 +23,22 @@ struct PlaylistRow : View {
             getImage ()
                 .resizable()
                 .frame (width: 30, height: 30)
-            Text (playlist.name)
-                .foregroundColor (.primary)
-                .font (.body)
+            if !canBeRenamed || playlist.isReadOnly {
+                Text (playlistName)
+                    .foregroundColor (.primary)
+                    .font (.body)
+            } else {
+                TextField ("", text: $playlistName, onEditingChanged: { (editingChanged) in
+                    if !editingChanged {
+                        playlist.setName (newName: playlistName)
+                    }
+                })
+                    .foregroundColor (.primary)
+                    .font (.body)
+                    .onSubmit {
+                        playlist.setName (newName: playlistName)
+                    }
+            }
         }
     }
 }
@@ -32,5 +47,5 @@ struct PlaylistRow : View {
     let allPlaylist = getAllPlaylist ()
     let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
     let playlists = playlistManager.getPlaylists (filterText: "")
-    PlaylistRow (playlist: playlists[0])
+    PlaylistRow (playlist: playlists[0], canBeRenamed: false, playlistName: playlists[0].name)
 }

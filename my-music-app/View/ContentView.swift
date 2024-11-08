@@ -17,6 +17,7 @@ struct ContentView: View {
     @State private var playlistName: String = ""
     @State private var showAlert = false
     @State private var alertMessage = ""
+    @State private var inRenameMode: Bool = false
     
     var body: some View {
         
@@ -37,7 +38,7 @@ struct ContentView: View {
                     Spacer ()
                 }
                 HStack {
-                    Button (action: {
+                    Button (action: {   // New Playlist button
                         inSavePlaylist = true
                         newPlaylistFocused = true
                     }) {
@@ -48,6 +49,8 @@ struct ContentView: View {
                     }
                     .padding (.leading)
                     Spacer ()
+                    Toggle ("", isOn: $inRenameMode)
+                        .padding (.trailing)
                 }
                 HStack {
                     if inSavePlaylist {
@@ -92,9 +95,9 @@ struct ContentView: View {
                                 playlistManager: playlistManager
                             )
                         } label: {
-                            PlaylistRow (playlist: playlist)
+                            PlaylistRow (playlist: playlist, canBeRenamed: inRenameMode, playlistName: playlist.name)
                         }
-                        .deleteDisabled(playlist.isReadOnly)
+                        .deleteDisabled (playlist.isReadOnly)
                     }
                     .onDelete(perform: removeRows)
                 }
