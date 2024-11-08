@@ -33,6 +33,9 @@ func loadMetadataAsTask (_ playlist: StaticPlaylist, _ endLoadCallback: @escapin
     Task {
         playlist.loadMetadata ()
         
+        // Calculate & cache the duration of each playable in the playlist.
+        playlist.getDuration ()
+        
         // From: https://www.hackingwithswift.com/read/9/4/back-to-the-main-thread-dispatchqueuemain
         DispatchQueue.main.async {
             endLoadCallback ()
