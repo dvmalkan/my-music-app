@@ -45,8 +45,8 @@ struct MusicPlayer: View {
     @State private var savedFilterText: String = ""
     @State private var organizeBy: String = "Name"
     
-    @State private var inSaveDynamicPlaylist = false
-    @FocusState private var saveDynamicPlaylistFocused: Bool
+    @State private var creatingDynamicPlaylist = false
+    @FocusState private var newDynamicPlaylistTextfieldFocused: Bool
     @State private var dynamicPlaylistName: String = ""
     @State private var inEditMode = false
     
@@ -66,10 +66,10 @@ struct MusicPlayer: View {
         // let _ = Self._printChanges ()
             VStack {
                 HStack {
-                    Text ("Playlist: \(playablesManager.basePlaylist.name)")
+                    Text ("Playlist: \(getPlaylistPath ())")
                         .padding (.leading)
                     Spacer ()
-                    if selectedPlaylistCanBeEdited () {
+                    if selectedPlaylistCanBeEdited () { // Decide whether to show the toggle button or not.
                         Toggle ("", isOn: $inEditMode)
                             .onChange (of: inEditMode) {
                                 setEditModeData ()
@@ -91,10 +91,10 @@ struct MusicPlayer: View {
                             Button ("OK", role: .cancel) { }
                         }
                     Spacer ()
-                    if !filterText.isEmpty && !inEditMode && !inSaveDynamicPlaylist {
+                    if !filterText.isEmpty && !inEditMode && !creatingDynamicPlaylist {
                         Button (action: {
-                            inSaveDynamicPlaylist = true
-                            saveDynamicPlaylistFocused = true
+                            creatingDynamicPlaylist = true
+                            newDynamicPlaylistTextfieldFocused = true
                         }) {
                             DynamicPlaylist.getImage ()
                                 .resizable()
@@ -105,7 +105,7 @@ struct MusicPlayer: View {
                 }
                 
                 HStack {
-                    if inSaveDynamicPlaylist {
+                    if creatingDynamicPlaylist {
                         Spacer ()
                         TextField ("", text:$dynamicPlaylistName, prompt: Text("New playlist name"))
                             .padding ()
@@ -118,16 +118,16 @@ struct MusicPlayer: View {
                             .onSubmit {
                                 createDynamicPlaylist ()
                             }
-                            .focused($saveDynamicPlaylistFocused)
+                            .focused ($newDynamicPlaylistTextfieldFocused)
                         Button (action: {
                             createDynamicPlaylist ()
                         }) {
-                            Text ("Save")
+                            Text ("Create")
                         }
                         .padding (.trailing)
                         Button (action: {
-                            inSaveDynamicPlaylist = false
-                            saveDynamicPlaylistFocused = false
+                            creatingDynamicPlaylist = false
+                            newDynamicPlaylistTextfieldFocused = false
                         }) {
                             Text ("Cancel")
                         }
@@ -487,7 +487,7 @@ struct MusicPlayer: View {
     
    
     private func selectedPlaylistCanBeEdited () -> Bool {
-        if inSaveDynamicPlaylist { return false }
+        if creatingDynamicPlaylist { return false }
         return !playablesManager.basePlaylist.isReadOnly
         }
     
@@ -506,7 +506,8 @@ struct MusicPlayer: View {
     }
     
     private func showInPlaylist (playable: Playable) -> Bool {
-        return inEditMode
+        let staticPlaylist = playablesManager.basePlaylist as? StaticPlaylist
+        return inEditMode && staticPlaylist != nil
     }
 
     private func getInPlaylist (playable: Playable) -> Bool {
@@ -523,8 +524,8 @@ struct MusicPlayer: View {
                 basePlaylist: playablesManager.basePlaylist,
                 filterExpression: filterText)
             dynamicPlaylistName = ""
-            inSaveDynamicPlaylist = false
-            saveDynamicPlaylistFocused = false
+            creatingDynamicPlaylist = false
+            newDynamicPlaylistTextfieldFocused = false
         } catch {
             switch error {
             case let ErrorPlaylistCreate.AlreadyExists(value):
@@ -538,8 +539,22 @@ struct MusicPlayer: View {
     
     private func saveDynamicPlaylistFilterExpression () {
         let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist
-        dynamicPlaylist?.setFilterExpression(filterExpression: filterText)
+        dynamicPlaylist?.setFilterExpression (filterExpression: filterText)
         inEditMode = false
+    }
+    
+    private func getPlaylistPath () -> String {
+        let playlist = playablesManager.basePlaylist
+        let playlistName = playlist.name
+        
+        guard let dynamicPlaylist = playlist as? DynamicPlaylist else {
+            return playlistName
+        }
+        guard let parentPlaylist = dynamicPlaylist.basePlaylist else {
+            return playlistName
+        }
+        let parentPlaylistName = parentPlaylist.name
+        return "\(playlistName)->\(parentPlaylistName)"
     }
 }
 
