@@ -66,7 +66,7 @@ struct MusicPlayer: View {
         // let _ = Self._printChanges ()
             VStack {
                 HStack {
-                    Text ("Playlist: \(getPlaylistPath ())")
+                    PlaylistRow (playlist: playablesManager.basePlaylist, canBeRenamed: false, playlistName: getPlaylistPath ())
                         .padding (.leading)
                     Spacer ()
                     if selectedPlaylistCanBeEdited () { // Decide whether to show the toggle button or not.
@@ -74,8 +74,8 @@ struct MusicPlayer: View {
                             .onChange (of: inEditMode) {
                                 setEditModeData ()
                             }
+                        Spacer ()
                     }
-                    Spacer ()
                 }
                 HStack {
                     Spacer ()
