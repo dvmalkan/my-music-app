@@ -8,7 +8,7 @@
 import SwiftUI
 import Playlist
 
-struct ContentView: View {
+struct PlaylistView: View {
     @ObservedObject var playlistManager: PlaylistManager
     
     @State private var filterText: String = ""
@@ -88,7 +88,7 @@ struct ContentView: View {
                 List {
                     ForEach (playlistManager.getPlaylists (filterText: filterText)) { playlist in
                         NavigationLink {
-                            MusicPlayer (
+                            PlayableView (
                                 playablesManager: PlayablesManager (
                                     allPlaylist: playlistManager.allPlaylist,
                                     basePlaylist: playlist),
@@ -139,5 +139,5 @@ struct ContentView: View {
 #Preview {
     let allPlaylist = getAllPlaylist ()
     let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
-    ContentView (playlistManager: playlistManager)
+    PlaylistView (playlistManager: playlistManager)
 }

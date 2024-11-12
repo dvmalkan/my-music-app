@@ -17,11 +17,11 @@
 		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
 		CFA383E32C8C07C80083C62C /* PlayableSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E22C8C07C80083C62C /* PlayableSlider.swift */; };
 		CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */; };
-		CFB96AC72C86AA7C003CBAED /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC62C86AA7C003CBAED /* ContentView.swift */; };
+		CFB96AC72C86AA7C003CBAED /* PlaylistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC62C86AA7C003CBAED /* PlaylistView.swift */; };
 		CFB96AC92C86AA7E003CBAED /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AC82C86AA7E003CBAED /* Assets.xcassets */; };
 		CFB96ACC2C86AA7E003CBAED /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CFB96ACB2C86AA7E003CBAED /* Preview Assets.xcassets */; };
 		CFB96AD52C86D368003CBAED /* PlaylistRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AD42C86D368003CBAED /* PlaylistRow.swift */; };
-		CFB96ADD2C87B602003CBAED /* MusicPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96ADC2C87B602003CBAED /* MusicPlayer.swift */; };
+		CFB96ADD2C87B602003CBAED /* PlayableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96ADC2C87B602003CBAED /* PlayableView.swift */; };
 		CFB96ADE2C87C0DF003CBAED /* sample-1.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AD72C87B1DD003CBAED /* sample-1.m4a */; };
 		CFB96ADF2C87C0E5003CBAED /* sample-2.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AD82C87B1F5003CBAED /* sample-2.m4a */; };
 		CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */; };
@@ -53,13 +53,13 @@
 		CFA383E22C8C07C80083C62C /* PlayableSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableSlider.swift; sourceTree = "<group>"; };
 		CFB96AC12C86AA7C003CBAED /* my-music-app.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "my-music-app.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = my_music_appApp.swift; sourceTree = "<group>"; };
-		CFB96AC62C86AA7C003CBAED /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		CFB96AC62C86AA7C003CBAED /* PlaylistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistView.swift; sourceTree = "<group>"; };
 		CFB96AC82C86AA7E003CBAED /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CFB96ACB2C86AA7E003CBAED /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		CFB96AD42C86D368003CBAED /* PlaylistRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistRow.swift; sourceTree = "<group>"; };
 		CFB96AD72C87B1DD003CBAED /* sample-1.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = "sample-1.m4a"; sourceTree = "<group>"; };
 		CFB96AD82C87B1F5003CBAED /* sample-2.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = "sample-2.m4a"; sourceTree = "<group>"; };
-		CFB96ADC2C87B602003CBAED /* MusicPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlayer.swift; sourceTree = "<group>"; };
+		CFB96ADC2C87B602003CBAED /* PlayableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableView.swift; sourceTree = "<group>"; };
 		CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableRow.swift; sourceTree = "<group>"; };
 		CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "my-music-appTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -145,8 +145,8 @@
 				CF2992BF2CB376DB004868F9 /* InPlaylistButton.swift */,
 				CFB96AD42C86D368003CBAED /* PlaylistRow.swift */,
 				CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */,
-				CFB96AC62C86AA7C003CBAED /* ContentView.swift */,
-				CFB96ADC2C87B602003CBAED /* MusicPlayer.swift */,
+				CFB96AC62C86AA7C003CBAED /* PlaylistView.swift */,
+				CFB96ADC2C87B602003CBAED /* PlayableView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -291,8 +291,8 @@
 				CFB96AD52C86D368003CBAED /* PlaylistRow.swift in Sources */,
 				CF2992BE2CAF69E0004868F9 /* GetAllPlaylist.swift in Sources */,
 				CF2992C02CB376F9004868F9 /* InPlaylistButton.swift in Sources */,
-				CFB96AC72C86AA7C003CBAED /* ContentView.swift in Sources */,
-				CFB96ADD2C87B602003CBAED /* MusicPlayer.swift in Sources */,
+				CFB96AC72C86AA7C003CBAED /* PlaylistView.swift in Sources */,
+				CFB96ADD2C87B602003CBAED /* PlayableView.swift in Sources */,
 				CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */,
 				CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */,
 				CFA383E32C8C07C80083C62C /* PlayableSlider.swift in Sources */,
