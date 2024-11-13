@@ -9,7 +9,7 @@ import SwiftUI
 import Playlist
 
 struct PlayableRow: View {
-    var playablesManager: PlayablesManager
+    @State var playablesManager: PlayablesManager
     var playable: Playable
     var organizeBy: String
     var showInPlaylist: Bool
@@ -36,6 +36,7 @@ struct PlayableRow: View {
     }
     
     var body: some View {
+        // let _ = Self._printChanges ()
         HStack (spacing: 3) {
             playable.playableItem.getImage ()
                 .resizable ()
@@ -58,8 +59,8 @@ struct PlayableRow: View {
                 Text (getSecondLine ())
                     .foregroundColor (.secondary)
                     // .font(.callout)
-                    .font (Font.custom ("OpenSans-Bold", size: 12.3))
-            }
+                    .font (Font.custom ("OpenSans-Bold", size: 15))
+            } // VStack
             Spacer ()
             if showInPlaylist {
                 InPlaylistButton (inPlaylist: $inPlaylist)
@@ -74,8 +75,8 @@ struct PlayableRow: View {
                         }
                     }
             }
-        }
-    }
+        } // HStack
+    } // Body View
 }
 
 #Preview {

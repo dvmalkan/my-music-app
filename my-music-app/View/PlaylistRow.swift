@@ -8,19 +8,20 @@
 import SwiftUI
 import Playlist
 
+func getImage (playlist: Playlist) -> Image {
+    guard let image = playlist.getImage () else { return Image ("music.note") }
+    return image
+}
+
 struct PlaylistRow : View {
     var playlist: Playlist
     var canBeRenamed: Bool
     @State var playlistName: String
     
-    private func getImage () -> Image {
-        guard let image = playlist.getImage () else { return Image ("music.note") }
-        return image
-    }
-    
     var body: some View {
+        let _ = Self._printChanges ()
         HStack {
-            getImage ()
+            getImage (playlist: playlist)
                 .resizable()
                 .frame (width: 30, height: 30)
             if !canBeRenamed || playlist.isReadOnly {
@@ -40,7 +41,7 @@ struct PlaylistRow : View {
                     }
             }
         }
-    }
+    } // Body View
 }
 
 #Preview {

@@ -67,18 +67,23 @@ struct PlayableView: View {
         // let _ = Self._printChanges ()
             VStack {
                 HStack {
-                    PlaylistRow (playlist: playablesManager.basePlaylist, canBeRenamed: false, playlistName: getPlaylistPath ())
-                        .padding (.leading)
+                    getImage (playlist: playablesManager.basePlaylist)
+                        .resizable()
+                        .frame (width: 30, height: 30)
+                        .padding(.leading)
+                    Text (getPlaylistPath ())
+                        .foregroundColor (.primary)
+                        .font (.body)
                     Spacer ()
-                    if selectedPlaylistCanBeEdited () { // Decide whether to show the toggle button or not.
+                    if selectedPlaylistCanBeEdited () { // Decide whether to show the Edit toggle button or not.
                         Toggle ("Edit", isOn: $inEditMode)
+                            .padding(.trailing)
                             .toggleStyle (.button)
                             .onChange (of: inEditMode) {
                                 setEditModeData ()
                             }
-                        Spacer ()
                     }
-                }
+                } // HStack
                 HStack {
                     Spacer ()
                     TextField ("", text:$filterText, prompt: Text("Find"))
@@ -104,7 +109,7 @@ struct PlayableView: View {
                         }
                         .padding (.trailing)
                     }
-                }
+                } // HStack
                 
                 HStack {
                     if creatingDynamicPlaylist {
@@ -149,7 +154,7 @@ struct PlayableView: View {
                         }
                         .padding (.trailing)
                     }
-                }
+                } // HStack
 
                 ScrollViewReader { scrollviewReader in
                     List (playablesManager.getWorkingPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
@@ -160,7 +165,7 @@ struct PlayableView: View {
                             showInPlaylist: showInPlaylist (playable: playable),
                             inPlaylist: getInPlaylist (playable: playable))
                         .id (playable.selectionId)
-                    }
+                    } // List
                     .listStyle (.plain)
                     .onChange (of: selection) {
                         if selection != nil {
@@ -183,7 +188,7 @@ struct PlayableView: View {
                     .onChange (of: sortOrder) {
                         scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
                     }
-                }
+                } // ScrollViewReader
 
             HStack {
                 Picker (selection: $organizeBy, label: Text("Organize By")) {
@@ -192,7 +197,7 @@ struct PlayableView: View {
                     Text("Genre").tag("Genre")
                     Text("Year").tag("Year")
                 }
-                Button (action: {
+                Button (action: {   // Sort Button
                     sortOrder = sortOrder.getNext ()
                     sort ()
                 }) {
@@ -201,7 +206,7 @@ struct PlayableView: View {
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
                 Spacer ()
-                Button (action: {   // Play Previous
+                Button (action: {   // Play Previous Button
                 }) {
                     Image (systemName: "backward.circle.fill")
                         .resizable ()
@@ -216,13 +221,7 @@ struct PlayableView: View {
                             playPrevious ()
                         }
                     })
-                /*
-                .simultaneousgesture (LongPressGesture ()
-                    .onChanged { _ in print ("Long press gesture") }
-                    .onEnded { _ in print ("Long press ended") }
-                )
-                 */
-                Button (action: {   // Pause or Play Selection
+                Button (action: {   // Pause or Play Selection Button
                     if isPlaying {
                         pauseSelection ()
                     } else {
@@ -233,7 +232,7 @@ struct PlayableView: View {
                         .resizable()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
-                Button (action: {   // Play Next
+                Button (action: {   // Play Next Button
                 }) {
                     Image (systemName: "forward.circle.fill")
                         .resizable ()
@@ -249,7 +248,7 @@ struct PlayableView: View {
                         }
                     })
                 Spacer ()
-            }
+            } // HStack
             
             if isPlaying {
                 PlayableProgressBar (selection: $selection, isPlaying: $isPlaying)
@@ -259,7 +258,7 @@ struct PlayableView: View {
                     Text ("\(playablesManager.getWorkingPlayables().count) songs, Time = \(getTotalDuration ())")
                         .padding ()
                     Spacer ()
-                }
+                } // HStack
             }
         }
         .onDisappear {
@@ -269,7 +268,7 @@ struct PlayableView: View {
             }
             selection = nil
         }
-    }
+    } // Body View
     
     private func updateIsPlaying () {
         isPlaying = selection != nil && selection!.isPlaying ()
