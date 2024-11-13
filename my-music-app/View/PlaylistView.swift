@@ -10,7 +10,9 @@ import Playlist
 
 struct PlaylistView: View {
     @ObservedObject var playlistManager: PlaylistManager
-    
+    @Binding var basePlaylist: Playlist?
+
+    @State private var selection = Set<UUID> ()
     @State private var filterText: String = ""
     @State private var inSavePlaylist = false
     @FocusState private var newPlaylistFocused: Bool
@@ -22,8 +24,6 @@ struct PlaylistView: View {
     var body: some View {
         
         VStack {
-            Text ("yo..play")
-            
             NavigationStack {
                 HStack {
                     Spacer ()
@@ -36,7 +36,7 @@ struct PlaylistView: View {
                                 .stroke (Color.cyan, lineWidth: 2)
                         )
                     Spacer ()
-                }
+                } // HStack
                 HStack {
                     Button (action: {   // New Playlist button
                         inSavePlaylist = true
@@ -49,9 +49,10 @@ struct PlaylistView: View {
                     }
                     .padding (.leading)
                     Spacer ()
-                    Toggle ("", isOn: $inRenameMode)
+                    Toggle ("Edit", isOn: $inRenameMode)
+                        .toggleStyle (.button)
                         .padding (.trailing)
-                }
+                } // HStack
                 HStack {
                     if inSavePlaylist {
                         Spacer ()
@@ -84,27 +85,22 @@ struct PlaylistView: View {
                         }
                         .padding (.trailing)
                     }
-                }
-                List {
+                } // HStack
+                List (selection: $selection) {
                     ForEach (playlistManager.getPlaylists (filterText: filterText)) { playlist in
-                        NavigationLink {
-                            PlayableView (
-                                playablesManager: PlayablesManager (
-                                    allPlaylist: playlistManager.allPlaylist,
-                                    basePlaylist: playlist),
-                                playlistManager: playlistManager
-                            )
-                        } label: {
-                            PlaylistRow (playlist: playlist, canBeRenamed: inRenameMode, playlistName: playlist.name)
-                        }
-                        .deleteDisabled (playlist.isReadOnly)
+                        PlaylistRow (playlist: playlist, canBeRenamed: inRenameMode, playlistName: playlist.name)
+                            .deleteDisabled (playlist.isReadOnly)
                     }
-                    .onDelete(perform: removeRows)
-                }
-                .listStyle (.plain)
-            }
-        }
-    }
+                    .onDelete (perform: removeRows)
+                    .listStyle (.plain)
+                    .onChange (of: selection) {
+                        print ("Selection changed")
+                        basePlaylist = playlistManager.getPlaylist (id: selection.first!)
+                    }
+                } // List
+            } // NavigationStack
+        } // VStack
+    } // Body: View
     
     private func removeRows (indexset: IndexSet) {
         for index in indexset {
@@ -134,10 +130,11 @@ struct PlaylistView: View {
             }
         }
     }
-}
+} // PlaylistView
     
 #Preview {
+    @Previewable @State var basePlaylist: Playlist?
     let allPlaylist = getAllPlaylist ()
     let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
-    PlaylistView (playlistManager: playlistManager)
+    PlaylistView (playlistManager: playlistManager, basePlaylist: $basePlaylist)
 }

@@ -20,8 +20,9 @@ struct my_music_appApp: App {
             let dbURL = try! FileManager.default.url (for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
                         .appendingPathComponent("yoplay.sqlite")
             let playlistManager = PlaylistManager (allPlaylist: allPlaylist, dbURL: dbURL, loadMetadataTask: loadMetadataAsTask)
+            let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
 
-            PlaylistView (playlistManager: playlistManager)
+            ContentView (playlistManager: playlistManager, playablesManager: playablesManager)
         }
     }
     

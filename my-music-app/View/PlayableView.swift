@@ -30,9 +30,9 @@ func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
 }
     
 struct PlayableView: View {
-    @ObservedObject var playablesManager: PlayablesManager
     var playlistManager: PlaylistManager
-    
+    @ObservedObject var playablesManager: PlayablesManager
+
     @State private var selection: Playable?
     @State private var prevPlayingSelection: Playable?
 
@@ -56,10 +56,10 @@ struct PlayableView: View {
     
     private let buttonIconSize = 30.0
 
-    init (playablesManager: PlayablesManager, playlistManager: PlaylistManager) {
-        self.playablesManager = playablesManager
+    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager) {
         self.playlistManager = playlistManager
-        
+        self.playablesManager = playablesManager
+
         playablesManager.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
     }
     
@@ -71,7 +71,8 @@ struct PlayableView: View {
                         .padding (.leading)
                     Spacer ()
                     if selectedPlaylistCanBeEdited () { // Decide whether to show the toggle button or not.
-                        Toggle ("", isOn: $inEditMode)
+                        Toggle ("Edit", isOn: $inEditMode)
+                            .toggleStyle (.button)
                             .onChange (of: inEditMode) {
                                 setEditModeData ()
                             }
@@ -134,7 +135,7 @@ struct PlayableView: View {
                         }
                         .padding (.trailing)
                     }
-                    if inEditMode && playablesManager.basePlaylistIsDynamic {
+                    if inEditMode && playablesManager.basePlaylistIsDynamic () {
                         Button (action: {
                            saveDynamicPlaylistFilterExpression ()
                         }) {
@@ -494,7 +495,7 @@ struct PlayableView: View {
     
     private func setEditModeData () {
         playablesManager.setInEditMode (inEditMode: inEditMode)
-        if playablesManager.basePlaylistIsDynamic {
+        if playablesManager.basePlaylistIsDynamic () {
             if inEditMode {
                 let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist
                 savedFilterText = filterText
@@ -591,5 +592,5 @@ func setupNotificationView () {
     let allPlaylist = getAllPlaylist ()
     let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
     let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
-    PlayableView (playablesManager: playablesManager, playlistManager: playlistManager)
+    PlayableView (playlistManager: playlistManager, playablesManager: playablesManager)
 }
