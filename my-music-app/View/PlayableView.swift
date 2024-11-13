@@ -71,7 +71,7 @@ struct PlayableView: View {
                         .resizable()
                         .frame (width: 30, height: 30)
                         .padding(.leading)
-                    Text (getPlaylistPath ())
+                    Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
                         .foregroundColor (.primary)
                         .font (.body)
                     Spacer ()
@@ -544,20 +544,7 @@ struct PlayableView: View {
         inEditMode = false
     }
     
-    private func getPlaylistPath () -> String {
-        let playlist = playablesManager.basePlaylist
-        let playlistName = playlist.name
-        
-        guard let dynamicPlaylist = playlist as? DynamicPlaylist else {
-            return playlistName
-        }
-        guard let parentPlaylist = dynamicPlaylist.basePlaylist else {
-            return playlistName
-        }
-        let parentPlaylistName = parentPlaylist.name
-        return "\(playlistName)->\(parentPlaylistName)"
-    }
-}
+} // PlayableView
 
 private class PlayableViewObserver: PlayableObserver {
     var playableView: PlayableView

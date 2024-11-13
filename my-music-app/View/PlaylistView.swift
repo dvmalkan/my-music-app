@@ -88,7 +88,7 @@ struct PlaylistView: View {
                 } // HStack
                 List (selection: $selection) {
                     ForEach (playlistManager.getPlaylists (filterText: filterText)) { playlist in
-                        PlaylistRow (playlist: playlist, canBeRenamed: inRenameMode, playlistName: playlist.name)
+                        PlaylistRow (playlist: playlist, canBeRenamed: inRenameMode)
                             .deleteDisabled (playlist.isReadOnly)
                     }
                     .onDelete (perform: removeRows)
