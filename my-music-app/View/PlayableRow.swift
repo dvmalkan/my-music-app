@@ -11,7 +11,7 @@ import Playlist
 struct PlayableRow: View {
     @State var playablesManager: PlayablesManager
     var playable: Playable
-    var organizeBy: String
+    var groupBy: GroupBy
     var showInPlaylist: Bool
     @State var inPlaylist: Bool
     
@@ -20,7 +20,7 @@ struct PlayableRow: View {
     }
     
     private func getSecondLine () -> String {
-        var property = getOrganizeByProperty (organizeBy: organizeBy)
+        var property = groupBy.getPlayableProperty ()
         if property == .Name { property = .Artist }
         
         let propValue = playable.playableItem.getProperty (property: property)
@@ -83,5 +83,5 @@ struct PlayableRow: View {
     let allPlaylist = getAllPlaylist ()
     let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
     let playable = allPlaylist.getPlayables()![0]
-    PlayableRow (playablesManager: playablesManager, playable: playable, organizeBy: "Name", showInPlaylist: true, inPlaylist: false)
+    PlayableRow (playablesManager: playablesManager, playable: playable, groupBy: GroupBy.Name, showInPlaylist: true, inPlaylist: false)
 }

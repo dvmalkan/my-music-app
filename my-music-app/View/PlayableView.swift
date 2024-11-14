@@ -12,26 +12,11 @@ import MyUtilLib
 import Playlist
 import ArgumentParser
 
-func getOrganizeByProperty (organizeBy: String) -> PlayableProperty? {
-    switch organizeBy {
-    case "Album":
-        return PlayableProperty.Album
-    case "Genre":
-        return PlayableProperty.Genre
-    case "Year":
-        return PlayableProperty.Year
-    case "Name":
-        return PlayableProperty.Name
-    case "Title":
-        return PlayableProperty.Title
-    default:
-        return PlayableProperty.Artist
-    }
-}
-    
 struct PlayableView: View {
     var playlistManager: PlaylistManager
     @ObservedObject var playablesManager: PlayablesManager
+    var settings: PlaylistSettings
+    @ObservedObject private var groupByModel: GroupByModel
 
     @State private var selection: Playable?
     @State private var prevPlayingSelection: Playable?
@@ -44,8 +29,8 @@ struct PlayableView: View {
     
     @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
-    @State private var organizeBy: String = "Name"
-    
+    @State private var currentGroupByString: String
+
     @State private var creatingDynamicPlaylist = false
     @FocusState private var newDynamicPlaylistTextfieldFocused: Bool
     @State private var dynamicPlaylistName: String = ""
@@ -56,11 +41,15 @@ struct PlayableView: View {
     
     private let buttonIconSize = 30.0
 
-    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager) {
+    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings) {
         self.playlistManager = playlistManager
         self.playablesManager = playablesManager
+        self.settings = settings
+        
+        self.groupByModel = settings.groupByModel
+        self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
 
-        playablesManager.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
+        playablesManager.sortWorkingPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy)
     }
     
     var body: some View {
@@ -161,7 +150,7 @@ struct PlayableView: View {
                         PlayableRow (
                             playablesManager: playablesManager,
                             playable: playable,
-                            organizeBy: organizeBy,
+                            groupBy: groupByModel.currentGroupBy,
                             showInPlaylist: showInPlaylist (playable: playable),
                             inPlaylist: getInPlaylist (playable: playable))
                         .id (playable.selectionId)
@@ -181,7 +170,7 @@ struct PlayableView: View {
                             }
                         }
                     }
-                    .onChange (of: organizeBy) {
+                    .onChange (of: groupByModel) {
                         sort ()
                         scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
                     }
@@ -191,12 +180,12 @@ struct PlayableView: View {
                 } // ScrollViewReader
 
             HStack {
-                Picker (selection: $organizeBy, label: Text("Organize By")) {
-                    Text("Name").tag("Name")
-                    Text("Album").tag("Album")
-                    Text("Genre").tag("Genre")
-                    Text("Year").tag("Year")
-                }
+                GroupByPicker (groupByModel: groupByModel, currentGroupByString: $currentGroupByString)
+                    .onChange (of: currentGroupByString) {
+                        groupByModel.setCurrentFrom (rawValue: currentGroupByString)
+                        groupByModel.broadcastChange ()
+                        sort ()
+                    }
                 Button (action: {   // Sort Button
                     sortOrder = sortOrder.getNext ()
                     sort ()
@@ -255,7 +244,7 @@ struct PlayableView: View {
             }
             else {
                 HStack {
-                    Text ("\(playablesManager.getWorkingPlayables().count) songs, Time = \(getTotalDuration ())")
+                    Text ("\(playablesManager.getWorkingPlayables ().count) songs, Time = \(getTotalDuration ())")
                         .padding ()
                     Spacer ()
                 } // HStack
@@ -303,12 +292,11 @@ struct PlayableView: View {
     }
     
     private func sort () {
-        playablesManager.sortWorkingPlayables (sortOrder: sortOrder, organizeBy: getOrganizeByProperty (organizeBy: organizeBy))
+        playablesManager.sortWorkingPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy, propagateChange: true)
     }
     
     private func setAndPlay (newSelection: Playable) {
         if newSelection != selection {
-            // pauseSelection ()
             selection!.removeObserver (observer: playableViewObserver!)
             
             // We just change 'selection' to 'newSelection' here. The change in 'selection' is
@@ -366,13 +354,10 @@ struct PlayableView: View {
     
     // Returns the next (or previous) Group Id in 'Int'. The 'Bool' value represents if
     // recircling back to the top (or bottom).
-    private func getNextOrPreviousGroupId (currentId: Int, playables: [Playable], organizeBy: String?, playNext: Bool) -> (Int, Bool) {
-        guard let organizeBy = organizeBy else {
-            return getNextOrPreviousId (currentId: currentId, count: playables.count, playNext: playNext)
-        }
+    private func getNextOrPreviousGroupId (currentId: Int, playables: [Playable], groupBy: GroupBy, playNext: Bool) -> (Int, Bool) {
         
-        let property = getOrganizeByProperty (organizeBy: organizeBy)
-        let currentPropValue = playables[currentId].playableItem.getProperty (property: property!)
+        let property = groupBy.getPlayableProperty ()
+        let currentPropValue = playables[currentId].playableItem.getProperty (property: property)
 
         var newId = currentId
         var recircle = false
@@ -380,7 +365,7 @@ struct PlayableView: View {
             (newId, recircle) = getNextOrPreviousId (currentId: newId, count: playables.count, playNext: playNext)
             if recircle { return (newId, recircle) }
             
-            let newPropValue = playables[newId].playableItem.getProperty (property: property!)
+            let newPropValue = playables[newId].playableItem.getProperty (property: property)
             
             if currentPropValue == nil && newPropValue == nil { continue }
             if currentPropValue == nil || newPropValue == nil { break }
@@ -393,13 +378,10 @@ struct PlayableView: View {
         return (newId, false)
     }
     
-    private func getTopGroupId (currentId: Int, playables: [Playable], organizeBy: String?) -> Int {
-        guard let organizeBy = organizeBy else {
-            return currentId
-        }
+    private func getTopGroupId (currentId: Int, playables: [Playable], groupBy: GroupBy) -> Int {
         
-        let property = getOrganizeByProperty (organizeBy: organizeBy)
-        let currentPropValue = playables[currentId].playableItem.getProperty (property: property!)
+        let property = groupBy.getPlayableProperty ()
+        let currentPropValue = playables[currentId].playableItem.getProperty (property: property)
 
         var prevId = currentId
         var newId = currentId
@@ -408,7 +390,7 @@ struct PlayableView: View {
             (newId, recircle) = getNextOrPreviousId (currentId: prevId, count: playables.count, playNext: false)
             if recircle { return prevId }
             
-            let newPropValue = playables[newId].playableItem.getProperty (property: property!)
+            let newPropValue = playables[newId].playableItem.getProperty (property: property)
             
             if currentPropValue == nil && newPropValue == nil {
                 prevId = newId
@@ -437,14 +419,14 @@ struct PlayableView: View {
         let count = playables.count
         if count <= 0 { return }
         
-        let (newId, _) = getNextOrPreviousGroupId (currentId: selection!.selectionId, playables: playables, organizeBy: organizeBy, playNext: playNext)
+        let (newId, _) = getNextOrPreviousGroupId (currentId: selection!.selectionId, playables: playables, groupBy: groupByModel.currentGroupBy, playNext: playNext)
         if playNext {
             setAndPlay (newSelection: playables[newId])
             return
         }
         
         // If !playNext, we need to traverse to the top of the group
-        let topId = getTopGroupId (currentId: newId, playables: playables, organizeBy: organizeBy)
+        let topId = getTopGroupId (currentId: newId, playables: playables, groupBy: groupByModel.currentGroupBy)
         setAndPlay (newSelection: playables[topId])
     }
     
@@ -575,8 +557,9 @@ func setupNotificationView () {
  */
 
 #Preview {
+    let settings = PlaylistSettings ()
     let allPlaylist = getAllPlaylist ()
     let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
     let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
-    PlayableView (playlistManager: playlistManager, playablesManager: playablesManager)
+    PlayableView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
 }
