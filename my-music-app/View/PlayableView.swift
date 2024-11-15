@@ -87,7 +87,7 @@ struct PlayableView: View {
                         }
                     Spacer ()
                     if !filterText.isEmpty && !inEditMode && !creatingDynamicPlaylist {
-                        Button (action: {
+                        Button (action: { // Create Dynamic Playlist
                             creatingDynamicPlaylist = true
                             newDynamicPlaylistTextfieldFocused = true
                         }) {
@@ -98,7 +98,7 @@ struct PlayableView: View {
                         .padding (.trailing)
                     }
                     if inEditMode && playablesManager.basePlaylistIsDynamic () {
-                        Button (action: {
+                        Button (action: {   // Save
                             saveDynamicPlaylistFilterExpression ()
                         }) {
                             Image (systemName: "square.and.arrow.down")
@@ -106,9 +106,19 @@ struct PlayableView: View {
                                 .frame (width: buttonIconSize, height: buttonIconSize)
                         }
                         .padding (.trailing)
+                        .disabled (isDynamicPlaylistEdited ())
+                        Button (action: {
+                            filterText = playablesManager.basePlaylist.name
+                        }) { // Revert
+                            Image (systemName: "arrow.uturn.backward")
+                                .resizable ()
+                                .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
+                        }
+                        .padding (.trailing)
+                        .disabled (isDynamicPlaylistEdited ())
                         Button (action: {
                             inEditMode = false
-                        }) {
+                        }) { // Cancel
                             Image (systemName: "xmark")
                                 .resizable ()
                                 .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
@@ -140,7 +150,7 @@ struct PlayableView: View {
                                 .frame (width: buttonIconSize, height: buttonIconSize)
                         }
                         .padding (.trailing)
-                        Button (action: {
+                        Button (action: {   // Cancel
                             creatingDynamicPlaylist = false
                             newDynamicPlaylistTextfieldFocused = false
                         }) {
@@ -515,9 +525,13 @@ struct PlayableView: View {
                 name: dynamicPlaylistName,
                 basePlaylist: playablesManager.basePlaylist,
                 filterExpression: filterText)
+            alertMessage = "Playlist \(dynamicPlaylistName) created"
+            showAlert = true
+            
             dynamicPlaylistName = ""
             creatingDynamicPlaylist = false
             newDynamicPlaylistTextfieldFocused = false
+            filterText = ""
         } catch {
             switch error {
             case let ErrorPlaylistCreate.AlreadyExists(value):
@@ -533,6 +547,11 @@ struct PlayableView: View {
         let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist
         dynamicPlaylist?.setFilterExpression (filterExpression: filterText)
         inEditMode = false
+    }
+    
+    private func isDynamicPlaylistEdited () -> Bool {
+        let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist
+        return dynamicPlaylist?.filterExpression == filterText
     }
     
 } // PlayableView
