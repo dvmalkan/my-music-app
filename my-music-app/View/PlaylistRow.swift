@@ -30,6 +30,7 @@ struct PlaylistRow : View {
     var playlist: Playlist
     var canBeRenamed: Bool
     @State var playlistName: String
+    @State var dummyString: String = ""
     
     private let buttonIconSize = 30.0
     
@@ -57,19 +58,18 @@ struct PlaylistRow : View {
                 TextField ("", text: $playlistName)
                     .foregroundColor (.primary)
                     .font (.body)
-                Button (action: {
+                Button (action: {   // Save
                     playlist.setName (newName: playlistName)
                     
                     // The following workaround is simply to force a refresh.
-                    playlistName = ""
-                    playlistName = playlist.name
+                    dummyString = ""
+                    dummyString = playlist.name
                 }) {
                     Image (systemName: "square.and.arrow.down")
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
                 .disabled (getSaveButtonState ())
-                .padding (.trailing)
             }
         }
     } // Body View

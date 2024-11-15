@@ -70,7 +70,7 @@ struct PlaylistView: View {
                                 createStaticPlaylist ()
                             }
                             .focused($newPlaylistFocused)
-                        Button (action: {   //Saave
+                        Button (action: {   // Save
                             createStaticPlaylist ()
                         }) {
                             Image (systemName: "square.and.arrow.down")
