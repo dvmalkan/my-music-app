@@ -10,7 +10,6 @@ import AVKit
 import MediaPlayer
 import MyUtilLib
 import Playlist
-import ArgumentParser
 
 struct PlayableView: View {
     var playlistManager: PlaylistManager
@@ -250,6 +249,7 @@ struct PlayableView: View {
                 } // HStack
             }
         }
+        /*
         .onDisappear {
             if selection != nil {
                 selection!.removeObserver (observer: playableViewObserver!)
@@ -257,6 +257,7 @@ struct PlayableView: View {
             }
             selection = nil
         }
+         */
     } // Body View
     
     private func updateIsPlaying () {

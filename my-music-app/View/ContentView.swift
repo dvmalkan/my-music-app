@@ -20,7 +20,7 @@ struct ContentView: View {
         TabView (selection: $tabSelection) {
             PlaylistView (playlistManager: playlistManager, basePlaylist: $basePlaylist)
                 .tag (1)
-                .onChange(of: basePlaylist) {
+                .onChange (of: basePlaylist) {
                     if basePlaylist != nil {
                         playablesManager.set (basePlaylist: basePlaylist!)
                         tabSelection = 2
