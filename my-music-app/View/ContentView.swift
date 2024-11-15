@@ -13,8 +13,35 @@ struct ContentView: View {
     var playablesManager: PlayablesManager
     var settings: PlaylistSettings
     
-    @State var tabSelection = 1
+    @State var tabSelection: Int
     @State var basePlaylist: Playlist?
+    
+    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings) {
+        self.playlistManager = playlistManager
+        self.playablesManager = playablesManager
+        self.settings = settings
+        
+        if settings.autoStart {
+            let playlist = settings.lastPlayed.playlist ?? playlistManager.allPlaylist
+            self.playablesManager.set (basePlaylist: playlist)
+            
+            var startPlayable = settings.lastPlayed.playable
+            if nil == startPlayable {
+                let playables = playlist.getPlayables ()
+                if nil != playables {
+                    let count = playables!.count
+                    if count > 0 {
+                        startPlayable = playables![0]
+                    }
+                }
+            }
+            self.playablesManager.set (startPlayable: startPlayable)
+            
+            self.tabSelection = 2
+        } else {
+            self.tabSelection = 1
+        }
+    }
     
     var body: some View {
         TabView (selection: $tabSelection) {
@@ -22,12 +49,12 @@ struct ContentView: View {
                 .tag (1)
                 .onChange (of: basePlaylist) {
                     if basePlaylist != nil {
-                        playablesManager.set (basePlaylist: basePlaylist!)
+                        playablesManager.set (basePlaylist: basePlaylist!, propagateChange: true)
                         tabSelection = 2
                     }
                 }
             
-            PlayableView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
+            PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
                 .tag (2)
             
             SettingsView (settings: settings)

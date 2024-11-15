@@ -23,8 +23,11 @@ struct SettingsView: View {
                 GroupByMultiPicker (groupByModel: settings.groupByModel)
             }
             header: { Text ("Group By")}
-            footer: { Text ("Select Group By Properties to organize Playables")}
+            footer: { Text ("Select Group By Properties to organize Music Items")}
 
+            Toggle ("Auto Start", isOn: $settings.autoStart)
+                .padding (.trailing)
+            
             Section {
                 HStack {
                     Text("Version")

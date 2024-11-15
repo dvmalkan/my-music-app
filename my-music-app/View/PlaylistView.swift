@@ -100,7 +100,7 @@ struct PlaylistView: View {
                     .onDelete (perform: removeRows)
                     .listStyle (.plain)
                     .onChange (of: selection) {
-                        print ("Selection changed")
+                        // Set basePlaylist - this change is caught by ContentView to switch to PlayablesView
                         basePlaylist = playlistManager.getPlaylist (id: selection.first!)
                     }
                 } // List

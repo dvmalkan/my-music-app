@@ -11,7 +11,7 @@ import MediaPlayer
 import MyUtilLib
 import Playlist
 
-struct PlayableView: View {
+struct PlayablesView: View {
     var playlistManager: PlaylistManager
     @ObservedObject var playablesManager: PlayablesManager
     var settings: PlaylistSettings
@@ -38,6 +38,7 @@ struct PlayableView: View {
     @State private var showAlert = false
     @State private var alertMessage = ""
     
+    @State private var firstTime = true
     private let buttonIconSize = 30.0
 
     init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings) {
@@ -47,7 +48,7 @@ struct PlayableView: View {
         
         self.groupByModel = settings.groupByModel
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
-
+        
         playablesManager.sortWorkingPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy)
     }
     
@@ -194,6 +195,13 @@ struct PlayableView: View {
                     .onChange (of: sortOrder) {
                         scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
                     }
+                    .onAppear () {
+                        if firstTime && nil != playablesManager.startPlayable {
+                            setAndPlay (newSelection: playablesManager.startPlayable!)
+                            firstTime.toggle ()
+                        }
+                            
+                    }
                 } // ScrollViewReader
 
             HStack {
@@ -316,7 +324,9 @@ struct PlayableView: View {
     
     private func setAndPlay (newSelection: Playable) {
         if newSelection != selection {
-            selection!.removeObserver (observer: playableViewObserver!)
+            if nil != selection {
+                selection!.removeObserver (observer: playableViewObserver!)
+            }
             
             // We just change 'selection' to 'newSelection' here. The change in 'selection' is
             // picked up by the List's OnChange(selection) event, which then plays the 'newSelection'
@@ -557,9 +567,9 @@ struct PlayableView: View {
 } // PlayableView
 
 private class PlayableViewObserver: PlayableObserver {
-    var playableView: PlayableView
+    var playableView: PlayablesView
     
-    init (playableView: PlayableView) {
+    init (playableView: PlayablesView) {
         self.playableView = playableView
     }
     
@@ -589,5 +599,5 @@ func setupNotificationView () {
     let allPlaylist = getAllPlaylist ()
     let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
     let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
-    PlayableView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
+    PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
 }
