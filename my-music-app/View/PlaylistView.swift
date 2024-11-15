@@ -21,6 +21,8 @@ struct PlaylistView: View {
     @State private var alertMessage = ""
     @State private var inRenameMode: Bool = false
     
+    private let buttonIconSize = 30.0
+
     var body: some View {
         
         VStack {
@@ -68,20 +70,24 @@ struct PlaylistView: View {
                                 createStaticPlaylist ()
                             }
                             .focused($newPlaylistFocused)
-                        Button (action: {
+                        Button (action: {   //Saave
                             createStaticPlaylist ()
                         }) {
-                            Text ("Save")
+                            Image (systemName: "square.and.arrow.down")
+                                .resizable ()
+                                .frame (width: buttonIconSize, height: buttonIconSize)
                         }
                         .padding (.trailing)
                         .alert (alertMessage, isPresented: $showAlert) {
                             Button ("OK", role: .cancel) { }
                         }
-                        Button (action: {
+                        Button (action: {       // Cancel
                             inSavePlaylist = false
                             newPlaylistFocused = false
                         }) {
-                            Text ("Cancel")
+                            Image (systemName: "xmark")
+                                .resizable ()
+                                .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
                         }
                         .padding (.trailing)
                     }

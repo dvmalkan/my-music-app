@@ -97,6 +97,24 @@ struct PlayableView: View {
                         }
                         .padding (.trailing)
                     }
+                    if inEditMode && playablesManager.basePlaylistIsDynamic () {
+                        Button (action: {
+                            saveDynamicPlaylistFilterExpression ()
+                        }) {
+                            Image (systemName: "square.and.arrow.down")
+                                .resizable ()
+                                .frame (width: buttonIconSize, height: buttonIconSize)
+                        }
+                        .padding (.trailing)
+                        Button (action: {
+                            inEditMode = false
+                        }) {
+                            Image (systemName: "xmark")
+                                .resizable ()
+                                .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
+                        }
+                        .padding (.trailing)
+                    }
                 } // HStack
                 
                 HStack {
@@ -114,34 +132,24 @@ struct PlayableView: View {
                                 createDynamicPlaylist ()
                             }
                             .focused ($newDynamicPlaylistTextfieldFocused)
-                        Button (action: {
+                        Button (action: {   // Create/Save
                             createDynamicPlaylist ()
                         }) {
-                            Text ("Create")
+                            Image (systemName: "square.and.arrow.down")
+                                .resizable ()
+                                .frame (width: buttonIconSize, height: buttonIconSize)
                         }
                         .padding (.trailing)
                         Button (action: {
                             creatingDynamicPlaylist = false
                             newDynamicPlaylistTextfieldFocused = false
                         }) {
-                            Text ("Cancel")
+                            Image (systemName: "xmark")
+                                .resizable ()
+                                .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
                         }
                         .padding (.trailing)
-                    }
-                    if inEditMode && playablesManager.basePlaylistIsDynamic () {
-                        Button (action: {
-                           saveDynamicPlaylistFilterExpression ()
-                        }) {
-                            Text ("Save")
-                        }
-                        .padding (.trailing)
-                        Button (action: {
-                            inEditMode = false
-                        }) {
-                            Text ("Cancel")
-                        }
-                        .padding (.trailing)
-                    }
+                    }   // end of "if creatingDynamicPlaylist"
                 } // HStack
 
                 ScrollViewReader { scrollviewReader in
