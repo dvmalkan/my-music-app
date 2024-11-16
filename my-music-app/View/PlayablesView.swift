@@ -56,13 +56,17 @@ struct PlayablesView: View {
         // let _ = Self._printChanges ()
             VStack {
                 HStack {
-                    getImage (playlist: playablesManager.basePlaylist)
-                        .resizable()
-                        .frame (width: 30, height: 30)
-                        .padding(.leading)
-                    Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
-                        .foregroundColor (.primary)
-                        .font (.body)
+                    Button (action: { // Playlist
+                    }) {
+                        getImage (playlist: playablesManager.basePlaylist)
+                            .resizable()
+                            .frame (width: 30, height: 30)
+                            .padding(.leading)
+                        Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
+                            .foregroundColor (.primary)
+                            .font (.body)
+                    }
+                    .padding (.leading)
                     Spacer ()
                     if selectedPlaylistCanBeEdited () { // Decide whether to show the Edit toggle button or not.
                         Toggle ("Edit", isOn: $inEditMode)
@@ -109,7 +113,7 @@ struct PlayablesView: View {
                         .padding (.trailing)
                         .disabled (isDynamicPlaylistEdited ())
                         Button (action: {
-                            filterText = playablesManager.basePlaylist.name
+                            revertDynamicPlaylistFilterExpression ()
                         }) { // Revert
                             Image (systemName: "arrow.uturn.backward")
                                 .resizable ()
@@ -554,14 +558,25 @@ struct PlayablesView: View {
     }
     
     private func saveDynamicPlaylistFilterExpression () {
-        let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist
-        dynamicPlaylist?.setFilterExpression (filterExpression: filterText)
+        guard let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist else {
+            return
+        }
+        dynamicPlaylist.setFilterExpression (filterExpression: filterText)
         inEditMode = false
     }
     
     private func isDynamicPlaylistEdited () -> Bool {
-        let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist
-        return dynamicPlaylist?.filterExpression == filterText
+        guard let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist else {
+            return false
+        }
+        return dynamicPlaylist.filterExpression == filterText
+    }
+    
+    private func revertDynamicPlaylistFilterExpression () {
+        guard let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist else {
+            return
+        }
+        return filterText = dynamicPlaylist.filterExpression ?? ""
     }
     
 } // PlayableView

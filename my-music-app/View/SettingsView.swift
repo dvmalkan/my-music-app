@@ -18,23 +18,27 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                GroupByMultiPicker (groupByModel: settings.groupByModel)
-            }
-            header: { Text ("Group By")}
-            footer: { Text ("Select Group By Properties to organize Music Items")}
-
-            Toggle ("Auto Start", isOn: $settings.autoStart)
-                .padding (.trailing)
-            
-            Section {
-                HStack {
-                    Text("Version")
-                    Spacer()
-                    Text("0.1")
+        VStack {
+            Text ("Settings")
+                .font (.title)
+            List {
+                Section {
+                    GroupByMultiPicker (groupByModel: settings.groupByModel)
                 }
-            } header: { Text("ABOUT") }
+                header: { Text ("Group By")}
+                footer: { Text ("Select Group By Properties to organize Music Items")}
+                
+                Toggle ("Auto Start", isOn: $settings.autoStart)
+                    .padding (.trailing)
+                
+                Section {
+                    HStack {
+                        Text("Version")
+                        Spacer()
+                        Text("0.1")
+                    }
+                } header: { Text("ABOUT") }
+            }
         }
     }
 }
