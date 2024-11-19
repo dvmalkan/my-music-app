@@ -21,9 +21,8 @@ struct PlayableProgressBar : View {
     var body: some View {
         HStack {
             Text (currentTimeString)
-                .padding ()
+                .padding (.leading)
             PlayableSlider (getSliderValue: getSliderValue, sliderValueUser: $sliderValueUser, sliderValueTimer: $sliderValueTimer, isPlaying: $isPlaying)
-                .padding ()
                 .onChange (of: sliderValueUser) {
                     let duration = getDuration ()
                     let atTime = duration * Double (sliderValueUser)
@@ -35,7 +34,7 @@ struct PlayableProgressBar : View {
                     setTimeStrings ()
                 }
             Text (durationTimeString)
-                .padding ()
+                .padding (.trailing)
         }
     }
     

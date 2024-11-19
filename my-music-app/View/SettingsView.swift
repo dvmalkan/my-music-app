@@ -7,14 +7,13 @@
 import SwiftUI
 import Playlist
 
-enum AppearanceStyle {
-    case dark, light, auto
-}
 struct SettingsView: View {
     @State var settings: PlaylistSettings
+    @State var autoStart: Bool
     
     init (settings: PlaylistSettings) {
         self.settings = settings
+        self.autoStart = settings.autoStart
     }
 
     var body: some View {
@@ -28,8 +27,11 @@ struct SettingsView: View {
                 header: { Text ("Group By")}
                 footer: { Text ("Select Group By Properties to organize Music Items")}
                 
-                Toggle ("Auto Start", isOn: $settings.autoStart)
+                Toggle ("Auto Start", isOn: $autoStart)
                     .padding (.trailing)
+                    .onChange (of: autoStart) {
+                        settings.set (autoStart: autoStart)
+                    }
                 
                 Section {
                     HStack {

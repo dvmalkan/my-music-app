@@ -54,160 +54,161 @@ struct PlayablesView: View {
     
     var body: some View {
         // let _ = Self._printChanges ()
-            VStack {
-                HStack {
-                    Button (action: { // Playlist
+        VStack {
+            HStack {
+                Button (action: { // Playlist
+                }) {
+                    getImage (playlist: playablesManager.basePlaylist)
+                        .resizable()
+                        .frame (width: 30, height: 30)
+                        .padding(.leading)
+                    Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
+                        .foregroundColor (.primary)
+                        .font (.body)
+                }
+                .padding (.leading)
+                Spacer ()
+                if selectedPlaylistCanBeEdited () { // Decide whether to show the Edit toggle button or not.
+                    Toggle ("Edit", isOn: $inEditMode)
+                        .padding(.trailing)
+                        .toggleStyle (.button)
+                        .onChange (of: inEditMode) {
+                            setEditModeData ()
+                        }
+                }
+            } // HStack
+            HStack {
+                Spacer ()
+                TextField ("", text:$filterText, prompt: Text("Find"))
+                    .padding ()
+                    .textInputAutocapitalization (.never)
+                    .disableAutocorrection (true)
+                    .overlay(
+                        RoundedRectangle (cornerRadius: 10)
+                            .stroke (Color.cyan, lineWidth: 2)
+                    )
+                    .alert (alertMessage, isPresented: $showAlert) {
+                        Button ("OK", role: .cancel) { }
+                    }
+                Spacer ()
+                if !filterText.isEmpty && !inEditMode && !creatingDynamicPlaylist {
+                    Button (action: { // Create Dynamic Playlist
+                        creatingDynamicPlaylist = true
+                        newDynamicPlaylistTextfieldFocused = true
                     }) {
-                        getImage (playlist: playablesManager.basePlaylist)
+                        DynamicPlaylist.getImage ()
                             .resizable()
-                            .frame (width: 30, height: 30)
-                            .padding(.leading)
-                        Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
-                            .foregroundColor (.primary)
-                            .font (.body)
+                            .frame (width: buttonIconSize, height: buttonIconSize)
                     }
-                    .padding (.leading)
-                    Spacer ()
-                    if selectedPlaylistCanBeEdited () { // Decide whether to show the Edit toggle button or not.
-                        Toggle ("Edit", isOn: $inEditMode)
-                            .padding(.trailing)
-                            .toggleStyle (.button)
-                            .onChange (of: inEditMode) {
-                                setEditModeData ()
-                            }
+                    .padding (.trailing)
+                }
+                if inEditMode && playablesManager.basePlaylistIsDynamic () {
+                    Button (action: {   // Save
+                        saveDynamicPlaylistFilterExpression ()
+                    }) {
+                        Image (systemName: "square.and.arrow.down")
+                            .resizable ()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
                     }
-                } // HStack
-                HStack {
+                    .padding (.trailing)
+                    .disabled (isDynamicPlaylistEdited ())
+                    Button (action: {
+                        revertDynamicPlaylistFilterExpression ()
+                    }) { // Revert
+                        Image (systemName: "arrow.uturn.backward")
+                            .resizable ()
+                            .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
+                    }
+                    .padding (.trailing)
+                    .disabled (isDynamicPlaylistEdited ())
+                    Button (action: {
+                        inEditMode = false
+                    }) { // Cancel
+                        Image (systemName: "xmark")
+                            .resizable ()
+                            .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
+                    }
+                    .padding (.trailing)
+                }
+            } // HStack
+            
+            HStack {
+                if creatingDynamicPlaylist {
                     Spacer ()
-                    TextField ("", text:$filterText, prompt: Text("Find"))
+                    TextField ("", text:$dynamicPlaylistName, prompt: Text("New playlist name"))
                         .padding ()
                         .textInputAutocapitalization (.never)
                         .disableAutocorrection (true)
                         .overlay(
-                                RoundedRectangle (cornerRadius: 10)
-                                    .stroke (Color.cyan, lineWidth: 2)
-                            )
-                        .alert (alertMessage, isPresented: $showAlert) {
-                            Button ("OK", role: .cancel) { }
-                        }
-                    Spacer ()
-                    if !filterText.isEmpty && !inEditMode && !creatingDynamicPlaylist {
-                        Button (action: { // Create Dynamic Playlist
-                            creatingDynamicPlaylist = true
-                            newDynamicPlaylistTextfieldFocused = true
-                        }) {
-                            DynamicPlaylist.getImage ()
-                                .resizable()
-                                .frame (width: buttonIconSize, height: buttonIconSize)
-                        }
-                        .padding (.trailing)
-                    }
-                    if inEditMode && playablesManager.basePlaylistIsDynamic () {
-                        Button (action: {   // Save
-                            saveDynamicPlaylistFilterExpression ()
-                        }) {
-                            Image (systemName: "square.and.arrow.down")
-                                .resizable ()
-                                .frame (width: buttonIconSize, height: buttonIconSize)
-                        }
-                        .padding (.trailing)
-                        .disabled (isDynamicPlaylistEdited ())
-                        Button (action: {
-                            revertDynamicPlaylistFilterExpression ()
-                        }) { // Revert
-                            Image (systemName: "arrow.uturn.backward")
-                                .resizable ()
-                                .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
-                        }
-                        .padding (.trailing)
-                        .disabled (isDynamicPlaylistEdited ())
-                        Button (action: {
-                            inEditMode = false
-                        }) { // Cancel
-                            Image (systemName: "xmark")
-                                .resizable ()
-                                .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
-                        }
-                        .padding (.trailing)
-                    }
-                } // HStack
-                
-                HStack {
-                    if creatingDynamicPlaylist {
-                        Spacer ()
-                        TextField ("", text:$dynamicPlaylistName, prompt: Text("New playlist name"))
-                            .padding ()
-                            .textInputAutocapitalization (.never)
-                            .disableAutocorrection (true)
-                            .overlay(
-                                RoundedRectangle (cornerRadius: 10)
-                                    .stroke (Color.cyan, lineWidth: 2)
-                            )
-                            .onSubmit {
-                                createDynamicPlaylist ()
-                            }
-                            .focused ($newDynamicPlaylistTextfieldFocused)
-                        Button (action: {   // Create/Save
+                            RoundedRectangle (cornerRadius: 10)
+                                .stroke (Color.cyan, lineWidth: 2)
+                        )
+                        .onSubmit {
                             createDynamicPlaylist ()
-                        }) {
-                            Image (systemName: "square.and.arrow.down")
-                                .resizable ()
-                                .frame (width: buttonIconSize, height: buttonIconSize)
                         }
-                        .padding (.trailing)
-                        Button (action: {   // Cancel
-                            creatingDynamicPlaylist = false
-                            newDynamicPlaylistTextfieldFocused = false
-                        }) {
-                            Image (systemName: "xmark")
-                                .resizable ()
-                                .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
+                        .focused ($newDynamicPlaylistTextfieldFocused)
+                    Button (action: {   // Create/Save
+                        createDynamicPlaylist ()
+                    }) {
+                        Image (systemName: "square.and.arrow.down")
+                            .resizable ()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                    }
+                    .padding (.trailing)
+                    Button (action: {   // Cancel
+                        creatingDynamicPlaylist = false
+                        newDynamicPlaylistTextfieldFocused = false
+                    }) {
+                        Image (systemName: "xmark")
+                            .resizable ()
+                            .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
+                    }
+                    .padding (.trailing)
+                }   // end of "if creatingDynamicPlaylist"
+            } // HStack
+            
+            ScrollViewReader { scrollviewReader in
+                List (playablesManager.getWorkingPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
+                    PlayableRow (
+                        playablesManager: playablesManager,
+                        playable: playable,
+                        groupBy: groupByModel.currentGroupBy,
+                        showInPlaylist: showInPlaylist (playable: playable),
+                        inPlaylist: getInPlaylist (playable: playable))
+                    .id (playable.selectionId)
+                } // List
+                .listStyle (.plain)
+                .onChange (of: selection) {
+                    if selection != nil {
+                        if playableViewObserver == nil {
+                            playableViewObserver = PlayableViewObserver (playableView: self)
                         }
-                        .padding (.trailing)
-                    }   // end of "if creatingDynamicPlaylist"
-                } // HStack
-
-                ScrollViewReader { scrollviewReader in
-                    List (playablesManager.getWorkingPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
-                        PlayableRow (
-                            playablesManager: playablesManager,
-                            playable: playable,
-                            groupBy: groupByModel.currentGroupBy,
-                            showInPlaylist: showInPlaylist (playable: playable),
-                            inPlaylist: getInPlaylist (playable: playable))
-                        .id (playable.selectionId)
-                    } // List
-                    .listStyle (.plain)
-                    .onChange (of: selection) {
-                        if selection != nil {
-                            if playableViewObserver == nil {
-                                playableViewObserver = PlayableViewObserver (playableView: self)
-                            }
-                            playSelection (fromStart: true)
-                            selection!.addObserver (observer: playableViewObserver!)
-                            let filterMessage = selection!.filterMessage ?? ""
-                            debugPrint ("Filter Message = \(filterMessage)")
-                            if !selection!.isVisible {
-                                scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
-                            }
+                        playSelection (fromStart: true)
+                        selection!.addObserver (observer: playableViewObserver!)
+                        let filterMessage = selection!.filterMessage ?? ""
+                        debugPrint ("Filter Message = \(filterMessage)")
+                        if !selection!.isVisible {
+                            scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
                         }
                     }
-                    .onChange (of: groupByModel) {
-                        sort ()
-                        scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
+                }
+                .onChange (of: groupByModel) {
+                    sort ()
+                    scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
+                }
+                .onChange (of: sortOrder) {
+                    scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
+                }
+                .onAppear () {
+                    self.settings.set (lastPlaylist: playablesManager.basePlaylist)
+                    if firstTime && playablesManager.startPlayable != nil {
+                        setAndPlay (newSelection: playablesManager.startPlayable!)
+                        firstTime.toggle ()
                     }
-                    .onChange (of: sortOrder) {
-                        scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
-                    }
-                    .onAppear () {
-                        if firstTime && nil != playablesManager.startPlayable {
-                            setAndPlay (newSelection: playablesManager.startPlayable!)
-                            firstTime.toggle ()
-                        }
-                            
-                    }
-                } // ScrollViewReader
-
+                    
+                }
+            } // ScrollViewReader
+            
             HStack {
                 GroupByPicker (groupByModel: groupByModel, currentGroupByString: $currentGroupByString)
                     .onChange (of: currentGroupByString) {
@@ -267,18 +268,18 @@ struct PlayablesView: View {
                     })
                 Spacer ()
             } // HStack
-            
-            if isPlaying {
-                PlayableProgressBar (selection: $selection, isPlaying: $isPlaying)
-            }
-            else {
-                HStack {
+            PlayableProgressBar (selection: $selection, isPlaying: $isPlaying)
+            HStack {
+                if selection != nil {
+                    Text ("\(selection!.name)")
+                        .padding (.leading)
+                } else {
                     Text ("\(playablesManager.getWorkingPlayables ().count) songs, Time = \(getTotalDuration ())")
-                        .padding ()
-                    Spacer ()
-                } // HStack
+                        .padding (.leading)
+                }
+                Spacer ()
             }
-        }
+        } // VStack
         /*
         .onDisappear {
             if selection != nil {
@@ -335,6 +336,7 @@ struct PlayablesView: View {
             // We just change 'selection' to 'newSelection' here. The change in 'selection' is
             // picked up by the List's OnChange(selection) event, which then plays the 'newSelection'
             selection = newSelection
+            self.settings.set (lastPlayable: selection)
         } else {    // Else condition is true when a Playlist has only one Playable
             // In this case, we directly re-play the selection, since the List's
             // OnChange(selection) condition will not be triggered.
