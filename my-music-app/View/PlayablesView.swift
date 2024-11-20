@@ -12,10 +12,13 @@ import MyUtilLib
 import Playlist
 
 struct PlayablesView: View {
+    @Binding var switchToPlaylistView: Bool
     var playlistManager: PlaylistManager
     @ObservedObject var playablesManager: PlayablesManager
     var settings: PlaylistSettings
+    
     @ObservedObject private var groupByModel: GroupByModel
+    @State private var currentGroupByString: String
 
     @State private var selection: Playable?
     @State private var prevPlayingSelection: Playable?
@@ -28,7 +31,6 @@ struct PlayablesView: View {
     
     @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
-    @State private var currentGroupByString: String
 
     @State private var creatingDynamicPlaylist = false
     @FocusState private var newDynamicPlaylistTextfieldFocused: Bool
@@ -41,22 +43,28 @@ struct PlayablesView: View {
     @State private var firstTime = true
     private let buttonIconSize = 30.0
 
-    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings) {
+    // Check link to understand how @Binding needs to be setup without compilation error.
+    // https://stackoverflow.com/questions/56973959/swiftui-how-to-implement-a-custom-init-with-binding-variables
+    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings, switchToPlaylistView: Binding<Bool>) {
         self.playlistManager = playlistManager
         self.playablesManager = playablesManager
         self.settings = settings
         
+        self._switchToPlaylistView = switchToPlaylistView
+
         self.groupByModel = settings.groupByModel
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         
         playablesManager.sortWorkingPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy)
     }
     
+    
     var body: some View {
         // let _ = Self._printChanges ()
         VStack {
             HStack {
                 Button (action: { // Playlist
+                    self.switchToPlaylistView = true
                 }) {
                     getImage (playlist: playablesManager.basePlaylist)
                         .resizable()
@@ -612,9 +620,10 @@ func setupNotificationView () {
  */
 
 #Preview {
+    @Previewable @State var switchToPlaylistView = false
     let settings = PlaylistSettings ()
     let allPlaylist = getAllPlaylist ()
     let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
     let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
-    PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
+    PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView)
 }

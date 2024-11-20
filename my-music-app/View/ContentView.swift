@@ -15,6 +15,7 @@ struct ContentView: View {
     
     @State var tabSelection: Int
     @State var basePlaylist: Playlist?
+    @State var switchToPlaylistView: Bool = false
     
     init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings) {
         self.playlistManager = playlistManager
@@ -54,8 +55,12 @@ struct ContentView: View {
                     }
                 }
             
-            PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
+            PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView)
                 .tag (2)
+                .onChange (of: switchToPlaylistView) {
+                    tabSelection = 1
+                    switchToPlaylistView = false
+                }
             
             SettingsView (settings: settings)
                 .tag (3)
