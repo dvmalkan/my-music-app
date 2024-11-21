@@ -6,12 +6,13 @@
 //
 import Foundation
 import MediaPlayer
+import Playlist
 
 class NowPlayableCommandHandler {
-    var playablesView: PlayablesView?
+    var playablesManager: PlayablesManager
     
-    init(playablesView: PlayablesView? = nil) {
-        self.playablesView = playablesView
+    init (playablesManager: PlayablesManager) {
+        self.playablesManager = playablesManager
     }
     
     func setupMediaPlayerNoticationView () {
@@ -19,111 +20,29 @@ class NowPlayableCommandHandler {
         
         // Add handler for Play Command
         commandCenter.playCommand.addTarget {_ in
-            guard let playablesView = self.playablesView else { return .success }
-            playablesView.playSelection (fromStart: false)
+            self.playablesManager.play (fromStart: false)
             return .success
         }
         // Add handler for Pause Command
         commandCenter.pauseCommand.addTarget {_ in
-            guard let playablesView = self.playablesView else { return .success }
-            playablesView.pauseSelection ()
+            self.playablesManager.pause ()
             return .success
         }
         commandCenter.previousTrackCommand.addTarget {_ in
-            guard let playablesView = self.playablesView else { return .success }
-            playablesView.playPrevious ()
+            self.playablesManager.playPrevious ()
             return .success
         }
         commandCenter.nextTrackCommand.addTarget {_ in
-            guard let playablesView = self.playablesView else { return .success }
-            playablesView.playNext ()
+            self.playablesManager.playNext ()
+            return .success
+        }
+        commandCenter.togglePlayPauseCommand.addTarget {_ in
+            if self.playablesManager.isPlaying {
+                self.playablesManager.pause ()
+            } else {
+                self.playablesManager.play (fromStart: false)
+            }
             return .success
         }
     }
 }
-
-/*
-class NowPlayableCommand: CaseIterable {
-    
-    case play, pause, togglePlayPause,
-         nextTrack, previousTrack,
-         changePlaybackRate, changePlaybackPosition,
-         skipForward, skipBackward,
-         seekForward, seekBackward
-}
-
-// MARK:- MPRemoteCommand
-
-extension NowPlayableCommand {
-  var remoteCommand: MPRemoteCommand {
-        
-        let commandCenter = MPRemoteCommandCenter.shared ()
-        
-        switch self {
-        case .play:
-            return commandCenter.playCommand
-        case .pause:
-            return commandCenter.pauseCommand
-        case .togglePlayPause:
-            return commandCenter.togglePlayPauseCommand
-        case .nextTrack:
-            return commandCenter.nextTrackCommand
-        case .previousTrack:
-            return commandCenter.previousTrackCommand
-        case .changePlaybackRate:
-            return commandCenter.changePlaybackRateCommand
-        case .changePlaybackPosition:
-            return commandCenter.changePlaybackPositionCommand
-        case .skipForward:
-            return commandCenter.skipForwardCommand
-        case .skipBackward:
-            return commandCenter.skipBackwardCommand
-    
-        case .seekForward:
-            return commandCenter.seekForwardCommand
-        case .seekBackward:
-            return commandCenter.seekBackwardCommand
-        }
-    }
-    
-    // Adding Handler and accepting an escaping closure for event handling for a particular remote command
-    func addHandler (remoteCommandHandler: @escaping  (NowPlayableCommand, MPRemoteCommandEvent) -> (MPRemoteCommandHandlerStatus)) {
-        let commandCenter = MPRemoteCommandCenter.shared ()
-        
-        switch self {
-        case .skipBackward:
-            commandCenter.skipBackwardCommand.preferredIntervals = [10.0]
-        case .skipForward:
-            commandCenter.skipForwardCommand.preferredIntervals = [10.0]
-        default:
-            break
-        }
-        
-        self.remoteCommand.addTarget { event in
-            remoteCommandHandler(self,event)
-        }
-    }
-}
-
-/*
- protocol NowPlayable {
- var supportedNowPlayableCommands: [NowPlayableCommand] { get }
- 
- func configureRemoteCommands(remoteCommandHandler: @escaping  (NowPlayableCommand, MPRemoteCommandEvent)->(MPRemoteCommandHandlerStatus))
- func handleRemoteCommand(for type: NowPlayableCommand, with event: MPRemoteCommandEvent)-> MPRemoteCommandHandlerStatus
- 
- func handleInterruption(for type: NowPlayableInterruption)
- 
- func handleNowPlayingItemChange()
- func handleNowPlayingItemPlaybackChange()
- 
- func addNowPlayingObservers()
- 
- func setNowPlayingInfo(with metadata: NowPlayableStaticMetadata)
- func setNowPlayingPlaybackInfo(with metadata: NowPlayableDynamicMetaData)
- 
- func resetNowPlaying()
- }
- */
-
-*/

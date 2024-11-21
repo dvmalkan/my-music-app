@@ -22,9 +22,9 @@ struct my_music_appApp: App {
             
             let playlistDb = PlaylistDb (dbURL: dbURL)
 
-            let playlistManager = PlaylistManager (allPlaylist: allPlaylist, playlistDb: playlistDb, loadMetadataTask: loadMetadataAsTask)
-            let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
             let settings = PlaylistSettings ()
+            let playlistManager = PlaylistManager (allPlaylist: allPlaylist, playlistDb: playlistDb, loadMetadataTask: loadMetadataAsTask)
+            let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
 
             ContentView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
         }

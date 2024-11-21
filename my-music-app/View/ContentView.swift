@@ -12,7 +12,7 @@ struct ContentView: View {
     var playlistManager: PlaylistManager
     var playablesManager: PlayablesManager
     var settings: PlaylistSettings
-    var nowPlayableCommandHandler = NowPlayableCommandHandler ()
+    var nowPlayableCommandHandler: NowPlayableCommandHandler
     
     @State var tabSelection: Int
     @State var basePlaylist: Playlist?
@@ -22,22 +22,23 @@ struct ContentView: View {
         self.playlistManager = playlistManager
         self.playablesManager = playablesManager
         self.settings = settings
+        self.nowPlayableCommandHandler = NowPlayableCommandHandler (playablesManager: playablesManager)
 
         if settings.autoStart {
             let playlist = settings.lastPlayed.playlist ?? playlistManager.allPlaylist
             self.playablesManager.set (basePlaylist: playlist)
             
-            var startPlayable = settings.lastPlayed.playable
-            if nil == startPlayable {
+            var currentPlayable = settings.lastPlayed.playable
+            if nil == currentPlayable {
                 let playables = playlist.getPlayables ()
                 if nil != playables {
                     let count = playables!.count
                     if count > 0 {
-                        startPlayable = playables![0]
+                        currentPlayable = playables![0]
                     }
                 }
             }
-            self.playablesManager.set (startPlayable: startPlayable)
+            self.playablesManager.currentPlayable = currentPlayable
             
             self.tabSelection = 2
         } else {
@@ -76,6 +77,6 @@ struct ContentView: View {
     let settings = PlaylistSettings ()
     let allPlaylist = getAllPlaylist ()
     let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
-    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
+    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
     ContentView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
 }

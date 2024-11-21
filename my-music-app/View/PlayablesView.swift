@@ -16,20 +16,12 @@ struct PlayablesView: View {
     var playlistManager: PlaylistManager
     @ObservedObject var playablesManager: PlayablesManager
     var settings: PlaylistSettings
-    let nowPlayableCommandHandler: NowPlayableCommandHandler?
     
     @ObservedObject private var groupByModel: GroupByModel
     @State private var currentGroupByString: String
 
-    @State private var selection: Playable?
-    @State private var prevPlayingSelection: Playable?
-
-    @State var isPlaying: Bool = false
-
     @State var sortOrder: PlayableSortOrder = PlayableSortOrder.Ascending
 
-    @State private var playableViewObserver: PlayableViewObserver?
-    
     @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
 
@@ -52,16 +44,12 @@ struct PlayablesView: View {
         self.settings = settings
         
         self._switchToPlaylistView = switchToPlaylistView
-        self.nowPlayableCommandHandler = nowPlayableCommandHandler
 
 
         self.groupByModel = settings.groupByModel
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         
-        playablesManager.sortWorkingPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy)
-        if self.nowPlayableCommandHandler != nil {
-            self.nowPlayableCommandHandler!.playablesView = self
-        }
+        playablesManager.sortCurrentPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy)
     }
     
     
@@ -182,7 +170,7 @@ struct PlayablesView: View {
             } // HStack
             
             ScrollViewReader { scrollviewReader in
-                List (playablesManager.getWorkingPlayables (filterText: filterText), id:\.self, selection: $selection) { playable in
+                List (playablesManager.getCurrentPlayables (filterText: filterText), id:\.self, selection: $playablesManager.currentPlayable) { playable in
                     PlayableRow (
                         playablesManager: playablesManager,
                         playable: playable,
@@ -192,34 +180,34 @@ struct PlayablesView: View {
                     .id (playable.selectionId)
                 } // List
                 .listStyle (.plain)
-                .onChange (of: selection) {
-                    if selection != nil {
-                        if playableViewObserver == nil {
-                            playableViewObserver = PlayableViewObserver (playableView: self)
-                        }
+                .onChange (of: playablesManager.currentPlayable) {
+                    guard let selection = playablesManager.currentPlayable else { return }
+                    if !selection.isPlaying () {
                         playSelection (fromStart: true)
-                        selection!.addObserver (observer: playableViewObserver!)
-                        let filterMessage = selection!.filterMessage ?? ""
-                        debugPrint ("Filter Message = \(filterMessage)")
-                        if !selection!.isVisible {
-                            scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
-                        }
+                    }
+                    if !selection.isVisible {
+                        scrollviewReader.scrollTo (selection.selectionId, anchor: .center)
+                            
+                    // let filterMessage = selection!.filterMessage ?? ""
+                    // debugPrint ("Filter Message = \(filterMessage)")
                     }
                 }
                 .onChange (of: groupByModel) {
                     sort ()
-                    scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
+                    
+                    guard let selection = playablesManager.currentPlayable else { return }
+                    scrollviewReader.scrollTo (selection.selectionId, anchor: .center)
                 }
                 .onChange (of: sortOrder) {
-                    scrollviewReader.scrollTo (selection?.selectionId, anchor: .center)
+                    guard let selection = playablesManager.currentPlayable else { return }
+                    scrollviewReader.scrollTo (selection.selectionId, anchor: .center)
                 }
                 .onAppear () {
                     self.settings.set (lastPlaylist: playablesManager.basePlaylist)
-                    if firstTime && playablesManager.startPlayable != nil {
-                        setAndPlay (newSelection: playablesManager.startPlayable!)
+                    if firstTime && playablesManager.currentPlayable != nil {
+                        playSelection (fromStart: true)
                         firstTime.toggle ()
                     }
-                    
                 }
             } // ScrollViewReader
             
@@ -249,19 +237,19 @@ struct PlayablesView: View {
                     SimultaneousGesture (TapGesture(count: 1),TapGesture(count: 2)).onEnded {
                         gestures in
                         if gestures.second != nil {
-                            playPreviousGroup ()
+                            playablesManager.playPreviousGroup (groupByModel: groupByModel)
                         } else if gestures.first != nil {
-                            playPrevious ()
+                            playablesManager.playPrevious ()
                         }
                     })
                 Button (action: {   // Pause or Play Selection Button
-                    if isPlaying {
-                        pauseSelection ()
+                    if playablesManager.isPlaying {
+                        playablesManager.pause ()
                     } else {
                         playSelection (fromStart: false)
                     }
                 }) {
-                    Image (systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                    Image (systemName: playablesManager.isPlaying ? "pause.circle.fill" : "play.circle.fill")
                         .resizable()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
@@ -275,20 +263,22 @@ struct PlayablesView: View {
                     SimultaneousGesture (TapGesture(count: 1),TapGesture(count: 2)).onEnded {
                         gestures in
                         if gestures.second != nil {
-                            playNextGroup ()
+                            playablesManager.playNextGroup (groupByModel: groupByModel)
                         } else if gestures.first != nil {
-                            playNext ()
+                            playablesManager.playNext ()
                         }
                     })
                 Spacer ()
             } // HStack
-            PlayableProgressBar (selection: $selection, isPlaying: $isPlaying)
+            
+            PlayableProgressBar (selection: $playablesManager.currentPlayable, isPlaying: $playablesManager.isPlaying)
             HStack {
+                let selection = playablesManager.currentPlayable
                 if selection != nil {
                     Text ("\(selection!.name)")
                         .padding (.leading)
                 } else {
-                    Text ("\(playablesManager.getWorkingPlayables ().count) songs, Time = \(getTotalDuration ())")
+                    Text ("\(playablesManager.getCurrentPlayables ().count) songs, Time = \(getTotalDuration ())")
                         .padding (.leading)
                 }
                 Spacer ()
@@ -305,26 +295,13 @@ struct PlayablesView: View {
          */
     } // Body View
     
-    private func updateIsPlaying () {
-        isPlaying = selection != nil && selection!.isPlaying ()
-        prevPlayingSelection = selection
-    }
-    
     func playSelection (fromStart: Bool) {
-        if isPlaying {
-            prevPlayingSelection!.stop ()
+        let playables = playablesManager.getCurrentPlayables ()
+        if playablesManager.currentPlayable == nil && playables.count > 0 {
+            playablesManager.currentPlayable = playables[0]
         }
-        
-        let playables = playablesManager.getWorkingPlayables ()
-        if selection == nil && playables.count > 0 {
-            selection = playables[0]
-        }
-        
-        guard let selection = selection else { return }
-            
-        if fromStart {
-            selection.playAt (atTime: 0.0)
-        }
+
+        playablesManager.play (fromStart: fromStart)
             
         /*
         if getCurrentTime () == 0 {
@@ -332,176 +309,14 @@ struct PlayablesView: View {
             speechSynthesizerHandler.speakInIndianEnglish (text: "Now Playing \(selection.name)")
         }
          */
-
-        selection.play ()
-        updateIsPlaying ()
-        setupNotificationView ()
     }
     
     private func sort () {
-        playablesManager.sortWorkingPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy, propagateChange: true)
-    }
-    
-    private func setAndPlay (newSelection: Playable) {
-        if newSelection != selection {
-            if nil != selection {
-                selection!.removeObserver (observer: playableViewObserver!)
-            }
-            
-            // We just change 'selection' to 'newSelection' here. The change in 'selection' is
-            // picked up by the List's OnChange(selection) event, which then plays the 'newSelection'
-            selection = newSelection
-            self.settings.set (lastPlayable: selection)
-        } else {    // Else condition is true when a Playlist has only one Playable
-            // In this case, we directly re-play the selection, since the List's
-            // OnChange(selection) condition will not be triggered.
-            playSelection (fromStart: true)
-        }
-    }
-    
-    // Returns the next (or previous) Id in 'Int'. The 'Bool' value represents
-    // if recircling back to the top (or bottom)
-    private func getNextOrPreviousId (currentId: Int, count: Int, playNext: Bool) -> (Int, Bool) {
-        var newId = playNext ? currentId + 1 : currentId - 1
-        
-        var recircle = false
-        if playNext {
-            if newId >= count {
-                newId = 0
-                recircle = true
-            }
-        } else {
-            if newId < 0 {
-                newId = count - 1
-                recircle = true
-            }
-        }
-        
-        return (newId, recircle)
-    }
-    
-    private func playNextOrPrevious (playNext: Bool) {
-        if selection == nil {
-            debugPrint ("Selection is nil")
-            return
-        }
-        
-        let playables = playablesManager.getWorkingPlayables ()
-        let count = playables.count
-        if count <= 0 { return }
-        
-        let (newId, _) = getNextOrPreviousId (currentId: selection!.selectionId, count: count, playNext: playNext)
-        setAndPlay (newSelection: playables[newId])
-    }
-    
-    func playNext () {
-        playNextOrPrevious (playNext: true)
-    }
-
-    func playPrevious () {
-        playNextOrPrevious (playNext: false)
-    }
-    
-    // Returns the next (or previous) Group Id in 'Int'. The 'Bool' value represents if
-    // recircling back to the top (or bottom).
-    private func getNextOrPreviousGroupId (currentId: Int, playables: [Playable], groupBy: GroupBy, playNext: Bool) -> (Int, Bool) {
-        
-        let property = groupBy.getPlayableProperty ()
-        let currentPropValue = playables[currentId].playableItem.getProperty (property: property)
-
-        var newId = currentId
-        var recircle = false
-        while true {
-            (newId, recircle) = getNextOrPreviousId (currentId: newId, count: playables.count, playNext: playNext)
-            if recircle { return (newId, recircle) }
-            
-            let newPropValue = playables[newId].playableItem.getProperty (property: property)
-            
-            if currentPropValue == nil && newPropValue == nil { continue }
-            if currentPropValue == nil || newPropValue == nil { break }
-            
-            let compare = currentPropValue!.localizedCaseInsensitiveCompare (newPropValue!)
-            if compare == ComparisonResult.orderedSame { continue }
-            
-            break
-        }
-        return (newId, false)
-    }
-    
-    private func getTopGroupId (currentId: Int, playables: [Playable], groupBy: GroupBy) -> Int {
-        
-        let property = groupBy.getPlayableProperty ()
-        let currentPropValue = playables[currentId].playableItem.getProperty (property: property)
-
-        var prevId = currentId
-        var newId = currentId
-        var recircle = false
-        while true {
-            (newId, recircle) = getNextOrPreviousId (currentId: prevId, count: playables.count, playNext: false)
-            if recircle { return prevId }
-            
-            let newPropValue = playables[newId].playableItem.getProperty (property: property)
-            
-            if currentPropValue == nil && newPropValue == nil {
-                prevId = newId
-                continue
-            }
-            if currentPropValue == nil || newPropValue == nil { break }
-            
-            let compare = currentPropValue!.localizedCaseInsensitiveCompare (newPropValue!)
-            if compare == ComparisonResult.orderedSame {
-                prevId = newId
-                continue
-            }
-            
-            break
-        }
-        return prevId
-    }
-
-    private func playNextOrPreviousGroup (playNext: Bool) {
-        if selection == nil {
-            debugPrint ("Selection is nil")
-            return
-        }
-        
-        let playables = playablesManager.getWorkingPlayables ()
-        let count = playables.count
-        if count <= 0 { return }
-        
-        let (newId, _) = getNextOrPreviousGroupId (currentId: selection!.selectionId, playables: playables, groupBy: groupByModel.currentGroupBy, playNext: playNext)
-        if playNext {
-            setAndPlay (newSelection: playables[newId])
-            return
-        }
-        
-        // If !playNext, we need to traverse to the top of the group
-        let topId = getTopGroupId (currentId: newId, playables: playables, groupBy: groupByModel.currentGroupBy)
-        setAndPlay (newSelection: playables[topId])
-    }
-    
-    func playNextGroup () {
-        playNextOrPreviousGroup (playNext: true)
-    }
-    
-    func playPreviousGroup () {
-        playNextOrPreviousGroup (playNext: false)
-    }
-    
-    func pauseSelection () {
-        if selection != nil {
-            selection!.pause ()
-        }
-        updateIsPlaying ()
-    }
-    
-    private func playAt (atTime: Double) {
-        if selection != nil {
-            selection!.playAt (atTime: atTime)
-        }
+        playablesManager.sortCurrentPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy, propagateChange: true)
     }
     
     func getCurrentTime () -> TimeInterval {
+        let selection = playablesManager.currentPlayable
         if selection != nil {
             return selection!.getCurrentTime ()
         }
@@ -510,7 +325,7 @@ struct PlayablesView: View {
      private func getTotalDuration () -> String {
          var duration: TimeInterval = 0
          
-         for playable in playablesManager.getWorkingPlayables () {
+         for playable in playablesManager.getCurrentPlayables () {
              duration = duration + playable.getDuration ()
          }
          let formatter = DateComponentsFormatter ()
@@ -595,68 +410,14 @@ struct PlayablesView: View {
         }
         return filterText = dynamicPlaylist.filterExpression ?? ""
     }
-    
-    /*
-    func setupMediaPlayerNoticationView () {
-        let commandCenter = MPRemoteCommandCenter.shared ()
-        
-        // Add handler for Play Command
-        commandCenter.playCommand.addTarget {_ in
-            self.playSelection (fromStart: false)
-            return .success
-        }
-        // Add handler for Pause Command
-        commandCenter.pauseCommand.addTarget {_ in
-            self.pauseSelection ()
-            return .success
-        }
-        commandCenter.previousTrackCommand.addTarget {_ in
-            self.playPrevious ()
-            return .success
-        }
-        commandCenter.nextTrackCommand.addTarget {_ in
-            self.playNext ()
-            return .success
-        }
-    }
-     */
-    
-    func setupNotificationView () {
-        var nowPlayingInfo = [String : Any]()
-        nowPlayingInfo[MPMediaItemPropertyTitle] = self.selection!.name
-        nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = self.selection!.playableItem.getProperty (property: .Album)
-        /*
-         nowPlayingInfo[MPMediaItemPropertyArtist] = "artist name"
-        nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = currentSongDuration
-        self.nowPlayingInfo?[MPMediaItemPropertyArtwork] = MPMediaItemArtwork (boundsSize: img.size, requestHandler: { (size) -> UIImage in
-            return img
-        })
-         */
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
-    }
-
 
 } // PlayableView
-
-private class PlayableViewObserver: PlayableObserver {
-    var playableView: PlayablesView
-    
-    init (playableView: PlayablesView) {
-        self.playableView = playableView
-    }
-    
-    func playableFinishedPlaying () {
-        playableView.playNext ()
-    }
-
-}
-
 
 #Preview {
     @Previewable @State var switchToPlaylistView = false
     let settings = PlaylistSettings ()
     let allPlaylist = getAllPlaylist ()
     let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
-    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist)
+    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
     PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView)
 }
