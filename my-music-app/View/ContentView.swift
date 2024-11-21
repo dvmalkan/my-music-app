@@ -12,6 +12,7 @@ struct ContentView: View {
     var playlistManager: PlaylistManager
     var playablesManager: PlayablesManager
     var settings: PlaylistSettings
+    var nowPlayableCommandHandler = NowPlayableCommandHandler ()
     
     @State var tabSelection: Int
     @State var basePlaylist: Playlist?
@@ -21,7 +22,7 @@ struct ContentView: View {
         self.playlistManager = playlistManager
         self.playablesManager = playablesManager
         self.settings = settings
-        
+
         if settings.autoStart {
             let playlist = settings.lastPlayed.playlist ?? playlistManager.allPlaylist
             self.playablesManager.set (basePlaylist: playlist)
@@ -42,6 +43,8 @@ struct ContentView: View {
         } else {
             self.tabSelection = 1
         }
+        
+        nowPlayableCommandHandler.setupMediaPlayerNoticationView ()
     }
     
     var body: some View {
@@ -55,7 +58,7 @@ struct ContentView: View {
                     }
                 }
             
-            PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView)
+            PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView, nowPlayableCommandHandler: nowPlayableCommandHandler)
                 .tag (2)
                 .onChange (of: switchToPlaylistView) {
                     tabSelection = 1

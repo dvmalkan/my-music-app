@@ -16,6 +16,7 @@ struct PlayablesView: View {
     var playlistManager: PlaylistManager
     @ObservedObject var playablesManager: PlayablesManager
     var settings: PlaylistSettings
+    let nowPlayableCommandHandler: NowPlayableCommandHandler?
     
     @ObservedObject private var groupByModel: GroupByModel
     @State private var currentGroupByString: String
@@ -45,17 +46,22 @@ struct PlayablesView: View {
 
     // Check link to understand how @Binding needs to be setup without compilation error.
     // https://stackoverflow.com/questions/56973959/swiftui-how-to-implement-a-custom-init-with-binding-variables
-    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings, switchToPlaylistView: Binding<Bool>) {
+    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings, switchToPlaylistView: Binding<Bool>, nowPlayableCommandHandler: NowPlayableCommandHandler? = nil) {
         self.playlistManager = playlistManager
         self.playablesManager = playablesManager
         self.settings = settings
         
         self._switchToPlaylistView = switchToPlaylistView
+        self.nowPlayableCommandHandler = nowPlayableCommandHandler
+
 
         self.groupByModel = settings.groupByModel
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         
         playablesManager.sortWorkingPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy)
+        if self.nowPlayableCommandHandler != nil {
+            self.nowPlayableCommandHandler!.playablesView = self
+        }
     }
     
     
@@ -304,7 +310,7 @@ struct PlayablesView: View {
         prevPlayingSelection = selection
     }
     
-    private func playSelection (fromStart: Bool) {
+    func playSelection (fromStart: Bool) {
         if isPlaying {
             prevPlayingSelection!.stop ()
         }
@@ -329,6 +335,7 @@ struct PlayablesView: View {
 
         selection.play ()
         updateIsPlaying ()
+        setupNotificationView ()
     }
     
     private func sort () {
@@ -481,7 +488,7 @@ struct PlayablesView: View {
         playNextOrPreviousGroup (playNext: false)
     }
     
-    private func pauseSelection () {
+    func pauseSelection () {
         if selection != nil {
             selection!.pause ()
         }
@@ -589,6 +596,46 @@ struct PlayablesView: View {
         return filterText = dynamicPlaylist.filterExpression ?? ""
     }
     
+    /*
+    func setupMediaPlayerNoticationView () {
+        let commandCenter = MPRemoteCommandCenter.shared ()
+        
+        // Add handler for Play Command
+        commandCenter.playCommand.addTarget {_ in
+            self.playSelection (fromStart: false)
+            return .success
+        }
+        // Add handler for Pause Command
+        commandCenter.pauseCommand.addTarget {_ in
+            self.pauseSelection ()
+            return .success
+        }
+        commandCenter.previousTrackCommand.addTarget {_ in
+            self.playPrevious ()
+            return .success
+        }
+        commandCenter.nextTrackCommand.addTarget {_ in
+            self.playNext ()
+            return .success
+        }
+    }
+     */
+    
+    func setupNotificationView () {
+        var nowPlayingInfo = [String : Any]()
+        nowPlayingInfo[MPMediaItemPropertyTitle] = self.selection!.name
+        nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = self.selection!.playableItem.getProperty (property: .Album)
+        /*
+         nowPlayingInfo[MPMediaItemPropertyArtist] = "artist name"
+        nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = currentSongDuration
+        self.nowPlayingInfo?[MPMediaItemPropertyArtwork] = MPMediaItemArtwork (boundsSize: img.size, requestHandler: { (size) -> UIImage in
+            return img
+        })
+         */
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
+    }
+
+
 } // PlayableView
 
 private class PlayableViewObserver: PlayableObserver {
@@ -604,20 +651,6 @@ private class PlayableViewObserver: PlayableObserver {
 
 }
 
-/*
-func setupNotificationView () {
-    var nowPlayingInfo = [String(), String()]
-    nowPlayingInfo[MPMediaItemPropertyTitle] = "title name"
-    nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = "album name"
-    nowPlayingInfo[MPMediaItemPropertyArtist] = "artist name"
-    nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = currentSongDuration
-    self.nowPlayingInfo?[MPMediaItemPropertyArtwork] = MPMediaItemArtwork (boundsSize: img.size, requestHandler: { (size) -> UIImage in return img
-    })
-    
-    
-    MPNowPlayingInfoCenter.default().nowPlayingInfo
-}
- */
 
 #Preview {
     @Previewable @State var switchToPlaylistView = false
