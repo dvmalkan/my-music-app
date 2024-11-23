@@ -44,5 +44,14 @@ class NowPlayableCommandHandler {
             }
             return .success
         }
+        commandCenter.changeShuffleModeCommand.addTarget { _ in
+            self.playablesManager.sortCurrentPlayables(sortOrder: .Shuffle)
+            return .success
+        }
+        commandCenter.changeRepeatModeCommand.addTarget { _ in
+            self.playablesManager.play (fromStart: true)
+            return .success
+        }
+         
     }
 }
