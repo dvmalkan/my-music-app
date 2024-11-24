@@ -14,9 +14,15 @@ struct InPlaylistButton: View {
         Button {
             inPlaylist.toggle ()
         } label: {
-            Label ("Toggle in Playlist", systemImage: inPlaylist ? "checkmark" : "plus.circle")
-                .labelStyle (.iconOnly)
-                .foregroundStyle (.red)
+            if inPlaylist {
+                Label ("Toggle in Playlist", systemImage: "checkmark")
+                    .labelStyle (.iconOnly)
+                    .foregroundStyle (.red)
+            } else {
+                Label ("Toggle in Playlist", systemImage: "plus.circle")
+                    .labelStyle (.iconOnly)
+                    .foregroundStyle (.red)
+            }
         }
     }
 }

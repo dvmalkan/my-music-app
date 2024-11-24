@@ -15,6 +15,14 @@ struct PlayableRow: View {
     var showInPlaylist: Bool
     @State var inPlaylist: Bool
     
+    init (playablesManager: PlayablesManager, playable: Playable, groupBy: GroupBy, showInPlaylist: Bool, inPlaylist: Bool) {
+        self.playablesManager = playablesManager
+        self.playable = playable
+        self.groupBy = groupBy
+        self.showInPlaylist = showInPlaylist
+        self.inPlaylist = inPlaylist
+    }
+    
     private func getFirstLine () -> String {
         return playable.name
     }

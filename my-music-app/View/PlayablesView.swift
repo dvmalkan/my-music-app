@@ -284,15 +284,20 @@ struct PlayablesView: View {
                 Spacer ()
             }
         } // VStack
-        /*
         .onDisappear {
+            if inEditMode {
+                inEditMode.toggle ()
+                setEditModeData ()
+            }
+
+            /*
             if selection != nil {
                 selection!.removeObserver (observer: playableViewObserver!)
                 selection!.stop ()
             }
             selection = nil
+             */
         }
-         */
     } // Body View
     
     func playSelection (fromStart: Bool) {
