@@ -38,7 +38,7 @@ struct PlayablesView: View {
 
     // Check link to understand how @Binding needs to be setup without compilation error.
     // https://stackoverflow.com/questions/56973959/swiftui-how-to-implement-a-custom-init-with-binding-variables
-    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings, switchToPlaylistView: Binding<Bool>, nowPlayableCommandHandler: NowPlayableCommandHandler? = nil) {
+    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings, switchToPlaylistView: Binding<Bool>) {
         self.playlistManager = playlistManager
         self.playablesManager = playablesManager
         self.settings = settings

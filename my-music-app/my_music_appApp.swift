@@ -39,10 +39,13 @@ struct my_music_appApp: App {
             debugPrint ("In AppDelegate")
             let audioSession = AVAudioSession.sharedInstance ()
             do {
-                // try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers, .allowAirPlay])
-                try audioSession.setCategory (.playback, mode: .default, options: [.allowAirPlay])
+                // TBD: For some reason .allowAirPLay fails .. need to look into later. Give error code -50. See link below for explanation.
+                // https://learn.microsoft.com/en-us/dotnet/api/avfoundation.avaudiosessionerrorcode?view=xamarin-ios-sdk-12
+                // .mixWithOthers is not preferred, since the audio does not stop if another audio-based app starts or is going on.
+                // try audioSession.setCategory (.playback, mode: .default, options: [.mixWithOthers, .allowAirPlay])
+                try audioSession.setCategory (.playback, mode: .default)
                 try audioSession.setActive (true)
-                
+
                 debugPrint ("Playback OK")
             } catch {
                 debugPrint (error)

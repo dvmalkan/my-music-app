@@ -20,6 +20,7 @@
 		CF878DFE2CE6258C00828450 /* GroupByPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF878DFD2CE6258500828450 /* GroupByPicker.swift */; };
 		CF878E002CE6458200828450 /* GroupByMultiPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF878DFF2CE6457900828450 /* GroupByMultiPicker.swift */; };
 		CF878E0E2CEE405600828450 /* NowPlayableCommandHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF878E0D2CEE404B00828450 /* NowPlayableCommandHandler.swift */; };
+		CF878E102CF2BC9700828450 /* AudioInterruptHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF878E0F2CF2BC8F00828450 /* AudioInterruptHandler.swift */; };
 		CFA383E32C8C07C80083C62C /* PlayableSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E22C8C07C80083C62C /* PlayableSlider.swift */; };
 		CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */; };
 		CFB96AC72C86AA7C003CBAED /* PlaylistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC62C86AA7C003CBAED /* PlaylistView.swift */; };
@@ -60,6 +61,7 @@
 		CF878DFD2CE6258500828450 /* GroupByPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupByPicker.swift; sourceTree = "<group>"; };
 		CF878DFF2CE6457900828450 /* GroupByMultiPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupByMultiPicker.swift; sourceTree = "<group>"; };
 		CF878E0D2CEE404B00828450 /* NowPlayableCommandHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayableCommandHandler.swift; sourceTree = "<group>"; };
+		CF878E0F2CF2BC8F00828450 /* AudioInterruptHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInterruptHandler.swift; sourceTree = "<group>"; };
 		CFA383E22C8C07C80083C62C /* PlayableSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableSlider.swift; sourceTree = "<group>"; };
 		CFB96AC12C86AA7C003CBAED /* my-music-app.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "my-music-app.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = my_music_appApp.swift; sourceTree = "<group>"; };
@@ -103,6 +105,7 @@
 			isa = PBXGroup;
 			children = (
 				CF878E0D2CEE404B00828450 /* NowPlayableCommandHandler.swift */,
+				CF878E0F2CF2BC8F00828450 /* AudioInterruptHandler.swift */,
 				CFA383E22C8C07C80083C62C /* PlayableSlider.swift */,
 				CF2992BD2CAF69D8004868F9 /* GetAllPlaylist.swift */,
 			);
@@ -309,6 +312,7 @@
 				CF2992C02CB376F9004868F9 /* InPlaylistButton.swift in Sources */,
 				CFB96AC72C86AA7C003CBAED /* PlaylistView.swift in Sources */,
 				CFB96ADD2C87B602003CBAED /* PlayablesView.swift in Sources */,
+				CF878E102CF2BC9700828450 /* AudioInterruptHandler.swift in Sources */,
 				CF878DF42CE4F3E000828450 /* ContentView.swift in Sources */,
 				CF878E0E2CEE405600828450 /* NowPlayableCommandHandler.swift in Sources */,
 				CF878E002CE6458200828450 /* GroupByMultiPicker.swift in Sources */,
