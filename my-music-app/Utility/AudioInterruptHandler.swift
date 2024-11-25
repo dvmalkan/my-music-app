@@ -15,9 +15,13 @@ class AudioInterruptHandler {
         self.playablesManager = playablesManager
         
         let audioSession = AVAudioSession.sharedInstance ()
-
-        // TBD .. do not regsiter as Observer for now. The audio does not restart when the interrupter sends end signal. Need to look into later.
         NotificationCenter.default.addObserver (self, selector: #selector (audioInterrupt), name: AVAudioSession.interruptionNotification, object: audioSession)
+    }
+    
+    deinit {
+        let audioSession = AVAudioSession.sharedInstance ()
+        NotificationCenter.default.removeObserver (self, name: AVAudioSession.interruptionNotification, object: audioSession)
+
     }
     
     // WIP: The use of @objc seems old fashioned. Need to revew to use a newer construct

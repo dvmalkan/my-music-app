@@ -45,13 +45,11 @@ struct PlayablesView: View {
         
         self._switchToPlaylistView = switchToPlaylistView
 
-
         self.groupByModel = settings.groupByModel
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         
         playablesManager.sortCurrentPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy)
     }
-    
     
     var body: some View {
         // let _ = Self._printChanges ()
