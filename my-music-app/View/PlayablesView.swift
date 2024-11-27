@@ -168,23 +168,23 @@ struct PlayablesView: View {
             } // HStack
             
             ScrollViewReader { scrollviewReader in
-                List (playablesManager.getCurrentPlayables (filterText: filterText), id:\.self, selection: $playablesManager.currentPlayable) { playable in
+                List (playablesManager.getCurrentListPlayables (filterText: filterText), id:\.self, selection: $playablesManager.currentListPlayable) { listPlayable in
                     PlayableRow (
                         playablesManager: playablesManager,
-                        playable: playable,
+                        listPlayable: listPlayable,
                         groupBy: groupByModel.currentGroupBy,
-                        showInPlaylist: showInPlaylist (playable: playable),
-                        inPlaylist: getInPlaylist (playable: playable))
-                    .id (playable.selectionId)
+                        showInPlaylist: showInPlaylist (),
+                        inPlaylist: getInPlaylist (listPlayable: listPlayable))
+                    .id (listPlayable.selectionId)
                 } // List
                 .listStyle (.plain)
-                .onChange (of: playablesManager.currentPlayable) {
-                    guard let selection = playablesManager.currentPlayable else { return }
-                    if !selection.isPlaying () {
+                .onChange (of: playablesManager.currentListPlayable) {
+                    guard let currentListPlayable = playablesManager.currentListPlayable else { return }
+                    if !currentListPlayable.playable.isPlaying () {
                         playSelection (fromStart: true)
                     }
-                    if !selection.isVisible {
-                        scrollviewReader.scrollTo (selection.selectionId, anchor: .center)
+                    if !currentListPlayable.isVisible {
+                        scrollviewReader.scrollTo (currentListPlayable.selectionId, anchor: .center)
                             
                     // let filterMessage = selection!.filterMessage ?? ""
                     // debugPrint ("Filter Message = \(filterMessage)")
@@ -193,16 +193,16 @@ struct PlayablesView: View {
                 .onChange (of: groupByModel) {
                     sort ()
                     
-                    guard let selection = playablesManager.currentPlayable else { return }
-                    scrollviewReader.scrollTo (selection.selectionId, anchor: .center)
+                    guard let currentListPlayable = playablesManager.currentListPlayable else { return }
+                    scrollviewReader.scrollTo (currentListPlayable.selectionId, anchor: .center)
                 }
                 .onChange (of: sortOrder) {
-                    guard let selection = playablesManager.currentPlayable else { return }
-                    scrollviewReader.scrollTo (selection.selectionId, anchor: .center)
+                    guard let currentListPlayable = playablesManager.currentListPlayable else { return }
+                    scrollviewReader.scrollTo (currentListPlayable.selectionId, anchor: .center)
                 }
                 .onAppear () {
                     self.settings.set (lastPlaylist: playablesManager.basePlaylist)
-                    if firstTime && playablesManager.currentPlayable != nil {
+                    if firstTime && playablesManager.currentListPlayable != nil {
                         playSelection (fromStart: true)
                         firstTime.toggle ()
                     }
@@ -269,14 +269,14 @@ struct PlayablesView: View {
                 Spacer ()
             } // HStack
             
-            PlayableProgressBar (selection: $playablesManager.currentPlayable, isPlaying: $playablesManager.isPlaying)
+            PlayableProgressBar (selection: $playablesManager.currentListPlayable, isPlaying: $playablesManager.isPlaying)
             HStack {
-                let selection = playablesManager.currentPlayable
-                if selection != nil {
-                    Text ("\(selection!.name)")
+                let currentListPlayable = playablesManager.currentListPlayable
+                if currentListPlayable != nil {
+                    Text ("\(currentListPlayable!.playable.name)")
                         .padding (.leading)
                 } else {
-                    Text ("\(playablesManager.getCurrentPlayables ().count) songs, Time = \(getTotalDuration ())")
+                    Text ("\(playablesManager.getCurrentListPlayables ().count) songs, Time = \(getTotalDuration ())")
                         .padding (.leading)
                 }
                 Spacer ()
@@ -299,9 +299,9 @@ struct PlayablesView: View {
     } // Body View
     
     func playSelection (fromStart: Bool) {
-        let playables = playablesManager.getCurrentPlayables ()
-        if playablesManager.currentPlayable == nil && playables.count > 0 {
-            playablesManager.currentPlayable = playables[0]
+        let listPlayables = playablesManager.getCurrentListPlayables ()
+        if playablesManager.currentListPlayable == nil && listPlayables.count > 0 {
+            playablesManager.currentListPlayable = listPlayables[0]
         }
 
         playablesManager.play (fromStart: fromStart)
@@ -319,17 +319,17 @@ struct PlayablesView: View {
     }
     
     func getCurrentTime () -> TimeInterval {
-        let selection = playablesManager.currentPlayable
-        if selection != nil {
-            return selection!.getCurrentTime ()
+        let currentListPlayable = playablesManager.currentListPlayable
+        if currentListPlayable != nil {
+            return currentListPlayable!.playable.getCurrentTime ()
         }
         return 0
     }
      private func getTotalDuration () -> String {
          var duration: TimeInterval = 0
          
-         for playable in playablesManager.getCurrentPlayables () {
-             duration = duration + playable.getDuration ()
+         for listPlayable in playablesManager.getCurrentListPlayables () {
+             duration = duration + listPlayable.playable.getDuration ()
          }
          let formatter = DateComponentsFormatter ()
          let durationString = formatter.string (from: duration)
@@ -356,16 +356,16 @@ struct PlayablesView: View {
         }
     }
     
-    private func showInPlaylist (playable: Playable) -> Bool {
+    private func showInPlaylist () -> Bool {
         let staticPlaylist = playablesManager.basePlaylist as? StaticPlaylist
         return inEditMode && staticPlaylist != nil
     }
 
-    private func getInPlaylist (playable: Playable) -> Bool {
+    private func getInPlaylist (listPlayable: ListPlayable) -> Bool {
         guard let staticPlaylist = playablesManager.basePlaylist as? StaticPlaylist else {
             return false
         }
-        return staticPlaylist.hasPlayable (playable: playable)
+        return staticPlaylist.hasPlayable (playable: listPlayable.playable)
     }
     
     private func createDynamicPlaylist () {

@@ -27,20 +27,22 @@ struct ContentView: View {
         self.audioInterruptHandler = AudioInterruptHandler (playablesManager: playablesManager)
 
         if settings.autoStart {
+            /*
             let playlist = settings.lastPlayed.playlist ?? playlistManager.allPlaylist
             self.playablesManager.set (basePlaylist: playlist)
             
-            var currentPlayable = settings.lastPlayed.playable
-            if nil == currentPlayable {
+            var lastPlayable = settings.lastPlayed.playable
+            if nil == lastPlayable {
                 let playables = playlist.getPlayables ()
                 if nil != playables {
                     let count = playables!.count
                     if count > 0 {
-                        currentPlayable = playables![0]
+                        lastPlayable = playables![0]
                     }
                 }
             }
-            self.playablesManager.currentPlayable = currentPlayable
+            self.playablesManager.currentListPlayable = lastPlayable
+         */
             
             self.tabSelection = 2
         } else {

@@ -9,7 +9,7 @@ import SwiftUI
 import Playlist
 
 struct PlayableProgressBar : View {
-    @Binding var selection: Playable?
+    @Binding var selection: ListPlayable?
     @Binding var isPlaying: Bool
 
     @State var currentTimeString: String = ""
@@ -40,7 +40,7 @@ struct PlayableProgressBar : View {
     
     private func getDuration () -> TimeInterval {
         if selection != nil {
-            return selection!.getDuration ()
+            return selection!.playable.getDuration ()
         }
         return 0
     }
@@ -50,8 +50,8 @@ struct PlayableProgressBar : View {
             return 0.0
         }
 
-        let currentTime = selection!.getCurrentTime ()
-        let duration = selection!.getDuration ()
+        let currentTime = selection!.playable.getCurrentTime ()
+        let duration = selection!.playable.getDuration ()
         
         let value = Float (currentTime) / Float (duration)
         return value
@@ -59,7 +59,7 @@ struct PlayableProgressBar : View {
     
     private func playAt (atTime: Double) {
         if selection != nil {
-            selection!.playAt (atTime: atTime)
+            selection!.playable.playAt (atTime: atTime)
         }
     }
     
@@ -77,7 +77,7 @@ struct PlayableProgressBar : View {
     
     func getCurrentTime () -> TimeInterval {
         if selection != nil {
-            return selection!.getCurrentTime ()
+            return selection!.playable.getCurrentTime ()
         }
         return 0
     }

@@ -10,28 +10,28 @@ import Playlist
 
 struct PlayableRow: View {
     @State var playablesManager: PlayablesManager
-    var playable: Playable
+    var listPlayable: ListPlayable
     var groupBy: GroupBy
     var showInPlaylist: Bool
     @State var inPlaylist: Bool
     
-    init (playablesManager: PlayablesManager, playable: Playable, groupBy: GroupBy, showInPlaylist: Bool, inPlaylist: Bool) {
+    init (playablesManager: PlayablesManager, listPlayable: ListPlayable, groupBy: GroupBy, showInPlaylist: Bool, inPlaylist: Bool) {
         self.playablesManager = playablesManager
-        self.playable = playable
+        self.listPlayable = listPlayable
         self.groupBy = groupBy
         self.showInPlaylist = showInPlaylist
         self.inPlaylist = inPlaylist
     }
     
     private func getFirstLine () -> String {
-        return playable.name
+        return listPlayable.playable.name
     }
     
     private func getSecondLine () -> String {
         var property = groupBy.getPlayableProperty ()
         if property == .Name { property = .Artist }
         
-        let propValue = playable.playableItem.getProperty (property: property)
+        let propValue = listPlayable.playable.playableItem.getProperty (property: property)
         if nil != propValue {
             return propValue!
         } else {
@@ -46,7 +46,7 @@ struct PlayableRow: View {
     var body: some View {
         // let _ = Self._printChanges ()
         HStack (spacing: 3) {
-            playable.playableItem.getImage ()
+            listPlayable.playable.playableItem.getImage ()
                 .resizable ()
                 .frame (width: 40, height: 40)
                 .aspectRatio(contentMode: .fit)
@@ -54,10 +54,10 @@ struct PlayableRow: View {
                 .overlay (LazyVStack {
                     Color.clear
                     .onAppear {
-                        playable.isVisible = true
+                        listPlayable.isVisible = true
                     }
                     .onDisappear {
-                        playable.isVisible = false
+                        listPlayable.isVisible = false
                     }
                 })
             VStack (alignment: .leading, spacing: 3) {
@@ -77,9 +77,9 @@ struct PlayableRow: View {
                         if isSelectedPlaylistReadOnly () { return }
                         guard let playlist = playablesManager.basePlaylist as? StaticPlaylist else { return }
                         if inPlaylist {
-                            playlist.addPlayable (playable: playable)
+                            playlist.addPlayable (playable: listPlayable.playable)
                         } else {
-                            playlist.removePlayable (playable: playable)
+                            playlist.removePlayable (playable: listPlayable.playable)
                         }
                     }
             }
@@ -91,6 +91,6 @@ struct PlayableRow: View {
     let allPlaylist = getAllPlaylist ()
     let settings = PlaylistSettings ()
     let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
-    let playable = allPlaylist.getPlayables()![0]
-    PlayableRow (playablesManager: playablesManager, playable: playable, groupBy: GroupBy.Name, showInPlaylist: true, inPlaylist: false)
+    let playable = ListPlayable (playable: allPlaylist.getPlayables()![0], selectionId: 0)
+    PlayableRow (playablesManager: playablesManager, listPlayable: playable, groupBy: GroupBy.Name, showInPlaylist: true, inPlaylist: false)
 }
