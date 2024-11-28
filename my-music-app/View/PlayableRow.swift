@@ -91,6 +91,7 @@ struct PlayableRow: View {
     let allPlaylist = getAllPlaylist ()
     let settings = PlaylistSettings ()
     let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
-    let playable = ListPlayable (playable: allPlaylist.getPlayables()![0], selectionId: 0)
-    PlayableRow (playablesManager: playablesManager, listPlayable: playable, groupBy: GroupBy.Name, showInPlaylist: true, inPlaylist: false)
+    let playable = allPlaylist.getPlayables ()![0]
+    let listPlayable = ListPlayable (playable: playable, selectionId: 0, groupByPropertyValue: playable.name)
+    PlayableRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: GroupBy.Name, showInPlaylist: true, inPlaylist: false)
 }

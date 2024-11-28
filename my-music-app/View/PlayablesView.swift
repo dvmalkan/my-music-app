@@ -48,7 +48,8 @@ struct PlayablesView: View {
         self.groupByModel = settings.groupByModel
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         
-        playablesManager.sortCurrentPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy)
+        self.playablesManager.set (groupBy: settings.groupByModel.currentGroupBy)
+        self.playablesManager.sortListPlayables (sortOrder: sortOrder)
     }
     
     var body: some View {
@@ -168,7 +169,7 @@ struct PlayablesView: View {
             } // HStack
             
             ScrollViewReader { scrollviewReader in
-                List (playablesManager.getCurrentListPlayables (filterText: filterText), id:\.self, selection: $playablesManager.currentListPlayable) { listPlayable in
+                List (playablesManager.getListPlayables (filterText: filterText), id:\.self, selection: $playablesManager.currentListPlayable) { listPlayable in
                     PlayableRow (
                         playablesManager: playablesManager,
                         listPlayable: listPlayable,
@@ -190,9 +191,7 @@ struct PlayablesView: View {
                     // debugPrint ("Filter Message = \(filterMessage)")
                     }
                 }
-                .onChange (of: groupByModel) {
-                    sort ()
-                    
+                .onChange (of: currentGroupByString) {
                     guard let currentListPlayable = playablesManager.currentListPlayable else { return }
                     scrollviewReader.scrollTo (currentListPlayable.selectionId, anchor: .center)
                 }
@@ -213,12 +212,13 @@ struct PlayablesView: View {
                 GroupByPicker (groupByModel: groupByModel, currentGroupByString: $currentGroupByString)
                     .onChange (of: currentGroupByString) {
                         groupByModel.setCurrentFrom (rawValue: currentGroupByString)
+                        playablesManager.set (groupBy: groupByModel.currentGroupBy)
+
                         groupByModel.broadcastChange ()
-                        sort ()
                     }
                 Button (action: {   // Sort Button
                     sortOrder = sortOrder.getNext ()
-                    sort ()
+                    playablesManager.sortListPlayables (sortOrder: sortOrder, propagateChange: true)
                 }) {
                     Image (systemName: sortOrder.getDisplayImageName ())
                         .resizable ()
@@ -276,7 +276,7 @@ struct PlayablesView: View {
                     Text ("\(currentListPlayable!.playable.name)")
                         .padding (.leading)
                 } else {
-                    Text ("\(playablesManager.getCurrentListPlayables ().count) songs, Time = \(getTotalDuration ())")
+                    Text ("\(playablesManager.getListPlayables ().count) songs, Time = \(getTotalDuration ())")
                         .padding (.leading)
                 }
                 Spacer ()
@@ -299,7 +299,7 @@ struct PlayablesView: View {
     } // Body View
     
     func playSelection (fromStart: Bool) {
-        let listPlayables = playablesManager.getCurrentListPlayables ()
+        let listPlayables = playablesManager.getListPlayables ()
         if playablesManager.currentListPlayable == nil && listPlayables.count > 0 {
             playablesManager.currentListPlayable = listPlayables[0]
         }
@@ -314,10 +314,6 @@ struct PlayablesView: View {
          */
     }
     
-    private func sort () {
-        playablesManager.sortCurrentPlayables (sortOrder: sortOrder, groupBy: groupByModel.currentGroupBy, propagateChange: true)
-    }
-    
     func getCurrentTime () -> TimeInterval {
         let currentListPlayable = playablesManager.currentListPlayable
         if currentListPlayable != nil {
@@ -328,7 +324,7 @@ struct PlayablesView: View {
      private func getTotalDuration () -> String {
          var duration: TimeInterval = 0
          
-         for listPlayable in playablesManager.getCurrentListPlayables () {
+         for listPlayable in playablesManager.getListPlayables () {
              duration = duration + listPlayable.playable.getDuration ()
          }
          let formatter = DateComponentsFormatter ()

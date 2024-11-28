@@ -63,7 +63,7 @@
 		CF878E0D2CEE404B00828450 /* NowPlayableCommandHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayableCommandHandler.swift; sourceTree = "<group>"; };
 		CF878E0F2CF2BC8F00828450 /* AudioInterruptHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInterruptHandler.swift; sourceTree = "<group>"; };
 		CFA383E22C8C07C80083C62C /* PlayableSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableSlider.swift; sourceTree = "<group>"; };
-		CFB96AC12C86AA7C003CBAED /* my-music-app.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "my-music-app.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CFB96AC12C86AA7C003CBAED /* yo..play.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = yo..play.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = my_music_appApp.swift; sourceTree = "<group>"; };
 		CFB96AC62C86AA7C003CBAED /* PlaylistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistView.swift; sourceTree = "<group>"; };
 		CFB96AC82C86AA7E003CBAED /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -124,7 +124,7 @@
 		CFB96AC22C86AA7C003CBAED /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				CFB96AC12C86AA7C003CBAED /* my-music-app.app */,
+				CFB96AC12C86AA7C003CBAED /* yo..play.app */,
 				CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */,
 			);
 			name = Products;
@@ -186,9 +186,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		CFB96AC02C86AA7C003CBAED /* my-music-app */ = {
+		CFB96AC02C86AA7C003CBAED /* yo..play */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "my-music-app" */;
+			buildConfigurationList = CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "yo..play" */;
 			buildPhases = (
 				CFB96ABD2C86AA7C003CBAED /* Sources */,
 				CFE8F0B92CBC8A28001DB2E0 /* Frameworks */,
@@ -200,9 +200,9 @@
 				CF63011B2CBC562E0061788F /* PBXTargetDependency */,
 				CF6301192CBC56280061788F /* PBXTargetDependency */,
 			);
-			name = "my-music-app";
+			name = yo..play;
 			productName = "my-music-app";
-			productReference = CFB96AC12C86AA7C003CBAED /* my-music-app.app */;
+			productReference = CFB96AC12C86AA7C003CBAED /* yo..play.app */;
 			productType = "com.apple.product-type.application";
 		};
 		CFF6C1FC2C9F65B400EE9C2B /* my-music-appTests */ = {
@@ -268,7 +268,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				CFB96AC02C86AA7C003CBAED /* my-music-app */,
+				CFB96AC02C86AA7C003CBAED /* yo..play */,
 				CFF6C1FC2C9F65B400EE9C2B /* my-music-appTests */,
 			);
 		};
@@ -343,7 +343,7 @@
 		};
 		CFF6C2022C9F65B400EE9C2B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = CFB96AC02C86AA7C003CBAED /* my-music-app */;
+			target = CFB96AC02C86AA7C003CBAED /* yo..play */;
 			targetProxy = CFF6C2012C9F65B400EE9C2B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -578,7 +578,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "my-music-app" */ = {
+		CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "yo..play" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				CFB96AD02C86AA7E003CBAED /* Debug */,

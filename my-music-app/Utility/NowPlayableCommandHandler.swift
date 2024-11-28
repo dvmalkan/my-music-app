@@ -45,7 +45,14 @@ class NowPlayableCommandHandler {
             return .success
         }
         commandCenter.changeShuffleModeCommand.addTarget { _ in
-            self.playablesManager.sortCurrentPlayables(sortOrder: .Shuffle)
+            var sortOrder = self.playablesManager.sortOrder
+            
+            if sortOrder == .Shuffle {
+                sortOrder = .Ascending
+            } else {
+                sortOrder = .Shuffle
+            }
+            self.playablesManager.sortListPlayables (sortOrder: sortOrder, propagateChange: true)
             return .success
         }
         commandCenter.changeRepeatModeCommand.addTarget { _ in
