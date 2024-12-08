@@ -170,14 +170,19 @@ struct PlayablesView: View {
             
             ScrollViewReader { scrollviewReader in
                 List (playablesManager.getListPlayables (filterText: filterText), id:\.self, selection: $playablesManager.currentListPlayable) { listPlayable in
-                    PlayableRow (
-                        playablesManager: playablesManager,
-                        listPlayable: listPlayable,
-                        groupBy: groupByModel.currentGroupBy,
-                        showInPlaylist: showInPlaylist (),
-                        inPlaylist: getInPlaylist (listPlayable: listPlayable))
-                    .id (listPlayable.selectionId)
-                } // List
+                    if self.groupByModel.currentGroupBy != .Name && listPlayable.listPlayableGroup != nil {
+                         Text ("\(groupByModel.currentGroupBy.rawValue): \(listPlayable.groupByPropertyValue!)")
+                            .font (.headline)
+                            .bold ()
+                            .underline ()
+                     }
+                     PlayableRow (
+                         playablesManager: playablesManager,
+                         listPlayable: listPlayable,
+                         showInPlaylist: showInPlaylist (),
+                         inPlaylist: getInPlaylist (listPlayable: listPlayable))
+                     .id (listPlayable.selectionId)
+                 } // List
                 .listStyle (.plain)
                 .onChange (of: playablesManager.currentListPlayable) {
                     guard let currentListPlayable = playablesManager.currentListPlayable else { return }
@@ -186,10 +191,10 @@ struct PlayablesView: View {
                     }
                     if !currentListPlayable.isVisible {
                         scrollviewReader.scrollTo (currentListPlayable.selectionId, anchor: .center)
-                            
+                    }
+                    // debugPrint ("Selection Id = \(playablesManager.currentListPlayable?.selectionId)")
                     // let filterMessage = selection!.filterMessage ?? ""
                     // debugPrint ("Filter Message = \(filterMessage)")
-                    }
                 }
                 .onChange (of: currentGroupByString) {
                     guard let currentListPlayable = playablesManager.currentListPlayable else { return }
