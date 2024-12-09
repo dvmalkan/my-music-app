@@ -280,7 +280,7 @@ struct PlayablesView: View {
                     Text ("\(currentListPlayable!.playable.name)")
                         .padding (.leading)
                 } else {
-                    Text ("\(playablesManager.getListPlayables ().count) songs, Time = \(getTotalDuration ())")
+                    Text ("\(getTotalCount ()) songs, Time = \(getTotalDuration ())")
                         .padding (.leading)
                 }
                 Spacer ()
@@ -303,7 +303,7 @@ struct PlayablesView: View {
     } // Body View
     
     func playSelection (fromStart: Bool) {
-        let listPlayables = playablesManager.getListPlayables ()
+        let listPlayables = playablesManager.getListPlayables (filterText: filterText)
         if playablesManager.currentListPlayable == nil && listPlayables.count > 0 {
             playablesManager.currentListPlayable = listPlayables[0]
         }
@@ -325,11 +325,18 @@ struct PlayablesView: View {
         }
         return 0
     }
-     private func getTotalDuration () -> String {
+    
+    private func getTotalCount () -> Int {
+        guard let playables = playablesManager.getPlayables () else { return 0 }
+        return playables.count
+    }
+    
+    private func getTotalDuration () -> String {
          var duration: TimeInterval = 0
-         
-         for listPlayable in playablesManager.getListPlayables () {
-             duration = duration + listPlayable.playable.getDuration ()
+        
+        guard let playables = playablesManager.getPlayables () else { return "" }
+         for playable in playables {
+             duration = duration + playable.getDuration ()
          }
          let formatter = DateComponentsFormatter ()
          let durationString = formatter.string (from: duration)
