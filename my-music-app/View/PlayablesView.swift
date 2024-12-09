@@ -170,7 +170,7 @@ struct PlayablesView: View {
             ScrollViewReader { scrollviewReader in
                 List (playablesManager.getListPlayables (filterText: filterText), id:\.self, selection: $playablesManager.currentListPlayable) { listPlayable in
                     if self.groupByModel.currentGroupBy != .Name && isStart (listPlayable: listPlayable) {
-                         Text ("\(groupByModel.currentGroupBy.rawValue): \(listPlayable.groupByPropertyValue!)")
+                        Text (getGroupByText (groupBy: groupByModel.currentGroupBy, listPlayable: listPlayable))
                             .font (.headline)
                             .bold ()
                             .underline ()
@@ -180,7 +180,7 @@ struct PlayablesView: View {
                          listPlayable: listPlayable,
                          showInPlaylist: showInPlaylist (),
                          inPlaylist: getInPlaylist (listPlayable: listPlayable))
-                     // .id (listPlayable.selectionId)
+                     .id (listPlayable.id)
                  } // List
                 .listStyle (.plain)
                 .onChange (of: playablesManager.currentListPlayable) {
@@ -417,6 +417,15 @@ struct PlayablesView: View {
     private func isStart (listPlayable: ListPlayable) -> Bool {
         guard let listPlayableGroup = listPlayable.listPlayableGroup else { return false }
         return listPlayableGroup.from == listPlayable.id
+    }
+    
+    private func getGroupByText (groupBy: GroupBy, listPlayable: ListPlayable) -> String {
+        var propertyValue = listPlayable.groupByPropertyValue
+        if propertyValue == nil || propertyValue == "" {
+            propertyValue = "None"
+        }
+        let groupByValue = groupBy.rawValue
+        return "\(groupByValue): \(propertyValue!)"
     }
     
 } // PlayableView

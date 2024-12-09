@@ -64,7 +64,6 @@ struct PlayableRow: View {
                     // .font (.callout)
                     .font (Font.custom ("OpenSans-Bold", size: 15))
             } // VStack
-            .id (listPlayable.id)
             Spacer ()
             if showInPlaylist {
                 InPlaylistButton (inPlaylist: $inPlaylist)
@@ -88,6 +87,6 @@ struct PlayableRow: View {
     let settings = PlaylistSettings ()
     let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
     let playable = allPlaylist.getPlayables ()![0]
-    let listPlayable = ListPlayable (id: 0, playable: playable, groupByPropertyValue: playable.name)
+    let listPlayable = ListPlayable (id: 0, playable: playable)
     PlayableRow (playablesManager: playablesManager, listPlayable: listPlayable, showInPlaylist: true, inPlaylist: false)
 }
