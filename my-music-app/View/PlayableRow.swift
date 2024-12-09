@@ -9,9 +9,9 @@ import SwiftUI
 import Playlist
 
 struct PlayableRow: View {
-    @ObservedObject var playablesManager: PlayablesManager
-    var listPlayable: ListPlayable
-    var showInPlaylist: Bool
+    let playablesManager: PlayablesManager
+    let listPlayable: ListPlayable
+    let showInPlaylist: Bool
     @State var inPlaylist: Bool
     
     init (playablesManager: PlayablesManager, listPlayable: ListPlayable, showInPlaylist: Bool, inPlaylist: Bool) {
@@ -64,6 +64,7 @@ struct PlayableRow: View {
                     // .font (.callout)
                     .font (Font.custom ("OpenSans-Bold", size: 15))
             } // VStack
+            .id (listPlayable.id)
             Spacer ()
             if showInPlaylist {
                 InPlaylistButton (inPlaylist: $inPlaylist)
@@ -87,6 +88,6 @@ struct PlayableRow: View {
     let settings = PlaylistSettings ()
     let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
     let playable = allPlaylist.getPlayables ()![0]
-    let listPlayable = ListPlayable (playable: playable, groupByPropertyValue: playable.name)
+    let listPlayable = ListPlayable (id: 0, playable: playable, groupByPropertyValue: playable.name)
     PlayableRow (playablesManager: playablesManager, listPlayable: listPlayable, showInPlaylist: true, inPlaylist: false)
 }

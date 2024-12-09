@@ -13,14 +13,14 @@ import Playlist
 
 struct PlayablesView: View {
     @Binding var switchToPlaylistView: Bool
-    var playlistManager: PlaylistManager
-    @ObservedObject var playablesManager: PlayablesManager
-    var settings: PlaylistSettings
+    private let playlistManager: PlaylistManager
+    @ObservedObject private var playablesManager: PlayablesManager
+    private let settings: PlaylistSettings
     
     @ObservedObject private var groupByModel: GroupByModel
     @State private var currentGroupByString: String
 
-    @State var sortOrder: PlayableSortOrder = PlayableSortOrder.Ascending
+    @State private var sortOrder: PlayableSortOrder = PlayableSortOrder.Ascending
 
     @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
@@ -49,7 +49,6 @@ struct PlayablesView: View {
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         
         self.playablesManager.set (groupBy: settings.groupByModel.currentGroupBy)
-        self.playablesManager.sortListPlayables (sortOrder: sortOrder)
     }
     
     var body: some View {
@@ -170,7 +169,7 @@ struct PlayablesView: View {
             
             ScrollViewReader { scrollviewReader in
                 List (playablesManager.getListPlayables (filterText: filterText), id:\.self, selection: $playablesManager.currentListPlayable) { listPlayable in
-                    if self.groupByModel.currentGroupBy != .Name && listPlayable.listPlayableGroup != nil {
+                    if self.groupByModel.currentGroupBy != .Name && isStart (listPlayable: listPlayable) {
                          Text ("\(groupByModel.currentGroupBy.rawValue): \(listPlayable.groupByPropertyValue!)")
                             .font (.headline)
                             .bold ()
@@ -181,7 +180,7 @@ struct PlayablesView: View {
                          listPlayable: listPlayable,
                          showInPlaylist: showInPlaylist (),
                          inPlaylist: getInPlaylist (listPlayable: listPlayable))
-                     .id (listPlayable.selectionId)
+                     // .id (listPlayable.selectionId)
                  } // List
                 .listStyle (.plain)
                 .onChange (of: playablesManager.currentListPlayable) {
@@ -190,19 +189,19 @@ struct PlayablesView: View {
                         playSelection (fromStart: true)
                     }
                     if !currentListPlayable.isVisible {
-                        scrollviewReader.scrollTo (currentListPlayable.selectionId, anchor: .center)
+                        scrollviewReader.scrollTo (currentListPlayable.id, anchor: .center)
                     }
-                    // debugPrint ("Selection Id = \(playablesManager.currentListPlayable?.selectionId)")
+                    debugPrint ("Selection Id = \(playablesManager.currentListPlayable?.id)")
                     // let filterMessage = selection!.filterMessage ?? ""
                     // debugPrint ("Filter Message = \(filterMessage)")
                 }
                 .onChange (of: currentGroupByString) {
                     guard let currentListPlayable = playablesManager.currentListPlayable else { return }
-                    scrollviewReader.scrollTo (currentListPlayable.selectionId, anchor: .center)
+                    scrollviewReader.scrollTo (currentListPlayable.id, anchor: .center)
                 }
                 .onChange (of: sortOrder) {
                     guard let currentListPlayable = playablesManager.currentListPlayable else { return }
-                    scrollviewReader.scrollTo (currentListPlayable.selectionId, anchor: .center)
+                    scrollviewReader.scrollTo (currentListPlayable.id, anchor: .center)
                 }
                 .onAppear () {
                     self.settings.set (lastPlaylist: playablesManager.basePlaylist)
@@ -217,13 +216,13 @@ struct PlayablesView: View {
                 GroupByPicker (groupByModel: groupByModel, currentGroupByString: $currentGroupByString)
                     .onChange (of: currentGroupByString) {
                         groupByModel.setCurrentFrom (rawValue: currentGroupByString)
-                        playablesManager.set (groupBy: groupByModel.currentGroupBy)
+                        playablesManager.set (groupBy: groupByModel.currentGroupBy, propagateChange: true)
 
                         groupByModel.broadcastChange ()
                     }
                 Button (action: {   // Sort Button
                     sortOrder = sortOrder.getNext ()
-                    playablesManager.sortListPlayables (sortOrder: sortOrder, propagateChange: true)
+                    playablesManager.set (sortOrder: sortOrder, propagateChange: true)
                 }) {
                     Image (systemName: sortOrder.getDisplayImageName ())
                         .resizable ()
@@ -415,6 +414,11 @@ struct PlayablesView: View {
         return filterText = dynamicPlaylist.filterExpression ?? ""
     }
 
+    private func isStart (listPlayable: ListPlayable) -> Bool {
+        guard let listPlayableGroup = listPlayable.listPlayableGroup else { return false }
+        return listPlayableGroup.from == listPlayable.id
+    }
+    
 } // PlayableView
 
 #Preview {

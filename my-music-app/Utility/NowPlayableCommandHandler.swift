@@ -52,7 +52,7 @@ class NowPlayableCommandHandler {
             } else {
                 sortOrder = .Shuffle
             }
-            self.playablesManager.sortListPlayables (sortOrder: sortOrder, propagateChange: true)
+            self.playablesManager.set (sortOrder: sortOrder, propagateChange: true)
             return .success
         }
         commandCenter.changeRepeatModeCommand.addTarget { _ in
