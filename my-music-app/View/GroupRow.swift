@@ -12,7 +12,7 @@ struct GroupRow: View {
     @ObservedObject private var playablesManager: PlayablesManager
     private let listPlayable: ListPlayable
     private let groupBy: GroupBy
-    private let buttonIconSize = 15.0
+    private let buttonIconSize = 10.0
 
     init (playablesManager: PlayablesManager, listPlayable: ListPlayable, groupBy: GroupBy) {
         self.playablesManager = playablesManager
@@ -32,7 +32,6 @@ struct GroupRow: View {
             Text (getGroupByText (groupBy: groupBy, listPlayable: listPlayable))
                 .font (.headline)
                 .bold ()
-                .underline ()
             Spacer ()
                 Button (action: { // Expand
                     guard let listPlayableGroup = listPlayable.listPlayableGroup else { return }
