@@ -60,7 +60,7 @@ struct PlayablesView: View {
                 }) {
                     getImage (playlist: playablesManager.basePlaylist)
                         .resizable()
-                        .frame (width: 30, height: 30)
+                        .frame (width: buttonIconSize, height: buttonIconSize)
                         .padding(.leading)
                     Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
                         .foregroundColor (.primary)
@@ -170,17 +170,16 @@ struct PlayablesView: View {
             ScrollViewReader { scrollviewReader in
                 List (playablesManager.getListPlayables (filterText: filterText), id:\.self, selection: $playablesManager.currentListPlayable) { listPlayable in
                     if self.groupByModel.currentGroupBy != .Name && isStart (listPlayable: listPlayable) {
-                        Text (getGroupByText (groupBy: groupByModel.currentGroupBy, listPlayable: listPlayable))
-                            .font (.headline)
-                            .bold ()
-                            .underline ()
+                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: groupByModel.currentGroupBy)
                      }
-                     PlayableRow (
-                         playablesManager: playablesManager,
-                         listPlayable: listPlayable,
-                         showInPlaylist: showInPlaylist (),
-                         inPlaylist: getInPlaylist (listPlayable: listPlayable))
-                     .id (listPlayable.id)
+                    if groupIsExpanded (listPlayable: listPlayable) {
+                        PlayableRow (
+                            playablesManager: playablesManager,
+                            listPlayable: listPlayable,
+                            showInPlaylist: showInPlaylist (),
+                            inPlaylist: getInPlaylist (listPlayable: listPlayable))
+                        .id (listPlayable.id)
+                    }
                  } // List
                 .listStyle (.plain)
                 .onChange (of: playablesManager.currentListPlayable) {
@@ -191,7 +190,7 @@ struct PlayablesView: View {
                     if !currentListPlayable.isVisible {
                         scrollviewReader.scrollTo (currentListPlayable.id, anchor: .center)
                     }
-                    debugPrint ("Selection Id = \(playablesManager.currentListPlayable?.id)")
+                    // debugPrint ("Selection Id = \(playablesManager.currentListPlayable?.id)")
                     // let filterMessage = selection!.filterMessage ?? ""
                     // debugPrint ("Filter Message = \(filterMessage)")
                 }
@@ -426,13 +425,9 @@ struct PlayablesView: View {
         return listPlayableGroup.from == listPlayable.id
     }
     
-    private func getGroupByText (groupBy: GroupBy, listPlayable: ListPlayable) -> String {
-        var propertyValue = listPlayable.groupByPropertyValue
-        if propertyValue == nil || propertyValue == "" {
-            propertyValue = "None"
-        }
-        let groupByValue = groupBy.rawValue
-        return "\(groupByValue): \(propertyValue!)"
+    private func groupIsExpanded (listPlayable: ListPlayable) -> Bool {
+        guard let listPlayableGroup = listPlayable.listPlayableGroup else { return true }
+        return listPlayableGroup.isExpanded
     }
     
 } // PlayableView

@@ -31,6 +31,7 @@
 		CFB96ADE2C87C0DF003CBAED /* sample-1.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AD72C87B1DD003CBAED /* sample-1.m4a */; };
 		CFB96ADF2C87C0E5003CBAED /* sample-2.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AD82C87B1F5003CBAED /* sample-2.m4a */; };
 		CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */; };
+		CFE8637D2D07A715002CB3C3 /* GroupRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE8637C2D07A710002CB3C3 /* GroupRow.swift */; };
 		CFE8F0BC2CBC8A41001DB2E0 /* Playlist in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BB2CBC8A41001DB2E0 /* Playlist */; };
 		CFE8F0BE2CBC8A48001DB2E0 /* SetExpression in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BD2CBC8A48001DB2E0 /* SetExpression */; };
 		CFE8F0C12CBC8A6F001DB2E0 /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0C02CBC8A6F001DB2E0 /* MyUtilLib */; };
@@ -73,6 +74,7 @@
 		CFB96AD82C87B1F5003CBAED /* sample-2.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = "sample-2.m4a"; sourceTree = "<group>"; };
 		CFB96ADC2C87B602003CBAED /* PlayablesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayablesView.swift; sourceTree = "<group>"; };
 		CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableRow.swift; sourceTree = "<group>"; };
+		CFE8637C2D07A710002CB3C3 /* GroupRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupRow.swift; sourceTree = "<group>"; };
 		CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "my-music-appTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -159,6 +161,7 @@
 				CF2992BF2CB376DB004868F9 /* InPlaylistButton.swift */,
 				CFB96AD42C86D368003CBAED /* PlaylistRow.swift */,
 				CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */,
+				CFE8637C2D07A710002CB3C3 /* GroupRow.swift */,
 				CF878DFD2CE6258500828450 /* GroupByPicker.swift */,
 				CF878DFF2CE6457900828450 /* GroupByMultiPicker.swift */,
 				CF878DF32CE4F3CE00828450 /* ContentView.swift */,
@@ -319,6 +322,7 @@
 				CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */,
 				CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */,
 				CFA383E32C8C07C80083C62C /* PlayableSlider.swift in Sources */,
+				CFE8637D2D07A715002CB3C3 /* GroupRow.swift in Sources */,
 				CF878DF82CE569B700828450 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
