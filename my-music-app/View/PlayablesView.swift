@@ -228,6 +228,13 @@ struct PlayablesView: View {
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
                 Spacer ()
+                Button (action: {   // Repeat Button
+                    playablesManager.toggleRepeat (propagateChange: true)
+                }) {
+                    Image (systemName: getRepeatImageName ())
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
                 Button (action: {   // Play Previous Button
                 }) {
                     Image (systemName: "backward.circle.fill")
@@ -428,6 +435,9 @@ struct PlayablesView: View {
     private func groupIsExpanded (listPlayable: ListPlayable) -> Bool {
         guard let listPlayableGroup = listPlayable.listPlayableGroup else { return true }
         return listPlayableGroup.isExpanded
+    }
+    private func getRepeatImageName () -> String {
+        return playablesManager.repeatCurrent ? "repeat.circle.fill" : "repeat.circle"
     }
     
 } // PlayableView

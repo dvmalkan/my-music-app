@@ -56,7 +56,7 @@ class NowPlayableCommandHandler {
             return .success
         }
         commandCenter.changeRepeatModeCommand.addTarget { _ in
-            self.playablesManager.play (fromStart: true)
+            self.playablesManager.toggleRepeat (propagateChange: true)
             return .success
         }
          
