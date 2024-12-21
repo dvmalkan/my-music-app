@@ -62,8 +62,8 @@ struct GroupRow: View {
 
 #Preview {
     let allPlaylist = getAllPlaylist ()
-    let settings = PlaylistSettings ()
-    let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
+    let settings = PlaylistSettings.sharedInit ()
+    let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
     let playable = allPlaylist.getPlayables ()![0]
     let listPlayable = ListPlayable (id: 0, playable: playable)
     GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: GroupBy.Album)

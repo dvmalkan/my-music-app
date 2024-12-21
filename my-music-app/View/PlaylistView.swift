@@ -141,6 +141,6 @@ struct PlaylistView: View {
 #Preview {
     @Previewable @State var basePlaylist: Playlist?
     let allPlaylist = getAllPlaylist ()
-    let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
+    let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
     PlaylistView (playlistManager: playlistManager, basePlaylist: $basePlaylist)
 }

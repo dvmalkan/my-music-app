@@ -77,7 +77,7 @@ struct PlaylistRow : View {
 
 #Preview {
     let allPlaylist = getAllPlaylist ()
-    let playlistManager = PlaylistManager (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
+    let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
     let playlists = playlistManager.getPlaylists (filterText: "")
     PlaylistRow (playlist: playlists[0], canBeRenamed: false)
 }

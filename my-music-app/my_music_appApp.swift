@@ -11,47 +11,75 @@ import Playlist
 
 @main
 struct my_music_appApp: App {
-    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @UIApplicationDelegateAdaptor var delegate: AppDelegate
     
+    // Setup the Primary Scene
     var body: some Scene {
         WindowGroup {
             let allPlaylist = getAllPlaylist ()
             
             let dbURL = try! FileManager.default.url (for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
-                        .appendingPathComponent("yoplay.sqlite")
+                .appendingPathComponent("yoplay.sqlite")
             
-            let playlistDb = PlaylistDb (dbURL: dbURL)
-
-            let settings = PlaylistSettings ()
-            let playlistManager = PlaylistManager (allPlaylist: allPlaylist, playlistDb: playlistDb, loadMetadataTask: loadMetadataAsTask)
-            let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
-
+            let playlistDb = PlaylistDb.initShared (dbURL: dbURL)
+            
+            let settings = PlaylistSettings.sharedInit ()
+            let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb, loadMetadataTask: loadMetadataAsTask)
+            let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
+            
             ContentView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
         }
     }
+}
     
-    /// AppDelegate
-    /// Adapted from https://www.kodeco.com/books/swiftui-cookbook/v1.0/chapters/4-playing-audio-video-in-the-background-in-swiftui
-    class AppDelegate: NSObject, UIApplicationDelegate {
-        
-        // This method is called when the application finishes launching
-        func application (_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
-            debugPrint ("In AppDelegate")
-            let audioSession = AVAudioSession.sharedInstance ()
-            do {
-                // TBD: For some reason .allowAirPLay fails .. need to look into later. Give error code -50. See link below for explanation.
-                // https://learn.microsoft.com/en-us/dotnet/api/avfoundation.avaudiosessionerrorcode?view=xamarin-ios-sdk-12
-                // .mixWithOthers is not preferred, since the audio does not stop if another audio-based app starts or is going on.
-                // try audioSession.setCategory (.playback, mode: .default, options: [.mixWithOthers, .allowAirPlay])
-                try audioSession.setCategory (.playback, mode: .default)
-                try audioSession.setActive (true)
+/// AppDelegate: https://developer.apple.com/documentation/uikit/uiapplicationdelegate
+/// Adapted from https://www.kodeco.com/books/swiftui-cookbook/v1.0/chapters/4-playing-audio-video-in-the-background-in-swiftui
+class AppDelegate: UIResponder, UIApplicationDelegate {
+    
+    // This method is called when the application finishes launching
+    func application (_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
+        debugPrint ("In AppDelegate")
+        let audioSession = AVAudioSession.sharedInstance ()
+        do {
+            // TBD: For some reason .allowAirPlay fails .. need to look into later. Give error code -50. See link below for explanation.
+            // https://learn.microsoft.com/en-us/dotnet/api/avfoundation.avaudiosessionerrorcode?view=xamarin-ios-sdk-12
+            // .mixWithOthers is not preferred, since the audio does not stop if another audio-based app starts or is going on.
+            // OLD try audioSession.setCategory (.playback, mode: .default, options: [.mixWithOthers, .allowAirPlay])
+            try audioSession.setCategory (.playback, mode: .default)
+            try audioSession.setActive (true)
+            
+            // This is apparently to show nowplaying controls on lock screen.
+            // From: https://stackoverflow.com/questions/77000365/carplay-scenedelegate-never-called-in-swiftui
+            application.beginReceivingRemoteControlEvents ()
 
-                debugPrint ("Playback OK")
-            } catch {
-                debugPrint (error)
-            }
+            debugPrint ("Playback OK")
+        } catch {
+            debugPrint (error)
+        }
 
-            return true
+        return true
+    }
+    
+    /*
+     // Setup the CarPlay Scene - per manifest defined in Info.plist .. see element UIApplicationSceneManifest
+     // Doesn't seem to be required, since the 'if' clause is never true (see below).
+     // More details on whether this is required at: https://developer.apple.com/documentation/carplay/cptemplateapplicationscene
+    func application (_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+            
+        if connectingSceneSession.role == UISceneSession.Role.carTemplateApplication {  // This is never true .. needs to be looked into
+            let scene =  UISceneConfiguration (name: "CarPlaySceneConfiguration", sessionRole: connectingSceneSession.role)
+            scene.delegateClass = CarPlaySceneDelegate.self
+            return scene
+        } else {
+            return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
         }
     }
+     */
+    
+    func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
+        // Called when the user discards a scene session.
+        // If any sessions were discarded while the application was not running, this will be called shortly after application:didFinishLaunchingWithOptions.
+        // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
+    }
+
 }
