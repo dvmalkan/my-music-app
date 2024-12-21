@@ -12,7 +12,6 @@ struct PlaylistView: View {
     @ObservedObject var playlistManager: PlaylistManager
     @Binding var basePlaylist: Playlist?
 
-    @State private var selection = Set<UUID> ()
     @State private var filterText: String = ""
     @State private var inSavePlaylist = false
     @FocusState private var newPlaylistFocused: Bool
@@ -92,16 +91,17 @@ struct PlaylistView: View {
                         .padding (.trailing)
                     }
                 } // HStack
-                List (selection: $selection) {
+                List (selection: $playlistManager.selectedId) {
                     ForEach (playlistManager.getPlaylists (filterText: filterText)) { playlist in
                         PlaylistRow (playlist: playlist, canBeRenamed: inRenameMode)
                             .deleteDisabled (playlist.isReadOnly)
                     }
                     .onDelete (perform: removeRows)
                     .listStyle (.plain)
-                    .onChange (of: selection) {
+                    .onChange (of: playlistManager.selectedId) {
+                        guard let selectedId = playlistManager.selectedId else { return }
                         // Set basePlaylist - this change is caught by ContentView to switch to PlayablesView
-                        basePlaylist = playlistManager.getPlaylist (id: selection.first!)
+                        basePlaylist = playlistManager.getPlaylist (id: selectedId)
                     }
                 } // List
             } // NavigationStack

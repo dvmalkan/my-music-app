@@ -9,13 +9,11 @@ import SwiftUI
 import Playlist
 import CarPlay
 
-class CPPlaylistTemplate {
+class CPPlaylist {
     @ObservedObject var playlistManager: PlaylistManager
-    var playablesManager: PlayablesManager
 
-    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager) {
+    init (playlistManager: PlaylistManager) {
         self.playlistManager = playlistManager
-        self.playablesManager = playablesManager
     }
     
     func getListTemplate () -> CPListTemplate {
@@ -23,13 +21,10 @@ class CPPlaylistTemplate {
         
         var items = [CPListItem] ()
         for playlist in playlists {
-            // let item = CPPlaylistItem (playlist: playlist)
-            
             let item = CPListItem (text: playlist.name, detailText: nil, image: playlist.getUIImage ())
-            item.userInfo = playlist
             item.handler = { selectableItem, completion in
                 debugPrint ("Selected item: \(playlist.name)")
-                self.playablesManager.set (basePlaylist: playlist, propagateChange: true)
+                self.playlistManager.selectedId = playlist.id
                 completion ()
             }
             items.append(item)
@@ -37,7 +32,8 @@ class CPPlaylistTemplate {
         
         let section = CPListSection (items: items)
         let listTemplate = CPListTemplate (title: "Playlists", sections: [section])
-        
+        listTemplate.tabImage = StaticPlaylist.getUIImage ()
+
         return listTemplate
     }
 }

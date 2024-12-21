@@ -12,16 +12,29 @@ import Playlist
 
 // Scene Delegate for CarPlay
 class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
-    var interfaceController: CPInterfaceController?
+    private var interfaceController: CPInterfaceController?
+    private let playlistManager: PlaylistManager
+    private let playablesManager: PlayablesManager
+    private let cpPlaylist: CPPlaylist
+    private let cpPlayables: CPPlayables
+
+    override init () {
+        my_music_appApp.initialize ()
+        
+        self.playlistManager = PlaylistManager.shared ()
+        self.playablesManager = PlayablesManager.shared ()
+        self.cpPlaylist = CPPlaylist (playlistManager: playlistManager)
+        self.cpPlayables = CPPlayables (playablesManager: playablesManager)
+    }
     
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         self.interfaceController = interfaceController
         
-        let playlistManager = PlaylistManager.shared ()
-        let playablesManager = PlayablesManager.shared ()
-        let playlistTemplate = CPPlaylistTemplate (playlistManager: playlistManager, playablesManager: playablesManager)
-        let listTemplate = playlistTemplate.getListTemplate ()
-        interfaceController.setRootTemplate (listTemplate, animated: false, completion: nil)
+        let playlistTemplate = cpPlaylist.getListTemplate ()
+        let playablesTemplate = cpPlayables.getListTemplate ()
+        
+        let tabBarTemplate = CPTabBarTemplate.init (templates: [playlistTemplate, playablesTemplate])
+        interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
     }
     
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didDisconnect interfaceController: CPInterfaceController, from window: CPWindow) {

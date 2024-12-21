@@ -12,20 +12,35 @@ import Playlist
 @main
 struct my_music_appApp: App {
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
+    private static var initialized = false
+    
+    public static func initialize () {
+        if initialized { return }
+        
+        let allPlaylist = getAllPlaylist ()
+        
+        let dbURL = try! FileManager.default.url (for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
+            .appendingPathComponent("yoplay.sqlite")
+        
+        let playlistDb = PlaylistDb.initShared (dbURL: dbURL)
+        
+        let settings = PlaylistSettings.sharedInit ()
+        PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb, loadMetadataTask: loadMetadataAsTask)
+        PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
+        
+        initialized = true
+    }
+    
+    init () {
+        my_music_appApp.initialize ()
+    }
     
     // Setup the Primary Scene
     var body: some Scene {
         WindowGroup {
-            let allPlaylist = getAllPlaylist ()
-            
-            let dbURL = try! FileManager.default.url (for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
-                .appendingPathComponent("yoplay.sqlite")
-            
-            let playlistDb = PlaylistDb.initShared (dbURL: dbURL)
-            
-            let settings = PlaylistSettings.sharedInit ()
-            let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb, loadMetadataTask: loadMetadataAsTask)
-            let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
+            let settings = PlaylistSettings.shared ()
+            let playlistManager = PlaylistManager.shared ()
+            let playablesManager = PlayablesManager.shared ()
             
             ContentView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
         }
