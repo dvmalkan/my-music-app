@@ -49,7 +49,7 @@ struct PlaylistView: View {
                     }
                     .padding (.leading)
                     Spacer ()
-                    Toggle ("Edit", isOn: $inRenameMode)
+                    Toggle (inRenameMode ? "Done" : "Edit", isOn: $inRenameMode)
                         .toggleStyle (.button)
                         .padding (.trailing)
                 } // HStack

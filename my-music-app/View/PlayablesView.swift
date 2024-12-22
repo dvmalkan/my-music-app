@@ -68,7 +68,7 @@ struct PlayablesView: View {
                 .padding (.leading)
                 Spacer ()
                 if selectedPlaylistCanBeEdited () { // Decide whether to show the Edit toggle button or not.
-                    Toggle ("Edit", isOn: $inEditMode)
+                    Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
                         .padding(.trailing)
                         .toggleStyle (.button)
                         .onChange (of: inEditMode) {
