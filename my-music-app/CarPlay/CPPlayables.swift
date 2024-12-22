@@ -27,7 +27,7 @@ class CPPlayables {
             if groupIsExpanded(listPlayable: listPlayable) {
                 let item = CPListItem (text: listPlayable.playable.name, detailText: nil, image: listPlayable.playable.playableItem.getUIImage ())
                 item.handler = { selectableItem, completion in
-                    self.playablesManager.currentListPlayable = listPlayable
+                    self.playablesManager.selectedListPlayable = listPlayable
                     completion ()
                 } // handler
                 items.append (item)
