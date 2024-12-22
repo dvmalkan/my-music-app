@@ -19,8 +19,8 @@ class CPPlaylist {
         cpListTemplate.tabImage = StaticPlaylist.getUIImage ()
     }
     
-    func updateListTemplate () {
-        let playlists = playlistManager.getPlaylists (filterText: "")
+    func updateListTemplate (filterText: String) {
+        let playlists = playlistManager.getPlaylists (filterText: filterText)
         
         var items = [CPListItem] ()
         for playlist in playlists {

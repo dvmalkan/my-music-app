@@ -19,21 +19,28 @@ class CPPlayables {
         cpListTemplate.tabImage = PlayableItem.getDefaultUIImage ()
     }
     
-    func updateListTemplate () {
-        let listPlayables = playablesManager.getListPlayables (filterText: "")
+    func updateListTemplate (filterText: String) {
+        let listPlayables = playablesManager.getListPlayables (filterText: filterText)
         
         var items = [CPListItem] ()
         for listPlayable in listPlayables {
-            let item = CPListItem (text: listPlayable.playable.name, detailText: nil, image: listPlayable.playable.playableItem.getUIImage ())
-            item.handler = { selectableItem, completion in
-                debugPrint ("Selected item: \(listPlayable.playable.name)")
-                self.playablesManager.currentListPlayable = listPlayable
-                completion ()
-            }
-            items.append (item)
+            if groupIsExpanded(listPlayable: listPlayable) {
+                let item = CPListItem (text: listPlayable.playable.name, detailText: nil, image: listPlayable.playable.playableItem.getUIImage ())
+                item.handler = { selectableItem, completion in
+                    self.playablesManager.currentListPlayable = listPlayable
+                    completion ()
+                } // handler
+                items.append (item)
+            } // groupIsExpanded
         }
         
         let section = CPListSection (items: items)
         cpListTemplate.updateSections ([section])
     }
 }
+
+private func groupIsExpanded (listPlayable: ListPlayable) -> Bool {
+    guard let listPlayableGroup = listPlayable.listPlayableGroup else { return true }
+    return listPlayableGroup.isExpanded
+}
+

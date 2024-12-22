@@ -30,21 +30,51 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         self.interfaceController = interfaceController
         
-        self.cpPlaylist.updateListTemplate ()
-        self.cpPlayables.updateListTemplate ()
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
         
         let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.cpListTemplate])
         interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
         
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleBasePlaylistChange), name: .basePlaylistChange, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistFilterTextChange), name: .playlistFilterTextChange, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesFilterTextChange), name: .playablesFilterTextChange, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSortOrderChange), name: .playablesSortOrderChange, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupByChange), name: .playablesGroupByChange, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupExpansionChange), name: .playablesGroupExpansionChange, object: nil)
     }
     
     @objc func handleBasePlaylistChange (notification: NSNotification) {
-        self.cpPlayables.updateListTemplate ()
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
     }
         
+    @objc func handlePlaylistFilterTextChange (notification: NSNotification) {
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+    }
+        
+    @objc func handlePlayablesFilterTextChange (notification: NSNotification) {
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+    }
+    
+    @objc func handlePlayablesSortOrderChange (notification: NSNotification) {
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+    }
+
+    @objc func handlePlayablesGroupByChange (notification: NSNotification) {
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+    }
+
+    @objc func handlePlayablesGroupExpansionChange (notification: NSNotification) {
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+    }
+
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didDisconnect interfaceController: CPInterfaceController, from window: CPWindow) {
         self.interfaceController = nil
         NotificationCenter.default.removeObserver (self, name: .basePlaylistChange, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playlistFilterTextChange, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playablesFilterTextChange, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playablesSortOrderChange, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playablesGroupByChange, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playablesGroupExpansionChange, object: nil)
         }
 }

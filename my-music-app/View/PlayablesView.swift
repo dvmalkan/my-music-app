@@ -22,7 +22,6 @@ struct PlayablesView: View {
 
     @State private var sortOrder: PlayableSortOrder = PlayableSortOrder.Ascending
 
-    @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
 
     @State private var creatingDynamicPlaylist = false
@@ -79,7 +78,7 @@ struct PlayablesView: View {
             } // HStack
             HStack {
                 Spacer ()
-                TextField ("", text:$filterText, prompt: Text("Find"))
+                TextField ("", text:$playablesManager.filterText, prompt: Text("Find"))
                     .padding ()
                     .textInputAutocapitalization (.never)
                     .disableAutocorrection (true)
@@ -91,7 +90,7 @@ struct PlayablesView: View {
                         Button ("OK", role: .cancel) { }
                     }
                 Spacer ()
-                if !filterText.isEmpty && !inEditMode && !creatingDynamicPlaylist {
+                if !playablesManager.filterText.isEmpty && !inEditMode && !creatingDynamicPlaylist {
                     Button (action: { // Create Dynamic Playlist
                         creatingDynamicPlaylist = true
                         newDynamicPlaylistTextfieldFocused = true
@@ -168,7 +167,7 @@ struct PlayablesView: View {
             } // HStack
             
             ScrollViewReader { scrollviewReader in
-                List (playablesManager.getListPlayables (filterText: filterText), id:\.self, selection: $playablesManager.currentListPlayable) { listPlayable in
+                List (playablesManager.getListPlayables (filterText: playablesManager.filterText), id:\.self, selection: $playablesManager.currentListPlayable) { listPlayable in
                     if self.groupByModel.currentGroupBy != .Name && isStart (listPlayable: listPlayable) {
                         GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: groupByModel.currentGroupBy)
                      }
@@ -201,6 +200,9 @@ struct PlayablesView: View {
                 .onChange (of: sortOrder) {
                     guard let currentListPlayable = playablesManager.currentListPlayable else { return }
                     scrollviewReader.scrollTo (currentListPlayable.id, anchor: .center)
+                }
+                .onChange (of: playablesManager.filterText) {
+                    NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
                 }
                 .onAppear () {
                     self.settings.set (lastPlaylist: playablesManager.basePlaylist)
@@ -309,7 +311,7 @@ struct PlayablesView: View {
     } // Body View
     
     func playSelection (fromStart: Bool) {
-        let listPlayables = playablesManager.getListPlayables (filterText: filterText)
+        let listPlayables = playablesManager.getListPlayables (filterText: playablesManager.filterText)
         if playablesManager.currentListPlayable == nil && listPlayables.count > 0 {
             playablesManager.currentListPlayable = listPlayables[0]
         }
@@ -360,10 +362,10 @@ struct PlayablesView: View {
         if playablesManager.basePlaylistIsDynamic () {
             if inEditMode {
                 let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist
-                savedFilterText = filterText
-                filterText = dynamicPlaylist!.filterExpression ?? ""
+                savedFilterText = playablesManager.filterText
+                playablesManager.filterText = dynamicPlaylist!.filterExpression ?? ""
             } else {
-                filterText = savedFilterText
+                playablesManager.filterText = savedFilterText
                 savedFilterText = ""
             }
         }
@@ -386,14 +388,14 @@ struct PlayablesView: View {
             try playlistManager.createDynamicPlaylist (
                 name: dynamicPlaylistName,
                 basePlaylist: playablesManager.basePlaylist,
-                filterExpression: filterText)
+                filterExpression: playablesManager.filterText)
             alertMessage = "Playlist \(dynamicPlaylistName) created"
             showAlert = true
             
             dynamicPlaylistName = ""
             creatingDynamicPlaylist = false
             newDynamicPlaylistTextfieldFocused = false
-            filterText = ""
+            playablesManager.filterText = ""
         } catch {
             switch error {
             case let ErrorPlaylistCreate.AlreadyExists(value):
@@ -409,7 +411,7 @@ struct PlayablesView: View {
         guard let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist else {
             return
         }
-        dynamicPlaylist.setFilterExpression (filterExpression: filterText)
+        dynamicPlaylist.setFilterExpression (filterExpression: playablesManager.filterText)
         inEditMode = false
     }
     
@@ -417,14 +419,14 @@ struct PlayablesView: View {
         guard let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist else {
             return false
         }
-        return dynamicPlaylist.filterExpression == filterText
+        return dynamicPlaylist.filterExpression == playablesManager.filterText
     }
     
     private func revertDynamicPlaylistFilterExpression () {
         guard let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist else {
             return
         }
-        return filterText = dynamicPlaylist.filterExpression ?? ""
+        return playablesManager.filterText = dynamicPlaylist.filterExpression ?? ""
     }
 
     private func isStart (listPlayable: ListPlayable) -> Bool {
@@ -436,17 +438,21 @@ struct PlayablesView: View {
         guard let listPlayableGroup = listPlayable.listPlayableGroup else { return true }
         return listPlayableGroup.isExpanded
     }
+    
     private func getRepeatImageName () -> String {
         return playablesManager.repeatCurrent ? "repeat.circle.fill" : "repeat.circle"
     }
     
 } // PlayableView
 
+public extension Notification.Name {
+    static let playablesFilterTextChange = Notification.Name ("playablesFilterTextChange")
+}
+
 #Preview {
     @Previewable @State var switchToPlaylistView = false
-    let settings = PlaylistSettings.sharedInit ()
-    let allPlaylist = getAllPlaylist ()
-    let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
-    let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
+    let settings = PlaylistSettings.shared ()
+    let playlistManager = PlaylistManager.shared ()
+    let playablesManager = PlayablesManager.shared ()
     PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView)
 }

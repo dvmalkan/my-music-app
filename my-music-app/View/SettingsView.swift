@@ -45,6 +45,6 @@ struct SettingsView: View {
     }
 }
 #Preview {
-    let settings = PlaylistSettings.sharedInit ()
+    let settings = PlaylistSettings.shared ()
     SettingsView (settings: settings)
 }

@@ -78,9 +78,8 @@ struct ContentView: View {
 }
 
 #Preview {
-    let settings = PlaylistSettings.sharedInit ()
-    let allPlaylist = getAllPlaylist ()
-    let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
-    let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
+    let settings = PlaylistSettings.shared ()
+    let playlistManager = PlaylistManager.shared ()
+    let playablesManager = PlayablesManager.shared ()
     ContentView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
 }

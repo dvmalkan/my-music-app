@@ -12,7 +12,6 @@ struct PlaylistView: View {
     @ObservedObject var playlistManager: PlaylistManager
     @Binding var basePlaylist: Playlist?
 
-    @State private var filterText: String = ""
     @State private var inSavePlaylist = false
     @FocusState private var newPlaylistFocused: Bool
     @State private var playlistName: String = ""
@@ -28,7 +27,7 @@ struct PlaylistView: View {
             NavigationStack {
                 HStack {
                     Spacer ()
-                    TextField ("", text:$filterText, prompt: Text("Find"))
+                    TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
                         .padding ()
                         .textInputAutocapitalization (.never)
                         .disableAutocorrection (true)
@@ -92,7 +91,7 @@ struct PlaylistView: View {
                     }
                 } // HStack
                 List (selection: $playlistManager.selectedId) {
-                    ForEach (playlistManager.getPlaylists (filterText: filterText)) { playlist in
+                    ForEach (playlistManager.getPlaylists (filterText: playlistManager.filterText)) { playlist in
                         PlaylistRow (playlist: playlist, canBeRenamed: inRenameMode)
                             .deleteDisabled (playlist.isReadOnly)
                     }
@@ -102,6 +101,9 @@ struct PlaylistView: View {
                         guard let selectedId = playlistManager.selectedId else { return }
                         // Set basePlaylist - this change is caught by ContentView to switch to PlayablesView
                         basePlaylist = playlistManager.getPlaylist (id: selectedId)
+                    }
+                    .onChange (of: playlistManager.filterText) {
+                        NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
                     }
                 } // List
             } // NavigationStack
@@ -137,10 +139,13 @@ struct PlaylistView: View {
         }
     }
 } // PlaylistView
-    
+
+public extension Notification.Name {
+    static let playlistFilterTextChange = Notification.Name ("playlistFilterTextChange")
+}
+
 #Preview {
     @Previewable @State var basePlaylist: Playlist?
-    let allPlaylist = getAllPlaylist ()
-    let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, loadMetadataTask: loadMetadataAsTask)
+    let playlistManager = PlaylistManager.shared ()
     PlaylistView (playlistManager: playlistManager, basePlaylist: $basePlaylist)
 }
