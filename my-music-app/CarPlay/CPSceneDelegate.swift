@@ -30,14 +30,21 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         self.interfaceController = interfaceController
         
-        let playlistTemplate = cpPlaylist.getListTemplate ()
-        let playablesTemplate = cpPlayables.getListTemplate ()
+        self.cpPlaylist.updateListTemplate ()
+        self.cpPlayables.updateListTemplate ()
         
-        let tabBarTemplate = CPTabBarTemplate.init (templates: [playlistTemplate, playablesTemplate])
+        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.cpListTemplate])
         interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
+        
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handleBasePlaylistChange), name: .basePlaylistChange, object: nil)
     }
     
+    @objc func handleBasePlaylistChange (notification: NSNotification) {
+        self.cpPlayables.updateListTemplate ()
+    }
+        
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didDisconnect interfaceController: CPInterfaceController, from window: CPWindow) {
-            self.interfaceController = nil
+        self.interfaceController = nil
+        NotificationCenter.default.removeObserver (self, name: .basePlaylistChange, object: nil)
         }
 }

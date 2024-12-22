@@ -11,12 +11,15 @@ import CarPlay
 
 class CPPlayables {
     @ObservedObject var playablesManager: PlayablesManager
+    public private(set) var cpListTemplate: CPListTemplate
 
     init (playablesManager: PlayablesManager) {
         self.playablesManager = playablesManager
+        cpListTemplate = CPListTemplate (title: "Songs", sections: [])
+        cpListTemplate.tabImage = PlayableItem.getDefaultUIImage ()
     }
     
-    func getListTemplate () -> CPListTemplate {
+    func updateListTemplate () {
         let listPlayables = playablesManager.getListPlayables (filterText: "")
         
         var items = [CPListItem] ()
@@ -31,9 +34,6 @@ class CPPlayables {
         }
         
         let section = CPListSection (items: items)
-        let listTemplate = CPListTemplate (title: "Songs", sections: [section])
-        listTemplate.tabImage = PlayableItem.getDefaultUIImage ()
-
-        return listTemplate
+        cpListTemplate.updateSections ([section])
     }
 }
