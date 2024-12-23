@@ -9,18 +9,24 @@ import SwiftUI
 import Playlist
 
 struct PlayableRow: View {
-    let playablesManager: PlayablesManager
-    let listPlayable: ListPlayable
-    let showInPlaylist: Bool
-    @State var inPlaylist: Bool
+    @ObservedObject private var playablesManager: PlayablesManager
+    private let listPlayable: ListPlayable
+    private let showInPlaylist: Bool
     
-    init (playablesManager: PlayablesManager, listPlayable: ListPlayable, showInPlaylist: Bool, inPlaylist: Bool) {
+    init (playablesManager: PlayablesManager, listPlayable: ListPlayable, showInPlaylist: Bool) {
         self.playablesManager = playablesManager
         self.listPlayable = listPlayable
         self.showInPlaylist = showInPlaylist
-        self.inPlaylist = inPlaylist
     }
     
+    private func getInPlaylist () -> Bool {
+        guard let staticPlaylist = self.playablesManager.basePlaylist as? StaticPlaylist else {
+            return false
+        }
+        let hasPlayable = staticPlaylist.hasPlayable (playable: self.listPlayable.playable)
+        return hasPlayable
+    }
+
     private func getFirstLine () -> String {
         return listPlayable.playable.name
     }
@@ -66,27 +72,31 @@ struct PlayableRow: View {
             } // VStack
             Spacer ()
             if showInPlaylist {
-                InPlaylistButton (inPlaylist: $inPlaylist)
-                    .disabled (isSelectedPlaylistReadOnly ())
-                    .onChange (of: inPlaylist) {
-                        if isSelectedPlaylistReadOnly () { return }
-                        guard let playlist = playablesManager.basePlaylist as? StaticPlaylist else { return }
-                        if inPlaylist {
-                            playlist.addPlayable (playable: listPlayable.playable)
-                        } else {
-                            playlist.removePlayable (playable: listPlayable.playable)
-                        }
+                Button (action: {
+                    if isSelectedPlaylistReadOnly () { return }
+                    guard let playlist = playablesManager.basePlaylist as? StaticPlaylist else { return }
+                    let inPlaylist = getInPlaylist ()
+                    if !inPlaylist {
+                        playlist.addPlayable (playable: listPlayable.playable)
+                    } else {
+                        playlist.removePlayable (playable: listPlayable.playable)
                     }
+                }) {
+                    Image (systemName: getInPlaylist () ? "checkmark" : "plus.circle")
+                        .resizable ()
+                        .frame (width: 15, height: 15)
+                        .foregroundStyle (.red)
+                }
+                .disabled (isSelectedPlaylistReadOnly ())
             }
         } // HStack
     } // Body View
 }
 
 #Preview {
-    let settings = PlaylistSettings.shared ()
     let playablesManager = PlayablesManager.shared ()
     let allPlaylist = getAllPlaylist ()
     let playable = allPlaylist.getPlayables ()![0]
     let listPlayable = ListPlayable (id: 0, playable: playable)
-    PlayableRow (playablesManager: playablesManager, listPlayable: listPlayable, showInPlaylist: true, inPlaylist: false)
+    PlayableRow (playablesManager: playablesManager, listPlayable: listPlayable, showInPlaylist: true)
 }

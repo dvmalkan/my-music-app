@@ -175,8 +175,7 @@ struct PlayablesView: View {
                         PlayableRow (
                             playablesManager: playablesManager,
                             listPlayable: listPlayable,
-                            showInPlaylist: showInPlaylist (),
-                            inPlaylist: getInPlaylist (listPlayable: listPlayable))
+                            showInPlaylist: showInPlaylist ())
                         .id (listPlayable.id)
                     }
                  } // List
@@ -376,13 +375,6 @@ struct PlayablesView: View {
         return inEditMode && staticPlaylist != nil
     }
 
-    private func getInPlaylist (listPlayable: ListPlayable) -> Bool {
-        guard let staticPlaylist = playablesManager.basePlaylist as? StaticPlaylist else {
-            return false
-        }
-        return staticPlaylist.hasPlayable (playable: listPlayable.playable)
-    }
-    
     private func createDynamicPlaylist () {
         do {
             try playlistManager.createDynamicPlaylist (
