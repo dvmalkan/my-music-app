@@ -79,16 +79,6 @@ struct PlayablesView: View {
             HStack {
                 Spacer ()
                 TextField ("", text:$playablesManager.filterText, prompt: Text ("Find"))
-                    .onReceive (
-                        // This is the equivalent of onChange on the filterText.
-                        // The difference is that we wait for 2 seconds, before reacting to filterText
-                        // change. Thus listeners to the Notification below get a delayed message.
-                        // Note that this makes no difference to the PlayablesView List rebuilding.
-                        // It rebuilds everytime filterText is changed in the TextField. This is
-                        // because the PlayablesView reacts to any change to playablesManager.
-                        playablesManager.$filterText.debounce (for: .seconds(2), scheduler: DispatchQueue.main)) { _ in
-                            NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
-                        }
                     .padding ()
                     .textInputAutocapitalization (.never)
                     .disableAutocorrection (true)
@@ -209,6 +199,9 @@ struct PlayablesView: View {
                 .onChange (of: sortOrder) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
                     scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .center)
+                }
+                .onChange (of: playablesManager.filterText) {
+                    NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
                 }
                 .onAppear () {
                     self.settings.set (lastPlaylist: playablesManager.basePlaylist)

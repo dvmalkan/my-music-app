@@ -8,18 +8,28 @@
 import SwiftUI
 import Playlist
 import CarPlay
+import MyUtilLib
 
 class CPPlayables {
     @ObservedObject var playablesManager: PlayablesManager
     public private(set) var cpListTemplate: CPListTemplate
+    private let updateDebouncer: Debouncer
 
     init (playablesManager: PlayablesManager) {
         self.playablesManager = playablesManager
         cpListTemplate = CPListTemplate (title: "Songs", sections: [])
         cpListTemplate.tabImage = PlayableItem.getDefaultUIImage ()
+        updateDebouncer = Debouncer (timeInterval: 1.0)
     }
     
     func updateListTemplate (filterText: String) {
+        updateDebouncer.renewInterval ()
+        updateDebouncer.handler = {
+            self.updateListTemplateDebounced(filterText: filterText)
+        }
+    }
+    
+    private func updateListTemplateDebounced (filterText: String) {
         let listPlayables = playablesManager.getListPlayables (filterText: filterText)
         
         var items = [CPListItem] ()
