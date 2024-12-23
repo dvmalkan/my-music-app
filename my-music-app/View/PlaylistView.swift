@@ -28,6 +28,16 @@ struct PlaylistView: View {
                 HStack {
                     Spacer ()
                     TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
+                        .onReceive (
+                            // This is the equivalent of onChange on the filterText.
+                            // The difference is that we wait for 2 seconds, before reacting to filterText
+                            // change. Thus listeners to the Notification below get a delayed message.
+                            // Note that this makes no difference to the Playlist List rebuilding.
+                            // It rebuilds everytime filterText is changed in the TextField. This is
+                            // because the PlaylistView reacts to any change to playlistManager.
+                        playlistManager.$filterText.debounce (for: .seconds(2), scheduler: DispatchQueue.main)) { _ in
+                            NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
+                        }
                         .padding ()
                         .textInputAutocapitalization (.never)
                         .disableAutocorrection (true)
@@ -101,9 +111,6 @@ struct PlaylistView: View {
                         guard let selectedId = playlistManager.selectedId else { return }
                         // Set basePlaylist - this change is caught by ContentView to switch to PlayablesView
                         basePlaylist = playlistManager.getPlaylist (id: selectedId)
-                    }
-                    .onChange (of: playlistManager.filterText) {
-                        NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
                     }
                 } // List
             } // NavigationStack

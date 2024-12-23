@@ -17,6 +17,9 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     private let playablesManager: PlayablesManager
     private let cpPlaylist: CPPlaylist
     private let cpPlayables: CPPlayables
+    
+    private var lastPlaylistFilterText: String
+    private var lastPlayablesFilterText: String
 
     override init () {
         my_music_appApp.initialize ()
@@ -25,6 +28,9 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         self.playablesManager = PlayablesManager.shared ()
         self.cpPlaylist = CPPlaylist (playlistManager: playlistManager)
         self.cpPlayables = CPPlayables (playablesManager: playablesManager)
+        
+        self.lastPlaylistFilterText = ""
+        self.lastPlayablesFilterText = ""
     }
     
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
@@ -49,11 +55,17 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     }
         
     @objc func handlePlaylistFilterTextChange (notification: NSNotification) {
-        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+        if playlistManager.filterText != self.lastPlaylistFilterText {
+            self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+            self.lastPlaylistFilterText = playlistManager.filterText
+        }
     }
         
     @objc func handlePlayablesFilterTextChange (notification: NSNotification) {
-        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        if playablesManager.filterText != self.lastPlayablesFilterText {
+            self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+            self.lastPlayablesFilterText = playablesManager.filterText
+        }
     }
     
     @objc func handlePlayablesSortOrderChange (notification: NSNotification) {
