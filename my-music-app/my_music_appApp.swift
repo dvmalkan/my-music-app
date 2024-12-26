@@ -8,6 +8,7 @@
 import SwiftUI
 import AVKit
 import Playlist
+import MusicKit
 
 @main
 struct my_music_appApp: App {
@@ -50,6 +51,7 @@ struct my_music_appApp: App {
 /// AppDelegate: https://developer.apple.com/documentation/uikit/uiapplicationdelegate
 /// Adapted from https://www.kodeco.com/books/swiftui-cookbook/v1.0/chapters/4-playing-audio-video-in-the-background-in-swiftui
 class AppDelegate: UIResponder, UIApplicationDelegate {
+    private var isAuthorizedForMusicKit = false
     
     // This method is called when the application finishes launching
     func application (_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
@@ -66,6 +68,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             // This is apparently to show nowplaying controls on lock screen.
             // From: https://stackoverflow.com/questions/77000365/carplay-scenedelegate-never-called-in-swiftui
             application.beginReceivingRemoteControlEvents ()
+            
+            Task {
+                await requestMusicAuthorization ()
+            }
 
             debugPrint ("Playback OK")
         } catch {
@@ -96,5 +102,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // If any sessions were discarded while the application was not running, this will be called shortly after application:didFinishLaunchingWithOptions.
         // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
     }
+    
+    func requestMusicAuthorization () async {
+        let status = await MusicAuthorization.request()
 
+        switch status {
+            case .authorized:
+            isAuthorizedForMusicKit = true
+            case .restricted:
+            isAuthorizedForMusicKit = false
+            case .notDetermined:
+            isAuthorizedForMusicKit = false
+            case .denied:
+            isAuthorizedForMusicKit = false
+            @unknown default:
+            isAuthorizedForMusicKit = false
+        }
+    }
 }

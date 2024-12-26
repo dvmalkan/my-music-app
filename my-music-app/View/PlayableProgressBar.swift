@@ -17,7 +17,6 @@ struct PlayableProgressBar : View {
     @State var sliderValueUser: Float = 0.0
     @State var durationTimeString: String = ""
 
-
     var body: some View {
         HStack {
             Text (currentTimeString)
