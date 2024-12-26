@@ -26,7 +26,7 @@ struct my_music_appApp: App {
         let playlistDb = PlaylistDb.initShared (dbURL: dbURL)
         
         let settings = PlaylistSettings.sharedInit ()
-        PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb, loadMetadataTask: loadMetadataAsTask)
+        PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb)
         PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
         
         initialized = true
