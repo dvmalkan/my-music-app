@@ -41,9 +41,10 @@ struct ContentView: View {
                     }
                 }
             }
-            self.playablesManager.currentListPlayable = lastPlayable
-         */
-            
+            self.playablesManager.setSelectedListPlayable (playable: lastPlayable!)
+            self.playablesManager.play (fromStart: true)
+             */
+
             self.tabSelection = 2
         } else {
             self.tabSelection = 1
