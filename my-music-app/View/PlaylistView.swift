@@ -28,6 +28,10 @@ struct PlaylistView: View {
                 HStack {
                     Spacer ()
                     TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
+                        .onReceive (playlistManager.$filterText
+                            .debounce (for: .seconds(5), scheduler: DispatchQueue.main) ) {_ in
+                                UIApplication.shared.endEditing () // Hides the keyboard
+                            }
                         .padding ()
                         .textInputAutocapitalization (.never)
                         .disableAutocorrection (true)
@@ -142,6 +146,8 @@ struct PlaylistView: View {
 public extension Notification.Name {
     static let playlistFilterTextChange = Notification.Name ("playlistFilterTextChange")
 }
+
+
 
 #Preview {
     @Previewable @State var basePlaylist: Playlist?
