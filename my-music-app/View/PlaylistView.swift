@@ -126,7 +126,7 @@ struct PlaylistView: View {
     
     private func createStaticPlaylist () {
         do {
-            let playlist = try playlistManager.createStaticPlaylist (name: playlistName)
+            let playlist = try playlistManager.createStaticPlaylist (name: playlistName, description: "")
             playlistName = ""
             inSavePlaylist = false
             newPlaylistFocused = false

@@ -379,7 +379,7 @@ struct PlayablesView: View {
     private func createDynamicPlaylist () {
         do {
             try playlistManager.createDynamicPlaylist (
-                name: dynamicPlaylistName,
+                name: dynamicPlaylistName, description: "",
                 basePlaylist: playablesManager.basePlaylist,
                 filterExpression: playablesManager.filterText)
             alertMessage = "Playlist \(dynamicPlaylistName) created"
