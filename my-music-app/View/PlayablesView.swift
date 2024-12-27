@@ -85,10 +85,14 @@ struct PlayablesView: View {
                     .padding ()
                     .textInputAutocapitalization (.never)
                     .disableAutocorrection (true)
+                    .border (.blue, width: 1)
+                    .clipShape (RoundedRectangle (cornerRadius: 12))
+                /*
                     .overlay(
                         RoundedRectangle (cornerRadius: 10)
                             .stroke (Color.cyan, lineWidth: 2)
                     )
+                 */
                     .alert (alertMessage, isPresented: $showAlert) {
                         Button ("OK", role: .cancel) { }
                     }

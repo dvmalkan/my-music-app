@@ -37,9 +37,13 @@ struct PlaylistView: View {
                         .padding ()
                         .textInputAutocapitalization (.never)
                         .disableAutocorrection (true)
+                        .border (.blue, width: 1)
+                        .clipShape (RoundedRectangle (cornerRadius: 12))
+                    /*
                         .overlay (
                             RoundedRectangle (cornerRadius: 10)
                                 .stroke (Color.cyan, lineWidth: 2))
+                     */
                         .onChange (of: playlistManager.filterText) {
                             NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
                         }
