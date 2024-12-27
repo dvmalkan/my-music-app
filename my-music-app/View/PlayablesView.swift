@@ -76,10 +76,12 @@ struct PlayablesView: View {
             HStack {
                 Spacer ()
                 TextField ("", text:$playablesManager.filterText, prompt: Text ("Find"))
+                /*
                     .onReceive (playablesManager.$filterText
                         .debounce (for: .seconds(5), scheduler: DispatchQueue.main) ) {_ in
                             UIApplication.shared.endEditing ()  // Hides the keyboard
                         }
+                 */
                     .padding ()
                     .textInputAutocapitalization (.never)
                     .disableAutocorrection (true)
