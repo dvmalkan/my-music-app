@@ -118,6 +118,7 @@ struct PlaylistView: View {
         } // VStack
         .onAppear () {
             playlistManager.selectedId = nil
+            inEditMode = false
         }
     } // Body: View
     

@@ -53,9 +53,16 @@ struct PlaylistRow : View {
                 getImage (playlist: playlist)
                     .resizable()
                     .frame (width: buttonIconSize, height: buttonIconSize)
-                Text (getPlaylistPath (playlist: playlist))
-                    .foregroundColor (.primary)
-                    .font (.body)
+                VStack (alignment: .leading) {
+                    Text (getPlaylistPath (playlist: playlist))
+                        .foregroundColor (.primary)
+                        .font (.body)
+                    if playlist.description != "" {
+                        Text (playlist.description)
+                            .foregroundColor (.secondary)
+                            .font (Font.custom ("OpenSans-Bold", size: 15))
+                    }
+                }
             } else {
                 Button (action: {   // Delete
                     playlistManager.removePlaylist (playlist: playlist)
