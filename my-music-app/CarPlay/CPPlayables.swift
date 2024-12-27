@@ -35,7 +35,8 @@ class CPPlayables {
         var items = [CPListItem] ()
         for listPlayable in listPlayables {
             if groupIsExpanded(listPlayable: listPlayable) {
-                let item = CPListItem (text: listPlayable.playable.name, detailText: nil, image: listPlayable.playable.playableItem.getUIImage ())
+                let propValue = listPlayable.playable.playableItem.getProperty (property: .Artist)
+                let item = CPListItem (text: listPlayable.playable.name, detailText: propValue, image: listPlayable.playable.playableItem.getUIImage ())
                 item.handler = { selectableItem, completion in
                     self.playablesManager.selectedListPlayable = listPlayable
                     completion ()
