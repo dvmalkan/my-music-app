@@ -17,7 +17,7 @@ struct PlaylistView: View {
     @State private var playlistName: String = ""
     @State private var showAlert = false
     @State private var alertMessage = ""
-    @State private var inRenameMode: Bool = false
+    @State private var inEditMode: Bool = false
     
     private let buttonIconSize = 30.0
 
@@ -57,7 +57,7 @@ struct PlaylistView: View {
                     }
                     .padding (.leading)
                     Spacer ()
-                    Toggle (inRenameMode ? "Done" : "Edit", isOn: $inRenameMode)
+                    Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
                         .toggleStyle (.button)
                         .padding (.trailing)
                 } // HStack
@@ -100,19 +100,25 @@ struct PlaylistView: View {
                 } // HStack
                 List (selection: $playlistManager.selectedId) {
                     ForEach (playlistManager.getPlaylists (filterText: playlistManager.filterText)) { playlist in
-                        PlaylistRow (playlist: playlist, canBeRenamed: inRenameMode)
+                        PlaylistRow (playlistManager: playlistManager, playlist: playlist, inEditMode: inEditMode)
                             .deleteDisabled (playlist.isReadOnly)
                     }
                     .onDelete (perform: removeRows)
                     .listStyle (.plain)
                     .onChange (of: playlistManager.selectedId) {
-                        guard let selectedId = playlistManager.selectedId else { return }
+                        guard let selectedId = playlistManager.selectedId else {
+                            basePlaylist = nil
+                            return
+                        }
                         // Set basePlaylist - this change is caught by ContentView to switch to PlayablesView
                         basePlaylist = playlistManager.getPlaylist (id: selectedId)
                     }
                 } // List
             } // NavigationStack
         } // VStack
+        .onAppear () {
+            playlistManager.selectedId = nil
+        }
     } // Body: View
     
     private func removeRows (indexset: IndexSet) {

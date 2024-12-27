@@ -27,16 +27,18 @@ func getPlaylistPath (playlist: Playlist) -> String {
 }
 
 struct PlaylistRow : View {
-    var playlist: Playlist
-    var canBeRenamed: Bool
+    let playlistManager: PlaylistManager
+    let playlist: Playlist
+    let inEditMode: Bool
     @State var playlistName: String
     @State var dummyString: String = ""
     
     private let buttonIconSize = 30.0
     
-    init (playlist: Playlist, canBeRenamed: Bool) {
+    init (playlistManager: PlaylistManager, playlist: Playlist, inEditMode: Bool) {
+        self.playlistManager = playlistManager
         self.playlist = playlist
-        self.canBeRenamed = canBeRenamed
+        self.inEditMode = inEditMode
         self.playlistName = playlist.name
     }
     
@@ -47,14 +49,22 @@ struct PlaylistRow : View {
     var body: some View {
         // let _ = Self._printChanges ()
         HStack {
-            getImage (playlist: playlist)
-                .resizable()
-                .frame (width: 30, height: 30)
-            if !canBeRenamed || playlist.isReadOnly {
+            if !inEditMode || playlist.isReadOnly {
+                getImage (playlist: playlist)
+                    .resizable()
+                    .frame (width: buttonIconSize, height: buttonIconSize)
                 Text (getPlaylistPath (playlist: playlist))
                     .foregroundColor (.primary)
                     .font (.body)
             } else {
+                Button (action: {   // Delete
+                    playlistManager.removePlaylist (playlist: playlist)
+                }) {
+                    Image (systemName: "minus.circle.fill")
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                        .foregroundColor(.red)
+                }
                 TextField ("", text: $playlistName)
                     .foregroundColor (.primary)
                     .font (.body)
@@ -78,5 +88,5 @@ struct PlaylistRow : View {
 #Preview {
     let playlistManager = PlaylistManager.shared ()
     let playlists = playlistManager.getPlaylists (filterText: "")
-    PlaylistRow (playlist: playlists[0], canBeRenamed: false)
+    PlaylistRow (playlistManager: playlistManager, playlist: playlists[0], inEditMode: false)
 }
