@@ -142,6 +142,9 @@ struct PlaylistView: View {
             print ("Static Playlist: \(playlist) created")
         } catch {
             switch error {
+            case let ErrorPlaylistCreate.NullName(value):
+                alertMessage = value
+                showAlert = true
             case let ErrorPlaylistCreate.AlreadyExists(value):
                 alertMessage = value
                 showAlert = true

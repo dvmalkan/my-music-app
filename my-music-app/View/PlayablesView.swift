@@ -393,6 +393,9 @@ struct PlayablesView: View {
             playablesManager.filterText = ""
         } catch {
             switch error {
+            case let ErrorPlaylistCreate.NullName(value):
+                alertMessage = value
+                showAlert = true
             case let ErrorPlaylistCreate.AlreadyExists(value):
                 alertMessage = value
                 showAlert = true
