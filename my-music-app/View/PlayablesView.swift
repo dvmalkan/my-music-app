@@ -165,6 +165,7 @@ struct PlayablesView: View {
                 List (playablesManager.getListPlayables (filterText: playablesManager.filterText), id:\.self, selection: $playablesManager.selectedListPlayable) { listPlayable in
                     if self.groupByModel.currentGroupBy != .Name && isStart (listPlayable: listPlayable) {
                         GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: groupByModel.currentGroupBy)
+                            .selectionDisabled ()
                      }
                     if groupIsExpanded (listPlayable: listPlayable) {
                         PlayableRow (
