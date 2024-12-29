@@ -122,7 +122,6 @@ struct PlaylistView: View {
             playlistName = ""
             inSavePlaylist = false
             newPlaylistFocused = false
-            print ("Static Playlist: \(playlist) created")
         } catch {
             switch error {
             case let ErrorPlaylistCreate.NullName(value):

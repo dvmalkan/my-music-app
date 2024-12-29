@@ -56,6 +56,10 @@ struct ContentView: View {
     var body: some View {
         TabView (selection: $tabSelection) {
             PlaylistView (playlistManager: playlistManager, basePlaylist: $basePlaylist)
+                .tabItem {
+                    DynamicPlaylist.getImage ()
+                    Text ("Playlist")
+                }
                 .tag (1)
                 .onChange (of: basePlaylist) {
                     if basePlaylist != nil {
@@ -65,6 +69,10 @@ struct ContentView: View {
                 }
             
             PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView)
+                .tabItem {
+                    PlayableItem.getDefaultImage ()
+                    Text ("Songs")
+                }
                 .tag (2)
                 .onChange (of: switchToPlaylistView) {
                     tabSelection = 1
@@ -73,8 +81,12 @@ struct ContentView: View {
             
             SettingsView (settings: settings)
                 .tag (3)
+                .tabItem {
+                    Text ("Settings")
+                    Image (systemName: "gear")
+                }
         }
-        .tabViewStyle (.page (indexDisplayMode: .never))
+        // .tabViewStyle (.page (indexDisplayMode: .never))
     }
 }
 

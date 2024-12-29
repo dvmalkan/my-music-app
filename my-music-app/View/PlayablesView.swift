@@ -85,17 +85,16 @@ struct PlayablesView: View {
                         Button ("OK", role: .none) { }
                     }
                 Spacer ()
-                if !playablesManager.filterText.isEmpty && !inEditMode && !creatingDynamicPlaylist {
-                    Button (action: { // Create Dynamic Playlist
-                        creatingDynamicPlaylist = true
-                        newDynamicPlaylistTextfieldFocused = true
-                    }) {
-                        DynamicPlaylist.getImage ()
-                            .resizable()
-                            .frame (width: buttonIconSize, height: buttonIconSize)
-                    }
-                    .padding (.trailing)
+                Button (action: { // Create Dynamic Playlist
+                    creatingDynamicPlaylist = true
+                    newDynamicPlaylistTextfieldFocused = true
+                }) {
+                    DynamicPlaylist.getImage ()
+                        .resizable()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
                 }
+                .padding (.trailing)
+                .disabled (playablesManager.filterText.isEmpty || inEditMode || creatingDynamicPlaylist)
                 if inEditMode && playablesManager.basePlaylistIsDynamic () {
                     Button (action: {   // Save
                         saveDynamicPlaylistFilterExpression ()
