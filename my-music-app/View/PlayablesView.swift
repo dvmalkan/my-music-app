@@ -73,6 +73,24 @@ struct PlayablesView: View {
                         }
                 }
             } // HStack
+            
+            HStack {
+                GroupByPicker (groupByModel: groupByModel, currentGroupByString: $currentGroupByString)
+                    .onChange (of: currentGroupByString) {
+                        groupByModel.setCurrentFrom (rawValue: currentGroupByString)
+                        playablesManager.set (groupBy: groupByModel.currentGroupBy, propagateChange: true)
+                        groupByModel.broadcastChange ()
+                    }
+                Button (action: {   // Sort Button
+                    sortOrder = sortOrder.getNext ()
+                    playablesManager.set (sortOrder: sortOrder, propagateChange: true)
+                }) {
+                    Image (systemName: sortOrder.getDisplayImageName ())
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
+            }
+
             HStack {
                 Spacer ()
                 TextField ("", text:$playablesManager.filterText, prompt: Text ("Find"))
@@ -209,21 +227,6 @@ struct PlayablesView: View {
             } // ScrollViewReader
             
             HStack {
-                GroupByPicker (groupByModel: groupByModel, currentGroupByString: $currentGroupByString)
-                    .onChange (of: currentGroupByString) {
-                        groupByModel.setCurrentFrom (rawValue: currentGroupByString)
-                        playablesManager.set (groupBy: groupByModel.currentGroupBy, propagateChange: true)
-
-                        groupByModel.broadcastChange ()
-                    }
-                Button (action: {   // Sort Button
-                    sortOrder = sortOrder.getNext ()
-                    playablesManager.set (sortOrder: sortOrder, propagateChange: true)
-                }) {
-                    Image (systemName: sortOrder.getDisplayImageName ())
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
                 Spacer ()
                 Button (action: {   // Repeat Button
                     playablesManager.toggleRepeat (propagateChange: true)

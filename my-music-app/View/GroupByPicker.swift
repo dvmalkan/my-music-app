@@ -24,6 +24,7 @@ struct GroupByPicker: View {
                 }
             }
         }
+        .pickerStyle (.segmented)
     }
 }
 
