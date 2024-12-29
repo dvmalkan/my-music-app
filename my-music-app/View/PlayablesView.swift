@@ -166,6 +166,7 @@ struct PlayablesView: View {
                     if self.groupByModel.currentGroupBy != .Name && isStart (listPlayable: listPlayable) {
                         GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: groupByModel.currentGroupBy)
                             .selectionDisabled ()
+                            .listRowBackground (getGroupRowColor ())
                      }
                     if groupIsExpanded (listPlayable: listPlayable) {
                         PlayableRow (
@@ -435,6 +436,10 @@ struct PlayablesView: View {
         return playablesManager.repeatCurrent ? "repeat.circle.fill" : "repeat.circle"
     }
     
+    private func getGroupRowColor () -> Color {
+        return Color.secondary.opacity(0.2)
+    }
+
 } // PlayableView
 
 public extension Notification.Name {
