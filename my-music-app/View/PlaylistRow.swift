@@ -27,14 +27,16 @@ func getPlaylistPath (playlist: Playlist) -> String {
 }
 
 struct PlaylistRow : View {
-    let playlistManager: PlaylistManager
-    let playlist: Playlist
+    @ObservedObject var playlistManager: PlaylistManager
+    @ObservedObject var playlist: Playlist
     let inEditMode: Bool
     @State var playlistName: String
-    @State var dummyString: String = ""
-    
+    @State var confirmDelete = false
+    @State private var showAlert = false
+    @State private var alertMessage = ""
+
     private let buttonIconSize = 30.0
-    
+
     init (playlistManager: PlaylistManager, playlist: Playlist, inEditMode: Bool) {
         self.playlistManager = playlistManager
         self.playlist = playlist
@@ -64,32 +66,68 @@ struct PlaylistRow : View {
                     }
                 }
             } else {
-                Button (action: {   // Delete
-                    playlistManager.removePlaylist (playlist: playlist)
-                }) {
-                    Image (systemName: "minus.circle.fill")
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                        .foregroundColor(.red)
+                // Simulate Delete button. An Image with .onTapGesture.
+                // Do not use button, since having two buttons
+                // for a single list row does not work properly. See
+                // https://stackoverflow.com/questions/56561064/swiftui-multiple-buttons-in-a-list-row
+                Image (systemName: "minus.circle.fill")
+                    .resizable ()
+                    .frame (width: buttonIconSize, height: buttonIconSize)
+                    .foregroundColor(.red)
+                    .onTapGesture {
+                        confirmDelete = true
+                    }
+                .confirmationDialog ("", isPresented: $confirmDelete ) {
+                    Button("Delete Playlist: \(playlist.name)?") {
+                        deletePlaylist (playlist: playlist)
+                    }
                 }
                 TextField ("", text: $playlistName)
+                    .textInputAutocapitalization (.never)
+                    .disableAutocorrection (true)
                     .foregroundColor (.primary)
                     .font (.body)
-                Button (action: {   // Save
-                    playlist.setName (newName: playlistName)
-                    
-                    // The following workaround is simply to force a refresh.
-                    dummyString = ""
-                    dummyString = playlist.name
+                Button (action: {   // Save .. name set
+                    setName (playlist: playlist, newName: playlistName)
                 }) {
                     Image (systemName: "square.and.arrow.down")
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
                 .disabled (getSaveButtonState ())
+                .alert (alertMessage, isPresented: $showAlert) {
+                    Button ("OK", role: .none) { }
+                }
             }
         }
     } // Body View
+    
+    private func setName (playlist: Playlist, newName: String) {
+        do {
+            try playlistManager.renamePlaylist (playlist: playlist, newName: playlistName, propagateChange: true)
+        } catch {
+            switch error {
+            case let ErrorPlaylistRename.AlreadyExists(value):
+                alertMessage = value
+                showAlert = true
+            default:
+                alertMessage = "Rename Failed: Unknown error"
+                showAlert = true
+            }
+        }
+    }
+    
+    private func deletePlaylist (playlist: Playlist) {
+        do {
+            try playlistManager.removePlaylist (playlist: playlist, propagateChange: true)
+        } catch {
+            switch error {
+            default:
+                alertMessage = "Delete Failed: Unknown error"
+                showAlert = true
+            }
+        }
+    }
 }
 
 #Preview {

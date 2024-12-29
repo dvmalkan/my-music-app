@@ -67,7 +67,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             
             // This is apparently to show nowplaying controls on lock screen.
             // From: https://stackoverflow.com/questions/77000365/carplay-scenedelegate-never-called-in-swiftui
-            application.beginReceivingRemoteControlEvents ()
+            // application.beginReceivingRemoteControlEvents ()
             
             Task {
                 await requestMusicAuthorization ()

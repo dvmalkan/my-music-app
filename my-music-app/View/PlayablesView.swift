@@ -76,25 +76,13 @@ struct PlayablesView: View {
             HStack {
                 Spacer ()
                 TextField ("", text:$playablesManager.filterText, prompt: Text ("Find"))
-                /*
-                    .onReceive (playablesManager.$filterText
-                        .debounce (for: .seconds(5), scheduler: DispatchQueue.main) ) {_ in
-                            UIApplication.shared.endEditing ()  // Hides the keyboard
-                        }
-                 */
                     .padding ()
                     .textInputAutocapitalization (.never)
                     .disableAutocorrection (true)
                     .border (.blue, width: 1)
                     .clipShape (RoundedRectangle (cornerRadius: 12))
-                /*
-                    .overlay(
-                        RoundedRectangle (cornerRadius: 10)
-                            .stroke (Color.cyan, lineWidth: 2)
-                    )
-                 */
                     .alert (alertMessage, isPresented: $showAlert) {
-                        Button ("OK", role: .cancel) { }
+                        Button ("OK", role: .none) { }
                     }
                 Spacer ()
                 if !playablesManager.filterText.isEmpty && !inEditMode && !creatingDynamicPlaylist {
@@ -387,7 +375,7 @@ struct PlayablesView: View {
             try playlistManager.createDynamicPlaylist (
                 name: dynamicPlaylistName, description: "",
                 basePlaylist: playablesManager.basePlaylist,
-                filterExpression: playablesManager.filterText)
+                filterExpression: playablesManager.filterText, propagateChange: true)
             alertMessage = "Playlist \(dynamicPlaylistName) created"
             showAlert = true
             
@@ -404,7 +392,8 @@ struct PlayablesView: View {
                 alertMessage = value
                 showAlert = true
             default:
-                debugPrint ("Unknown error")
+                alertMessage =  "Create Failed: Unknown error"
+                showAlert = true
             }
         }
     }

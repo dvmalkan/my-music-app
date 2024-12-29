@@ -19,23 +19,33 @@ class NowPlayableCommandHandler {
         let commandCenter = MPRemoteCommandCenter.shared ()
         
         // Add handler for Play Command
+        commandCenter.playCommand.isEnabled = true
         commandCenter.playCommand.addTarget {_ in
             self.playablesManager.play (fromStart: false)
+            self.playablesManager.updateNowPlayingInfo ()
             return .success
         }
         // Add handler for Pause Command
+        commandCenter.pauseCommand.isEnabled = true
         commandCenter.pauseCommand.addTarget {_ in
             self.playablesManager.pause ()
+            self.playablesManager.updateNowPlayingInfo ()
             return .success
         }
+        
+        commandCenter.previousTrackCommand.isEnabled = true
         commandCenter.previousTrackCommand.addTarget {_ in
             self.playablesManager.playPrevious ()
             return .success
         }
+        
+        commandCenter.nextTrackCommand.isEnabled = true
         commandCenter.nextTrackCommand.addTarget {_ in
             self.playablesManager.playNext ()
             return .success
         }
+        
+        commandCenter.togglePlayPauseCommand.isEnabled = true
         commandCenter.togglePlayPauseCommand.addTarget {_ in
             if self.playablesManager.isPlaying {
                 self.playablesManager.pause ()
@@ -44,6 +54,9 @@ class NowPlayableCommandHandler {
             }
             return .success
         }
+        
+        commandCenter.changeShuffleModeCommand.isEnabled = true
+        commandCenter.changeShuffleModeCommand.currentShuffleType = MPShuffleType.items
         commandCenter.changeShuffleModeCommand.addTarget { _ in
             var sortOrder = self.playablesManager.sortOrder
             
@@ -55,6 +68,8 @@ class NowPlayableCommandHandler {
             self.playablesManager.set (sortOrder: sortOrder, propagateChange: true)
             return .success
         }
+        
+        commandCenter.changeRepeatModeCommand.isEnabled = true
         commandCenter.changeRepeatModeCommand.addTarget { _ in
             self.playablesManager.toggleRepeat (propagateChange: true)
             return .success
