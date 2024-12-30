@@ -11,10 +11,15 @@ import Playlist
 struct PlayableRow: View {
     @ObservedObject private var playablesManager: PlayablesManager
     private let listPlayable: ListPlayable
+    private let groupBy: GroupBy
     private let showInPlaylist: Bool
     
-    init (playablesManager: PlayablesManager, listPlayable: ListPlayable, showInPlaylist: Bool) {
+    private let imageSize = 30.0
+    private let imageSizeSmall = 20.0
+
+    init (playablesManager: PlayablesManager, listPlayable: ListPlayable, groupBy: GroupBy, showInPlaylist: Bool) {
         self.playablesManager = playablesManager
+        self.groupBy = groupBy
         self.listPlayable = listPlayable
         self.showInPlaylist = showInPlaylist
     }
@@ -49,7 +54,7 @@ struct PlayableRow: View {
         HStack (spacing: 3) {
             listPlayable.playable.playableItem.getImage ()
                 .resizable ()
-                .frame (width: 40, height: 40)
+                .frame (width: groupBy == .Album ?  imageSizeSmall : imageSize, height: groupBy == .Album ? imageSizeSmall : imageSize)
                 .aspectRatio (contentMode: .fit)
             // Below overlay code extracted from: https://medium.com/@jackvanderpump/how-to-detect-is-an-element-is-visible-in-swiftui-9ff58ca72339
                 .overlay (LazyVStack {
@@ -98,5 +103,5 @@ struct PlayableRow: View {
     let allPlaylist = getAllPlaylist ()
     let playable = allPlaylist.getPlayables ()![0]
     let listPlayable = ListPlayable (id: 0, playable: playable)
-    PlayableRow (playablesManager: playablesManager, listPlayable: listPlayable, showInPlaylist: true)
+    PlayableRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: .Name, showInPlaylist: true)
 }

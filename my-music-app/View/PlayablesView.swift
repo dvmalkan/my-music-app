@@ -189,6 +189,7 @@ struct PlayablesView: View {
                         PlayableRow (
                             playablesManager: playablesManager,
                             listPlayable: listPlayable,
+                            groupBy: groupByModel.currentGroupBy,
                             showInPlaylist: showInPlaylist ())
                         .id (listPlayable.id)
                     }
