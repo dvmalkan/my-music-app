@@ -201,7 +201,7 @@ struct PlayablesView: View {
                         playSelection (fromStart: true)
                     }
                     if !selectedListPlayable.isVisible {
-                        scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .center)
+                        scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
                     }
                     // debugPrint ("Selection Id = \(playablesManager.selectedListPlayable?.id)")
                     // let filterMessage = selection!.filterMessage ?? ""
@@ -209,11 +209,12 @@ struct PlayablesView: View {
                 }
                 .onChange (of: currentGroupByString) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
-                    scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .center)
+                    scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
                 }
                 .onChange (of: sortOrder) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
-                    scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .center)
+                    scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
+
                 }
                 .onChange (of: playablesManager.filterText) {
                     NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
