@@ -38,6 +38,7 @@ class CPPlayables {
                 let propValue = listPlayable.playable.playableItem.getProperty (property: .Artist)
                 let item = CPListItem (text: listPlayable.playable.name, detailText: propValue, image: listPlayable.playable.playableItem.getUIImage ())
                 item.handler = { selectableItem, completion in
+                    print ("Item selected")
                     self.playablesManager.selectedListPlayable = listPlayable
                     completion ()
                 } // handler

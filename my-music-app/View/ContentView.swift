@@ -28,6 +28,7 @@ struct ContentView: View {
 
         if settings.autoStart {
             /*
+             if true {
             let playlist = settings.lastPlayed.playlist ?? playlistManager.allPlaylist
             self.playablesManager.set (basePlaylist: playlist)
             
@@ -41,6 +42,9 @@ struct ContentView: View {
                     }
                 }
             }
+            
+            // Following call forces an update of ListPlayables
+            self.playablesManager.getListPlayables (filterText: "")
             self.playablesManager.setSelectedListPlayable (playable: lastPlayable!)
             self.playablesManager.play (fromStart: true)
              */

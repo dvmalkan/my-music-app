@@ -78,5 +78,8 @@ class NowPlayableCommandHandler {
                 }
                 return .commandFailed
             }
+        
+        // Enable receiving remote control events (for CarPlay and Lock Screen)
+        UIApplication.shared.beginReceivingRemoteControlEvents()
     }
 }

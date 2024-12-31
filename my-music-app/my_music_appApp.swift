@@ -33,6 +33,7 @@ struct my_music_appApp: App {
     }
     
     init () {
+        print ("In App Init")
         my_music_appApp.initialize ()
     }
     
@@ -58,16 +59,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         debugPrint ("In AppDelegate")
         let audioSession = AVAudioSession.sharedInstance ()
         do {
-            // TBD: For some reason .allowAirPlay fails .. need to look into later. Give error code -50. See link below for explanation.
+            // TBD: For some reason .allowAirPlay fails .. need to look into later. Returns error code -50. See link below for explanation.
             // https://learn.microsoft.com/en-us/dotnet/api/avfoundation.avaudiosessionerrorcode?view=xamarin-ios-sdk-12
             // .mixWithOthers is not preferred, since the audio does not stop if another audio-based app starts or is going on.
             // OLD try audioSession.setCategory (.playback, mode: .default, options: [.mixWithOthers, .allowAirPlay])
             try audioSession.setCategory (.playback, mode: .default)
             try audioSession.setActive (true)
-            
-            // This is apparently to show nowplaying controls on lock screen.
-            // From: https://stackoverflow.com/questions/77000365/carplay-scenedelegate-never-called-in-swiftui
-            application.beginReceivingRemoteControlEvents ()
             
             Task {
                 await requestMusicAuthorization ()
