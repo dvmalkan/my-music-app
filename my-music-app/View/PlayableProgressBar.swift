@@ -11,6 +11,7 @@ import Playlist
 struct PlayableProgressBar : View {
     @Binding var selection: ListPlayable?
     @Binding var isPlaying: Bool
+    let playerContext: PlayerContext
 
     @State var currentTimeString: String = ""
     @State var sliderValueTimer: Float = 0.0
@@ -39,7 +40,7 @@ struct PlayableProgressBar : View {
     
     private func getDuration () -> TimeInterval {
         if selection != nil {
-            return selection!.playable.getDuration ()
+            return selection!.playable.getDuration (playerContext: playerContext)
         }
         return 0
     }
@@ -49,8 +50,8 @@ struct PlayableProgressBar : View {
             return 0.0
         }
 
-        let currentTime = selection!.playable.getCurrentTime ()
-        let duration = selection!.playable.getDuration ()
+        let currentTime = selection!.playable.getCurrentTime (playerContext: playerContext)
+        let duration = selection!.playable.getDuration (playerContext: playerContext)
         
         let value = Float (currentTime) / Float (duration)
         return value
@@ -58,7 +59,7 @@ struct PlayableProgressBar : View {
     
     private func playAt (atTime: Double) {
         if selection != nil {
-            selection!.playable.playAt (atTime: atTime)
+            selection!.playable.playAt (atTime: atTime, playerContext: playerContext)
         }
     }
     
@@ -76,7 +77,7 @@ struct PlayableProgressBar : View {
     
     func getCurrentTime () -> TimeInterval {
         if selection != nil {
-            return selection!.playable.getCurrentTime ()
+            return selection!.playable.getCurrentTime (playerContext: playerContext)
         }
         return 0
     }

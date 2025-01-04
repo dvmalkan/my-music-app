@@ -197,7 +197,7 @@ struct PlayablesView: View {
                 .listStyle (.plain)
                 .onChange (of: playablesManager.selectedListPlayable) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
-                    if !selectedListPlayable.playable.isPlaying () {
+                    if !selectedListPlayable.playable.isPlaying (playerContext: playablesManager.playerContext) {
                         playSelection (fromStart: true)
                     }
                     if !selectedListPlayable.isVisible {
@@ -281,7 +281,7 @@ struct PlayablesView: View {
                 Spacer ()
             } // HStack
             
-            PlayableProgressBar (selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
+            PlayableProgressBar (selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying, playerContext: playablesManager.playerContext)
             HStack {
                 let selectedListPlayable = playablesManager.selectedListPlayable
                 if selectedListPlayable != nil {
@@ -329,7 +329,7 @@ struct PlayablesView: View {
     func getCurrentTime () -> TimeInterval {
         let selectedListPlayable = playablesManager.selectedListPlayable
         if selectedListPlayable != nil {
-            return selectedListPlayable!.playable.getCurrentTime ()
+            return selectedListPlayable!.playable.getCurrentTime (playerContext: playablesManager.playerContext)
         }
         return 0
     }
@@ -344,7 +344,7 @@ struct PlayablesView: View {
         
         guard let playables = playablesManager.getPlayables () else { return "" }
          for playable in playables {
-             duration = duration + playable.getDuration ()
+             duration = duration + playable.getDuration (playerContext: playablesManager.playerContext)
          }
          let formatter = DateComponentsFormatter ()
          let durationString = formatter.string (from: duration)
