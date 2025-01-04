@@ -37,7 +37,8 @@ struct PlayableRow: View {
     }
     
     private func getSecondLine () -> String {
-        let propValue = listPlayable.playable.playableItem.getProperty (property: .Artist)
+        let playableItem = listPlayable.playable.playableItem
+        let propValue = playableItem.getProperty (property: self.groupBy == .Artist ? .Album : .Artist)
         if nil != propValue {
             return propValue!
         } else {
