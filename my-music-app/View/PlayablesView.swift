@@ -197,7 +197,7 @@ struct PlayablesView: View {
                 .listStyle (.plain)
                 .onChange (of: playablesManager.selectedListPlayable) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
-                    if !selectedListPlayable.playable.isPlaying (playerContext: playablesManager.playerContext) {
+                    if !selectedListPlayable.playable.isPlaying () {
                         playSelection (fromStart: true)
                     }
                     if !selectedListPlayable.isVisible {

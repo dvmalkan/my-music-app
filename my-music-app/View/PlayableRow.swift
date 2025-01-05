@@ -34,9 +34,9 @@ struct PlayableRow: View {
 
     private func getFirstLine () -> String {
         if listPlayable.groupByPropertySecondaryValue != nil {
-            return "\(listPlayable.groupByPropertySecondaryValue!) \(listPlayable.playable.name)"
+            return "\(listPlayable.groupByPropertySecondaryValue!). \(listPlayable.playable.itemType):\(listPlayable.playable.name)"
         } else {
-            return listPlayable.playable.name
+            return "\(listPlayable.playable.itemType): \(listPlayable.playable.name)"
         }
     }
     
