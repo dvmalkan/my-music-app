@@ -23,9 +23,9 @@ class AudioInterruptHandler {
         NotificationCenter.default.removeObserver (self, name: AVAudioSession.interruptionNotification, object: audioSession)
     }
     
-    @objc func audioInterrupt (notification: NSNotification) {
+    @MainActor @objc func audioInterrupt (notification: NSNotification) {
         if notification.name == AVAudioSession.interruptionNotification {
-            if self.playablesManager.playerContext.playerType != .AudioPlayer { return }
+            if self.playablesManager.playerType != .AVAudioPlayer && self.playablesManager.playerType != .AVPlayer { return }
             guard let info = notification.userInfo else { return }
             
             var intValue: UInt = 0

@@ -281,7 +281,7 @@ struct PlayablesView: View {
                 Spacer ()
             } // HStack
             
-            PlayableProgressBar (selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying, playerContext: playablesManager.playerContext)
+            PlayableProgressBar (selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
             HStack {
                 let selectedListPlayable = playablesManager.selectedListPlayable
                 if selectedListPlayable != nil {
@@ -329,7 +329,7 @@ struct PlayablesView: View {
     func getCurrentTime () -> TimeInterval {
         let selectedListPlayable = playablesManager.selectedListPlayable
         if selectedListPlayable != nil {
-            return selectedListPlayable!.playable.getCurrentTime (playerContext: playablesManager.playerContext)
+            return selectedListPlayable!.playable.getCurrentTime ()
         }
         return 0
     }
@@ -344,7 +344,7 @@ struct PlayablesView: View {
         
         guard let playables = playablesManager.getPlayables () else { return "" }
          for playable in playables {
-             duration = duration + playable.getDuration (playerContext: playablesManager.playerContext)
+             duration = duration + playable.getDuration ()
          }
          let formatter = DateComponentsFormatter ()
          let durationString = formatter.string (from: duration)
