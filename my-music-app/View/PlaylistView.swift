@@ -105,7 +105,7 @@ struct PlaylistView: View {
                             return
                         }
                         // Set basePlaylist - this change is caught by ContentView to switch to PlayablesView
-                        basePlaylist = playlistManager.getPlaylist (id: selectedId)
+                        self.basePlaylist = playlistManager.getPlaylist (id: selectedId)
                     }
                 } // List
             } // NavigationStack

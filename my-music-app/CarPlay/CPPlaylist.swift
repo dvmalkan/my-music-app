@@ -36,8 +36,7 @@ class CPPlaylist {
         for playlist in playlists {
             let item = CPListItem (text: playlist.name, detailText: playlist.description, image: playlist.getUIImage ())
             item.handler = { selectableItem, completion in
-                debugPrint ("Selected item: \(playlist.name)")
-                self.playlistManager.selectedId = playlist.id
+                self.playlistManager.set (selectedId: playlist.id, propagateChange: true)
                 completion ()
             }
             items.append(item)

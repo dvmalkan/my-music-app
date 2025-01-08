@@ -119,7 +119,7 @@ struct PlaylistRow : View {
     
     private func deletePlaylist (playlist: Playlist) {
         do {
-            try playlistManager.removePlaylist (playlist: playlist, propagateChange: true)
+            try playlistManager.deletePlaylist (playlist: playlist, propagateChange: true)
         } catch {
             switch error {
             default:

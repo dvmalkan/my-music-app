@@ -9,15 +9,26 @@ import MediaPlayer
 import Playlist
 
 class AudioInterruptHandler {
+    nonisolated(unsafe) private static var sharedInstance: AudioInterruptHandler?
+    
     var playablesManager: PlayablesManager
     
-    init (playablesManager: PlayablesManager) {
+    private init (playablesManager: PlayablesManager) {
         self.playablesManager = playablesManager
         
         let audioSession = AVAudioSession.sharedInstance ()
         NotificationCenter.default.addObserver (self, selector: #selector (audioInterrupt), name: AVAudioSession.interruptionNotification, object: audioSession)
     }
     
+    @discardableResult
+    public static func sharedInit (playablesManager: PlayablesManager) -> AudioInterruptHandler {
+        if sharedInstance == nil {
+            sharedInstance = AudioInterruptHandler (playablesManager: playablesManager)
+        }
+        
+        return sharedInstance!
+    }
+
     deinit {
         let audioSession = AVAudioSession.sharedInstance ()
         NotificationCenter.default.removeObserver (self, name: AVAudioSession.interruptionNotification, object: audioSession)

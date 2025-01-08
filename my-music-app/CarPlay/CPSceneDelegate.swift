@@ -42,6 +42,9 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.cpListTemplate])
         interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
         
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistAdd), name: .playlistAdd, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistDelete), name: .playlistDelete, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistRename), name: .playlistRename, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleBasePlaylistChange), name: .basePlaylistChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistFilterTextChange), name: .playlistFilterTextChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesFilterTextChange), name: .playablesFilterTextChange, object: nil)
@@ -50,6 +53,18 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupExpansionChange), name: .playablesGroupExpansionChange, object: nil)
     }
     
+    @objc func handlePlaylistAdd (notification: NSNotification) {
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+    }
+        
+    @objc func handlePlaylistDelete (notification: NSNotification) {
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+    }
+        
+    @objc func handlePlaylistRename (notification: NSNotification) {
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+    }
+        
     @objc func handleBasePlaylistChange (notification: NSNotification) {
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
     }
@@ -82,6 +97,9 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
 
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didDisconnect interfaceController: CPInterfaceController, from window: CPWindow) {
         self.interfaceController = nil
+        NotificationCenter.default.removeObserver (self, name: .playlistAdd, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playlistDelete, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playlistRename, object: nil)
         NotificationCenter.default.removeObserver (self, name: .basePlaylistChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playlistFilterTextChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesFilterTextChange, object: nil)

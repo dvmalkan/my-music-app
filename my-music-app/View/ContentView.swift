@@ -12,8 +12,6 @@ struct ContentView: View {
     var playlistManager: PlaylistManager
     var playablesManager: PlayablesManager
     var settings: PlaylistSettings
-    var nowPlayableCommandHandler: NowPlayableCommandHandler
-    var audioInterruptHandler: AudioInterruptHandler
     
     @State var tabSelection: Int
     @State var basePlaylist: Playlist?
@@ -23,8 +21,6 @@ struct ContentView: View {
         self.playlistManager = playlistManager
         self.playablesManager = playablesManager
         self.settings = settings
-        self.nowPlayableCommandHandler = NowPlayableCommandHandler (playablesManager: playablesManager)
-        self.audioInterruptHandler = AudioInterruptHandler (playablesManager: playablesManager)
 
         if settings.autoStart {
             /*
@@ -53,8 +49,6 @@ struct ContentView: View {
         } else {
             self.tabSelection = 1
         }
-        
-        nowPlayableCommandHandler.setupMediaPlayerNoticationView ()
     }
     
     var body: some View {

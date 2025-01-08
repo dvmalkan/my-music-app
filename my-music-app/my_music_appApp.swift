@@ -17,7 +17,7 @@ struct my_music_appApp: App {
     
     public static func initialize () {
         if initialized { return }
-        
+
         let allPlaylist = getAllPlaylist ()
         
         let dbURL = try! FileManager.default.url (for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
@@ -27,7 +27,12 @@ struct my_music_appApp: App {
         
         let settings = PlaylistSettings.sharedInit ()
         PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb)
-        PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
+        let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
+        
+        let nowPlayableCommandHandler = NowPlayableCommandHandler.sharedInit (playablesManager: playablesManager)
+        nowPlayableCommandHandler.setupMediaPlayerNoticationView ()
+        
+        AudioInterruptHandler.sharedInit (playablesManager: playablesManager)
         
         initialized = true
     }

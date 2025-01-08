@@ -20,8 +20,17 @@ class CPPlayables {
         cpListTemplate = CPListTemplate (title: "Songs", sections: [])
         cpListTemplate.tabImage = PlayableItem.getDefaultUIImage ()
         updateDebouncer = Debouncer (timeInterval: 1.0)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistSelectedChange), name: .playlistSelectedChange, object: nil)
     }
     
+    @objc func handlePlaylistSelectedChange (notification: NSNotification) {
+        guard let playlistManager = notification.object as? PlaylistManager else { return }
+        guard let selectedId = playlistManager.selectedId else { return }
+        
+        let basePlaylist = playlistManager.getPlaylist (id: selectedId)
+        playablesManager.set (basePlaylist: basePlaylist!, propagateChange: true)
+    }
+        
     func updateListTemplate (filterText: String) {
         updateDebouncer.renewInterval ()
         updateDebouncer.handler = {
@@ -38,8 +47,11 @@ class CPPlayables {
                 let propValue = listPlayable.playable.playableItem.getProperty (property: .Artist)
                 let item = CPListItem (text: listPlayable.playable.name, detailText: propValue, image: listPlayable.playable.playableItem.getUIImage ())
                 item.handler = { selectableItem, completion in
-                    print ("Item selected")
                     self.playablesManager.selectedListPlayable = listPlayable
+                    if !listPlayable.playable.isPlaying () {
+                        self.playablesManager.play (fromStart: false)
+                        self.playablesManager.updateNowPlayingInfo ()
+                    }
                     completion ()
                 } // handler
                 items.append (item)
