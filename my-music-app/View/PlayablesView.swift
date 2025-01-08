@@ -103,16 +103,18 @@ struct PlayablesView: View {
                         Button ("OK", role: .none) { }
                     }
                 Spacer ()
-                Button (action: { // Create Dynamic Playlist
-                    creatingDynamicPlaylist = true
-                    newDynamicPlaylistTextfieldFocused = true
-                }) {
-                    DynamicPlaylist.getImage ()
-                        .resizable()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
+                if !inEditMode {
+                    Button (action: { // Create Dynamic Playlist
+                        creatingDynamicPlaylist = true
+                        newDynamicPlaylistTextfieldFocused = true
+                    }) {
+                        DynamicPlaylist.getImage ()
+                            .resizable()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                    }
+                    .padding (.trailing)
+                    .disabled (playablesManager.filterText.isEmpty || creatingDynamicPlaylist)
                 }
-                .padding (.trailing)
-                .disabled (playablesManager.filterText.isEmpty || inEditMode || creatingDynamicPlaylist)
                 if inEditMode && playablesManager.basePlaylistIsDynamic () {
                     Button (action: {   // Save
                         saveDynamicPlaylistFilterExpression ()
@@ -123,16 +125,7 @@ struct PlayablesView: View {
                     }
                     .padding (.trailing)
                     .disabled (isDynamicPlaylistEdited ())
-                    Button (action: {
-                        revertDynamicPlaylistFilterExpression ()
-                    }) { // Revert
-                        Image (systemName: "arrow.uturn.backward")
-                            .resizable ()
-                            .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
-                    }
-                    .padding (.trailing)
-                    .disabled (isDynamicPlaylistEdited ())
-                    Button (action: {
+                    Button (action: {   // Cancel Edit
                         inEditMode = false
                     }) { // Cancel
                         Image (systemName: "xmark")
@@ -419,13 +412,6 @@ struct PlayablesView: View {
         return dynamicPlaylist.filterExpression == playablesManager.filterText
     }
     
-    private func revertDynamicPlaylistFilterExpression () {
-        guard let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist else {
-            return
-        }
-        return playablesManager.filterText = dynamicPlaylist.filterExpression ?? ""
-    }
-
     private func isStart (listPlayable: ListPlayable) -> Bool {
         guard let listPlayableGroup = listPlayable.listPlayableGroup else { return false }
         return listPlayableGroup.from == listPlayable.id
