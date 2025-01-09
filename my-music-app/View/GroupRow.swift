@@ -29,9 +29,15 @@ struct GroupRow: View {
                 .frame (width: 40, height: 40)
                 .aspectRatio (contentMode: .fit)
             }
-            Text (getGroupByText (groupBy: groupBy, listPlayable: listPlayable))
-                .font (.headline)
-                .bold ()
+            VStack {
+                Text (getGroupByText (groupBy: groupBy, listPlayable: listPlayable))
+                    .font (.headline)
+                    .bold ()
+                if groupBy == .Album {
+                    Text (getSecondLine (listPlayable: listPlayable))
+                        .font (Font.custom ("OpenSans-Bold", size: 15))
+                }
+            }
             Spacer ()
                 Button (action: { // Expand
                     guard let listPlayableGroup = listPlayable.listPlayableGroup else { return }
@@ -53,6 +59,12 @@ struct GroupRow: View {
         let groupByValue = groupBy.rawValue
         return "\(groupByValue): \(propertyValue!)"
     }
+    
+    private func getSecondLine (listPlayable: ListPlayable) -> String {
+        let propertyValue = listPlayable.playable.playableItem.getProperty (property: .AlbumArtist)
+        return propertyValue ?? ""
+    }
+
     
     private func isExpanded (listPlayableGroup: ListPlayableGroup?) -> Bool {
         guard let listPlayableGroup = listPlayableGroup else { return false }
