@@ -15,9 +15,13 @@ func getAllPlaylist () -> StaticPlaylist {
     print ("Simulator Resource Bundle")
     let path = Bundle.main.resourcePath
     let playlist = loadAllFileURLPlaylistFromPath (path: path!)
-#else
-    print ("User Library")
+#elseif os(iOS)
+    print ("iOS User Library")
     let playlist = loadAllMediaPlaylistFromUserLibrary ()
+#elseif os(macOS)
+    print ("MacOS Library")
+    let path = Bundle.main.resourcePath
+    let playlist = loadAllFileURLPlaylistFromPath (path: path!)
 #endif
     
     return playlist

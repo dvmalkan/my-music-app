@@ -95,7 +95,9 @@ struct PlayablesView: View {
                 Spacer ()
                 TextField ("", text:$playablesManager.filterText, prompt: Text ("Find"))
                     .padding ()
+#if os(iOS)
                     .textInputAutocapitalization (.never)
+#endif
                     .disableAutocorrection (true)
                     .border (.blue, width: 1)
                     .clipShape (RoundedRectangle (cornerRadius: 12))
@@ -141,7 +143,9 @@ struct PlayablesView: View {
                     Spacer ()
                     TextField ("", text:$dynamicPlaylistName, prompt: Text("New playlist name"))
                         .padding ()
+#if os (iOS)
                         .textInputAutocapitalization (.never)
+#endif
                         .disableAutocorrection (true)
                         .overlay(
                             RoundedRectangle (cornerRadius: 10)
@@ -196,6 +200,8 @@ struct PlayablesView: View {
                     if !selectedListPlayable.isVisible {
                         scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
                     }
+                    NotificationCenter.default.post (name: .playablesSelectedChange, object: playablesManager.selectedListPlayable)
+
                     // debugPrint ("Selection Id = \(playablesManager.selectedListPlayable?.id)")
                     // let filterMessage = selection!.filterMessage ?? ""
                     // debugPrint ("Filter Message = \(filterMessage)")
@@ -274,7 +280,9 @@ struct PlayablesView: View {
                 Spacer ()
             } // HStack
             
+#if os(iOS)
             PlayableProgressBar (selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
+#endif
             HStack {
                 let selectedListPlayable = playablesManager.selectedListPlayable
                 if selectedListPlayable != nil {
@@ -434,6 +442,7 @@ struct PlayablesView: View {
 
 public extension Notification.Name {
     static let playablesFilterTextChange = Notification.Name ("playablesFilterTextChange")
+    static let playablesSelectedChange = Notification.Name ("playablesSelectedChange")
 }
 
 #Preview {

@@ -29,7 +29,9 @@ struct PlaylistView: View {
                     Spacer ()
                     TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
                         .padding ()
+#if os(iOS)
                         .textInputAutocapitalization (.never)
+#endif
                         .disableAutocorrection (true)
                         .border (.blue, width: 1)
                         .clipShape (RoundedRectangle (cornerRadius: 12))
@@ -60,7 +62,9 @@ struct PlaylistView: View {
                         Spacer ()
                         TextField ("", text:$playlistName, prompt: Text("New playlist name"))
                             .padding ()
+#if os(iOS)
                             .textInputAutocapitalization (.never)
+#endif
                             .disableAutocorrection (true)
                             .overlay(
                                 RoundedRectangle (cornerRadius: 10)

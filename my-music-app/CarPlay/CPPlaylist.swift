@@ -5,6 +5,8 @@
 //  Created by Deepak Malkan on 12/20/24.
 //
 
+#if os(iOS)
+
 import SwiftUI
 import Playlist
 import CarPlay
@@ -46,3 +48,5 @@ class CPPlaylist {
         cpListTemplate.updateSections ([section])
     }
 }
+
+#endif

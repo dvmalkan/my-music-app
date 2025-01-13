@@ -5,6 +5,8 @@
 //  Created by Deepak Malkan on 12/19/24.
 //
 
+#if os(iOS)
+
 // CarPlay App Lifecycle
 
 import CarPlay
@@ -51,6 +53,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSortOrderChange), name: .playablesSortOrderChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupByChange), name: .playablesGroupByChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupExpansionChange), name: .playablesGroupExpansionChange, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedChange), name: .playablesSelectedChange, object: nil)
     }
     
     @objc func handlePlaylistAdd (notification: NSNotification) {
@@ -94,6 +97,11 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     @objc func handlePlayablesGroupExpansionChange (notification: NSNotification) {
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
     }
+    
+    @objc func handlePlayablesSelectedChange (notification: NSNotification) {
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+    }
+
 
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didDisconnect interfaceController: CPInterfaceController, from window: CPWindow) {
         self.interfaceController = nil
@@ -106,5 +114,8 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         NotificationCenter.default.removeObserver (self, name: .playablesSortOrderChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesGroupByChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesGroupExpansionChange, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playablesSelectedChange, object: nil)
         }
 }
+
+#endif

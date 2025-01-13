@@ -83,7 +83,9 @@ struct PlaylistRow : View {
                     }
                 }
                 TextField ("", text: $playlistName)
+#if os (iOS)
                     .textInputAutocapitalization (.never)
+#endif
                     .disableAutocorrection (true)
                     .foregroundColor (.primary)
                     .font (.body)

@@ -5,6 +5,7 @@
 //  Created by Deepak Malkan on 12/26/24.
 //
 
+/*
 import SwiftUI
 
 extension UIApplication {
@@ -12,3 +13,5 @@ extension UIApplication {
         sendAction (#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }
+
+*/

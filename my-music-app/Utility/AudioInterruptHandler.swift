@@ -4,6 +4,8 @@
 //
 //  Created by Deepak Malkan on 11/23/24.
 //
+
+#if os(iOS)
 import Foundation
 import MediaPlayer
 import Playlist
@@ -90,3 +92,5 @@ class AudioInterruptHandler {
         }
     }
 }
+
+#endif

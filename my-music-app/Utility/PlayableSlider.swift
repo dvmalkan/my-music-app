@@ -5,6 +5,8 @@
 //  Created by Deepak Malkan on 9/6/24.
 //
 
+#if os(iOS)
+
 import SwiftUI
 import AVKit
 
@@ -82,3 +84,5 @@ public struct PlayableSlider: UIViewRepresentable {
         }
     }
 }
+
+#endif

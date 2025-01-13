@@ -12,12 +12,16 @@ import MusicKit
 
 @main
 struct my_music_appApp: App {
+#if os (iOS)
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
+#endif
     private static var initialized = false
     
     public static func initialize () {
         if initialized { return }
 
+        checkDeviceType ()
+        
         let allPlaylist = getAllPlaylist ()
         
         let dbURL = try! FileManager.default.url (for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
@@ -32,7 +36,9 @@ struct my_music_appApp: App {
         let nowPlayableCommandHandler = NowPlayableCommandHandler.sharedInit (playablesManager: playablesManager)
         nowPlayableCommandHandler.setupMediaPlayerNoticationView ()
         
+#if os (iOS)
         AudioInterruptHandler.sharedInit (playablesManager: playablesManager)
+#endif
         
         initialized = true
     }
@@ -54,6 +60,7 @@ struct my_music_appApp: App {
     }
 }
     
+#if os (iOS)
 /// AppDelegate: https://developer.apple.com/documentation/uikit/uiapplicationdelegate
 /// Adapted from https://www.kodeco.com/books/swiftui-cookbook/v1.0/chapters/4-playing-audio-video-in-the-background-in-swiftui
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -105,7 +112,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
     }
     
-    func requestMusicAuthorization () async {
+    private func requestMusicAuthorization () async {
         let status = await MusicAuthorization.request()
 
         switch status {
@@ -121,4 +128,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             isAuthorizedForMusicKit = false
         }
     }
+}
+#endif
+
+private func checkDeviceType () {
+#if targetEnvironment(macCatalyst)
+    print("Running on MacBook (Catalyst)")
+#elseif os(iOS)
+    let deviceType = UIDevice.current.userInterfaceIdiom
+    if deviceType == .phone {
+        print ("Running on iPhone")
+    } else if deviceType == .pad {
+        print ("Running on iPad")
+    }
+#elseif os(macOS)
+    print ("Running on macOS (MacBook or other macOS device)")
+#else
+    print ("Unknown platform")
+#endif
 }

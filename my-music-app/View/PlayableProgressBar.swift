@@ -5,6 +5,8 @@
 //  Created by Deepak Malkan on 11/4/24.
 //
 
+#if os (iOS)
+
 import SwiftUI
 import Playlist
 
@@ -85,3 +87,5 @@ struct PlayableProgressBar : View {
 
 #Preview {
 }
+
+#endif

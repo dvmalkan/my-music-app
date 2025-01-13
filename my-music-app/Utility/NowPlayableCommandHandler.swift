@@ -60,8 +60,10 @@ class NowPlayableCommandHandler {
             return handlePlaybackPositionCommand (event)
         }
 
+#if os (iOS)
         // Enable receiving remote control events (for CarPlay and Lock Screen)
         UIApplication.shared.beginReceivingRemoteControlEvents()
+#endif
     }
     
     @MainActor private func handlePlayCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
