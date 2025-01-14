@@ -229,6 +229,7 @@ struct PlayablesView: View {
             
             HStack {
                 Spacer ()
+                /*
                 Button (action: {   // Repeat Button
                     playablesManager.toggleRepeat (propagateChange: true)
                 }) {
@@ -236,21 +237,24 @@ struct PlayablesView: View {
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
+                 */
+                Button (action: {   // Play Previous Group Button
+                    playablesManager.playPreviousGroup ()
+                }) {
+                    Image (systemName: "arrowshape.turn.up.backward.fill")
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
+                .disabled (groupByModel.currentGroupBy == .Name)
+                
                 Button (action: {   // Play Previous Button
+                    playablesManager.playPrevious ()
                 }) {
                     Image (systemName: "backward.circle.fill")
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
-                .simultaneousGesture (
-                    SimultaneousGesture (TapGesture(count: 1),TapGesture(count: 2)).onEnded {
-                        gestures in
-                        if gestures.second != nil {
-                            playablesManager.playPreviousGroup (groupByModel: groupByModel)
-                        } else if gestures.first != nil {
-                            playablesManager.playPrevious ()
-                        }
-                    })
+                
                 Button (action: {   // Pause or Play Selection Button
                     if playablesManager.isPlaying {
                         playablesManager.pause ()
@@ -262,22 +266,24 @@ struct PlayablesView: View {
                         .resizable()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
+                
                 Button (action: {   // Play Next Button
+                    playablesManager.playNext ()
                 }) {
                     Image (systemName: "forward.circle.fill")
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
-                .simultaneousGesture (
-                    SimultaneousGesture (TapGesture(count: 1),TapGesture(count: 2)).onEnded {
-                        gestures in
-                        if gestures.second != nil {
-                            playablesManager.playNextGroup (groupByModel: groupByModel)
-                        } else if gestures.first != nil {
-                            playablesManager.playNext ()
-                        }
-                    })
-                Spacer ()
+                
+                Button (action: {   // Play Next Group Button
+                    playablesManager.playNextGroup ()
+                }) {
+                    Image (systemName: "arrowshape.turn.up.forward.fill")
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
+                .disabled (groupByModel.currentGroupBy == .Name)
+                .padding (.trailing)
             } // HStack
             
 #if os(iOS)

@@ -54,6 +54,47 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupByChange), name: .playablesGroupByChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupExpansionChange), name: .playablesGroupExpansionChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedChange), name: .playablesSelectedChange, object: nil)
+        
+       setupNowPlayingButtons ()
+    }
+    
+    private func setupNowPlayingButtons () {
+        /*
+         let repeatButton = CPNowPlayingRepeatButton () {_ in
+         print ("Repeat Handler")
+         }
+         let shuffleButton = CPNowPlayingShuffleButton () {_ in
+         print ("Shuffle Handler")
+         }
+         
+         let likeImage = UIImage (systemName: "hand.thumbsup")
+         let likeButton = CPNowPlayingImageButton (image: likeImage!) { _ in
+         print ("Like")
+         }
+         
+         let dislikeImage = UIImage (systemName: "hand.thumbsdown")
+         let dislikeButton = CPNowPlayingImageButton (image: dislikeImage!) { _ in
+         print ("Dislike")
+         }
+         */
+        
+        let backwardGroupImage = UIImage (systemName: "arrowshape.turn.up.backward.fill")
+        let backwardGroupButton = CPNowPlayingImageButton (image: backwardGroupImage!) { _ in
+            self.playablesManager.playPreviousGroup ()
+        }
+        let forwardGroupImage = UIImage (systemName: "arrowshape.turn.up.forward.fill")
+        let forwardGroupButton = CPNowPlayingImageButton (image: forwardGroupImage!) { _ in
+            self.playablesManager.playNextGroup ()
+        }
+        
+        var nowPlayingButtons = [CPNowPlayingButton] ()
+        if playablesManager.groupBy != .Name {
+            nowPlayingButtons.append (backwardGroupButton)
+            nowPlayingButtons.append (forwardGroupButton)
+        }
+        
+        let cpNowPlayingTemplate = CPNowPlayingTemplate.shared
+        cpNowPlayingTemplate.updateNowPlayingButtons (nowPlayingButtons)
     }
     
     @objc func handlePlaylistAdd (notification: NSNotification) {
@@ -92,6 +133,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
 
     @objc func handlePlayablesGroupByChange (notification: NSNotification) {
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.setupNowPlayingButtons ()
     }
 
     @objc func handlePlayablesGroupExpansionChange (notification: NSNotification) {

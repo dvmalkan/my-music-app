@@ -34,7 +34,6 @@ class AudioInterruptHandler {
     }
 
     deinit {
-        let audioSession = AVAudioSession.sharedInstance ()
         stopListeningToInterrupts ()
     }
     

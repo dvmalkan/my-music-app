@@ -42,7 +42,7 @@ class NowPlayableCommandHandler {
         commandCenter.nextTrackCommand.addTarget { [unowned self] event in
             return handleNextTrackCommand (event)
         }
-        
+
         commandCenter.togglePlayPauseCommand.addTarget { [unowned self] event in
             return handlePlayPauseCommand (event)
         }
@@ -66,29 +66,29 @@ class NowPlayableCommandHandler {
 #endif
     }
     
-    @MainActor private func handlePlayCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+    private func handlePlayCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
         self.playablesManager.play (fromStart: false)
         self.playablesManager.updateNowPlayingInfo ()
         return .success
     }
     
-    @MainActor @objc func handlePauseCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+    @objc func handlePauseCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
         self.playablesManager.pause ()
         self.playablesManager.updateNowPlayingInfo ()
         return .success
     }
     
-    @MainActor @objc func handlePreviousTrackCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+    @objc func handlePreviousTrackCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
         self.playablesManager.playPrevious ()
         return .success
     }
     
-    @MainActor @objc func handleNextTrackCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+    @objc func handleNextTrackCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
         self.playablesManager.playNext ()
         return .success
     }
     
-    @MainActor @objc func handlePlayPauseCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+    @objc func handlePlayPauseCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
         if self.playablesManager.isPlaying {
             self.playablesManager.pause ()
         } else {
