@@ -77,9 +77,8 @@ struct PlayablesView: View {
             HStack {
                 GroupByPicker (groupByModel: groupByModel, currentGroupByString: $currentGroupByString)
                     .onChange (of: currentGroupByString) {
-                        groupByModel.setCurrentFrom (rawValue: currentGroupByString)
+                        groupByModel.setCurrentFrom (rawValue: currentGroupByString, propagateChange: true)
                         playablesManager.set (groupBy: groupByModel.currentGroupBy, propagateChange: true)
-                        groupByModel.broadcastChange ()
                     }
                 Button (action: {   // Sort Button
                     sortOrder = sortOrder.getNext ()

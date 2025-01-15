@@ -17,6 +17,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     private var interfaceController: CPInterfaceController?
     private let playlistManager: PlaylistManager
     private let playablesManager: PlayablesManager
+    private let settings: PlaylistSettings
     private let cpPlaylist: CPPlaylist
     private let cpPlayables: CPPlayables
     
@@ -28,18 +29,28 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         
         self.playlistManager = PlaylistManager.shared ()
         self.playablesManager = PlayablesManager.shared ()
+        self.settings = PlaylistSettings.shared ()
         self.cpPlaylist = CPPlaylist (playlistManager: playlistManager)
-        self.cpPlayables = CPPlayables (playablesManager: playablesManager)
+        self.cpPlayables = CPPlayables (playablesManager: playablesManager, settings: settings)
         
         self.lastPlaylistFilterText = ""
         self.lastPlayablesFilterText = ""
     }
     
+    func setPrimaryRootTemplate () {
+        guard let interfaceController = self.interfaceController else { return }
+        
+        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.cpListTemplate])
+        interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
+    }
+    
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         self.interfaceController = interfaceController
+        self.cpPlayables.set (interfaceController: interfaceController)
         
         self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        setPrimaryRootTemplate ()
         
         let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.cpListTemplate])
         interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
@@ -95,6 +106,10 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         
         let cpNowPlayingTemplate = CPNowPlayingTemplate.shared
         cpNowPlayingTemplate.updateNowPlayingButtons (nowPlayingButtons)
+        
+        // cpNowPlayingTemplate.isAlbumArtistButtonEnabled = true
+        // cpNowPlayingTemplate.isUpNextButtonEnabled = true
+        // cpNowPlayingTemplate.upNextTitle = "Up Next"
     }
     
     @objc func handlePlaylistAdd (notification: NSNotification) {
@@ -132,7 +147,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     }
 
     @objc func handlePlayablesGroupByChange (notification: NSNotification) {
-        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.cpPlayables.handleGroupByChange (notification: notification)
         self.setupNowPlayingButtons ()
     }
 
@@ -147,6 +162,8 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
 
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didDisconnect interfaceController: CPInterfaceController, from window: CPWindow) {
         self.interfaceController = nil
+        self.cpPlayables.set (interfaceController: nil)
+        
         NotificationCenter.default.removeObserver (self, name: .playlistAdd, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playlistDelete, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playlistRename, object: nil)
