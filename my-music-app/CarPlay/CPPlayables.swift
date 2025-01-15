@@ -139,7 +139,7 @@ class CPPlayables {
             if foundSelected {
                 // Step2: Add upto selected
                 for listPlayable in listPlayables {
-                    if playablesManager.selectedListPlayable != listPlayable { break }
+                    if playablesManager.selectedListPlayable == listPlayable { break }
                     
                     let listItem = getListItem (listPlayable: listPlayable)
                     if nil != listItem {
