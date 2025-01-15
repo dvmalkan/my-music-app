@@ -13,7 +13,7 @@ import CarPlay
 import Playlist
 
 // Scene Delegate for CarPlay
-class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
+class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPlayingTemplateObserver {
     private var interfaceController: CPInterfaceController?
     private let playlistManager: PlaylistManager
     private let playablesManager: PlayablesManager
@@ -40,7 +40,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     func setPrimaryRootTemplate () {
         guard let interfaceController = self.interfaceController else { return }
         
-        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.cpListTemplate])
+        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
         interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
     }
     
@@ -52,7 +52,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
         setPrimaryRootTemplate ()
         
-        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.cpListTemplate])
+        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
         interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
         
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistAdd), name: .playlistAdd, object: nil)
@@ -108,8 +108,15 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         cpNowPlayingTemplate.updateNowPlayingButtons (nowPlayingButtons)
         
         // cpNowPlayingTemplate.isAlbumArtistButtonEnabled = true
-        // cpNowPlayingTemplate.isUpNextButtonEnabled = true
+        cpNowPlayingTemplate.isUpNextButtonEnabled = true
         // cpNowPlayingTemplate.upNextTitle = "Up Next"
+        cpNowPlayingTemplate.add (self)
+    }
+    
+    // Protocol NowPlayingTemplateObserver
+    func nowPlayingTemplateUpNextButtonTapped (_ nowPlayingTemplate: CPNowPlayingTemplate) {
+        guard let interfaceController = self.interfaceController else { return }
+        interfaceController.pushTemplate (self.cpPlayables.upNextListTemplate, animated: false, completion: nil)
     }
     
     @objc func handlePlaylistAdd (notification: NSNotification) {

@@ -16,7 +16,8 @@ class CPPlayables {
     @ObservedObject var playablesManager: PlayablesManager
     let settings: PlaylistSettings
     private let cpGroupBy: CPGroupBy
-    public private(set) var cpListTemplate: CPListTemplate
+    public private(set) var songsListTemplate: CPListTemplate
+    public private(set) var upNextListTemplate: CPListTemplate
     private let updateDebouncer: Debouncer
 
     init (playablesManager: PlayablesManager, settings: PlaylistSettings) {
@@ -24,8 +25,10 @@ class CPPlayables {
         self.settings = settings
         self.cpGroupBy = CPGroupBy (playablesManager: playablesManager, settings: settings)
         
-        cpListTemplate = CPListTemplate (title: "Songs", sections: [])
-        cpListTemplate.tabImage = PlayableItem.getDefaultUIImage ()
+        songsListTemplate = CPListTemplate (title: "Songs", sections: [])
+        songsListTemplate.tabImage = PlayableItem.getDefaultUIImage ()
+        
+        upNextListTemplate = CPListTemplate (title: "Up Next", sections: [])
         
         updateDebouncer = Debouncer (timeInterval: 0.5)
         
@@ -50,12 +53,12 @@ class CPPlayables {
     }
     
     func updateListTemplate (filterText: String) {
-        // We always rebuild songsListSection, but delay build the actual songs list
-        let songsListSection = buildSongsListSection (filterText: filterText)
+        // We always rebuild groupByListSection, but delay build the actual songs list
+        let groupByListSection = cpGroupBy.buildRowListSection ()
 
         updateDebouncer.renewInterval ()
         updateDebouncer.handler = {
-            self.delayedUpdateListTemplate (filterText: filterText, songsListSection: songsListSection)
+            self.delayedUpdateListTemplate (filterText: filterText, groupByListSection: groupByListSection)
         }
     }
     
@@ -79,18 +82,41 @@ class CPPlayables {
         return item
     }
     
-    private func delayedUpdateListTemplate (filterText: String, songsListSection: CPListSection) {
-        let groupByListSection = cpGroupBy.buildRowListSection ()
+    private func delayedUpdateListTemplate (filterText: String, groupByListSection: CPListSection) {
+        let songsListSection = buildSongsListSection (filterText: filterText)
+        let upNextListSection = buildUpNextListSection (filterText: filterText)
 
         var sections = [CPListSection] ()
         sections.append (groupByListSection)
         sections.append (songsListSection)
-        cpListTemplate.updateSections (sections)
+        songsListTemplate.updateSections (sections)
+        upNextListTemplate.updateSections ([upNextListSection])
     }
     
     private func buildSongsListSection (filterText: String) -> CPListSection {
         var items = [CPListItem] ()
+        
+        var count = 0
+        let listPlayables = playablesManager.getListPlayables (filterText: filterText)
+        for listPlayable in listPlayables {
+            let listItem = getListItem (listPlayable: listPlayable)
+            if nil != listItem {
+                items.append (listItem!)
+                count += 1
+                
+                // Check if songs list size has been exceeded
+                if settings.maxCPSongsListSize > 0 && count > settings.maxCPSongsListSize { break }
+            }
+        }
+        
+        let header = "Songs - \(count > settings.maxCPSongsListSize ? settings.maxCPSongsListSize : count)"
+        return CPListSection (items: items, header: header, sectionIndexTitle: "")
+    }
+        
+    private func buildUpNextListSection (filterText: String) -> CPListSection {
+        var items = [CPListItem] ()
 
+        var count = 0
         let listPlayables = playablesManager.getListPlayables (filterText: filterText)
         
         var foundSelected = false
@@ -102,30 +128,44 @@ class CPPlayables {
             let listItem = getListItem (listPlayable: listPlayable)
             if nil != listItem {
                 items.append (listItem!)
-            }
-        }
-        
-        if foundSelected {
-            // Step2: Add upto selected
-            for listPlayable in listPlayables {
-                if playablesManager.selectedListPlayable != listPlayable { break }
+                count += 1
                 
-                let listItem = getListItem (listPlayable: listPlayable)
-                if nil != listItem {
-                    items.append (listItem!)
-                }
+                // Check if songs list size has been exceeded
+                if settings.maxCPUpNextListSize > 0 && count > settings.maxCPUpNextListSize { break }
             }
-        } else {
-            // If in Step1, no selected is found, then add all
-            for listPlayable in listPlayables {
-                let listItem = getListItem (listPlayable: listPlayable)
-                if nil != listItem {
-                    items.append (listItem!)
+        }
+        
+        if count < settings.maxCPUpNextListSize {
+            if foundSelected {
+                // Step2: Add upto selected
+                for listPlayable in listPlayables {
+                    if playablesManager.selectedListPlayable != listPlayable { break }
+                    
+                    let listItem = getListItem (listPlayable: listPlayable)
+                    if nil != listItem {
+                        items.append (listItem!)
+                        count += 1
+                        
+                        // Check if songs list size has been exceeded
+                        if settings.maxCPUpNextListSize > 0 && count > settings.maxCPUpNextListSize { break }
+                    }
+                }
+            } else {
+                // If in Step1, no selected is found, then add from beginning
+                for listPlayable in listPlayables {
+                    let listItem = getListItem (listPlayable: listPlayable)
+                    if nil != listItem {
+                        items.append (listItem!)
+                        count += 1
+                        
+                        // Check if songs list size has been exceeded
+                        if settings.maxCPUpNextListSize > 0 && count > settings.maxCPUpNextListSize { break }
+                    }
                 }
             }
         }
         
-        return CPListSection (items: items, header: "Songs", sectionIndexTitle: "S")
+        return CPListSection (items: items)
     }
     
     private func buildGroupByListSection () -> CPListSection {
@@ -148,6 +188,7 @@ class CPPlayables {
         return CPListSection (items: items)
     }
 }
+    
 
 private func groupIsExpanded (listPlayable: ListPlayable) -> Bool {
     guard let listPlayableGroup = listPlayable.listPlayableGroup else { return true }
