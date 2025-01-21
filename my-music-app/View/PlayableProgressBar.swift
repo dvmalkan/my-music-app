@@ -40,27 +40,25 @@ struct PlayableProgressBar : View {
     }
     
     private func getDuration () -> TimeInterval {
-        if selection != nil {
-            return selection!.playable.getDuration ()
+        if let selection {
+            return selection.playable.getDuration ()
         }
         return 0
     }
     
     private func getSliderValue () -> Float {
-        if (selection == nil) {
-            return 0.0
-        }
+        guard let selection else { return 0.0 }
 
-        let currentTime = selection!.playable.getCurrentTime ()
-        let duration = selection!.playable.getDuration ()
+        let currentTime = selection.playable.getCurrentTime ()
+        let duration = selection.playable.getDuration ()
         
         let value = Float (currentTime) / Float (duration)
         return value
     }
     
     private func playAt (atTime: Double) {
-        if selection != nil {
-            selection!.playable.playAt (atTime: atTime)
+        if let selection {
+            selection.playable.playAt (atTime: atTime)
         }
     }
     
@@ -68,19 +66,24 @@ struct PlayableProgressBar : View {
         let formatter = DateComponentsFormatter ()
         
         let current: TimeInterval = getCurrentTime ()
-        let currentString = formatter.string (from: current)
-        currentTimeString = currentString != nil ? currentString! : ""
+        
+        if let currentString = formatter.string (from: current) {
+            currentTimeString = currentString
+        } else {
+            currentTimeString = ""
+        }
         
         let duration: TimeInterval = getDuration ()
-        let durationString = formatter.string (from: duration)
-        durationTimeString = durationString != nil ? durationString! : ""
+        if let durationString = formatter.string (from: duration) {
+            durationTimeString = durationString
+        } else {
+            durationTimeString = ""
+        }
     }
     
     func getCurrentTime () -> TimeInterval {
-        if selection != nil {
-            return selection!.playable.getCurrentTime ()
-        }
-        return 0
+        guard let selection else { return 0 }
+        return selection.playable.getCurrentTime ()
     }
 
 }

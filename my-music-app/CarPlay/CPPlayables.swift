@@ -99,9 +99,8 @@ class CPPlayables {
         var count = 0
         let listPlayables = playablesManager.getListPlayables (filterText: filterText)
         for listPlayable in listPlayables {
-            let listItem = getListItem (listPlayable: listPlayable)
-            if nil != listItem {
-                items.append (listItem!)
+            if let listItem = getListItem (listPlayable: listPlayable) {
+                items.append (listItem)
                 count += 1
                 
                 // Check if songs list size has been exceeded
@@ -125,9 +124,8 @@ class CPPlayables {
             if !foundSelected && playablesManager.selectedListPlayable != listPlayable { continue }
             foundSelected = true
             
-            let listItem = getListItem (listPlayable: listPlayable)
-            if nil != listItem {
-                items.append (listItem!)
+            if let listItem = getListItem (listPlayable: listPlayable) {
+                items.append (listItem)
                 count += 1
                 
                 // Check if songs list size has been exceeded
@@ -141,9 +139,8 @@ class CPPlayables {
                 for listPlayable in listPlayables {
                     if playablesManager.selectedListPlayable == listPlayable { break }
                     
-                    let listItem = getListItem (listPlayable: listPlayable)
-                    if nil != listItem {
-                        items.append (listItem!)
+                    if let listItem = getListItem (listPlayable: listPlayable) {
+                        items.append (listItem)
                         count += 1
                         
                         // Check if songs list size has been exceeded
@@ -153,9 +150,8 @@ class CPPlayables {
             } else {
                 // If in Step1, no selected is found, then add from beginning
                 for listPlayable in listPlayables {
-                    let listItem = getListItem (listPlayable: listPlayable)
-                    if nil != listItem {
-                        items.append (listItem!)
+                    if let listItem = getListItem (listPlayable: listPlayable) {
+                        items.append (listItem)
                         count += 1
                         
                         // Check if songs list size has been exceeded

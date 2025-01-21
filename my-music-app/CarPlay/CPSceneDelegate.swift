@@ -99,10 +99,8 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         }
         
         var nowPlayingButtons = [CPNowPlayingButton] ()
-        if playablesManager.groupBy != .Name {
-            nowPlayingButtons.append (backwardGroupButton)
-            nowPlayingButtons.append (forwardGroupButton)
-        }
+        nowPlayingButtons.append (backwardGroupButton)
+        nowPlayingButtons.append (forwardGroupButton)
         
         let cpNowPlayingTemplate = CPNowPlayingTemplate.shared
         cpNowPlayingTemplate.updateNowPlayingButtons (nowPlayingButtons)

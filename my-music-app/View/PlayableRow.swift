@@ -33,21 +33,18 @@ struct PlayableRow: View {
     }
 
     private func getFirstLine () -> String {
-        if listPlayable.groupByPropertySecondaryValue != nil {
-            return "\(listPlayable.groupByPropertySecondaryValue!). \(listPlayable.playable.name)"
-        } else {
+        guard let secondaryValue = listPlayable.groupByPropertySecondaryValue else {
             return "\(listPlayable.playable.name)"
         }
+        return "\(secondaryValue). \(listPlayable.playable.name)"
     }
     
     private func getSecondLine () -> String {
         let playableItem = listPlayable.playable.playableItem
-        let propValue = playableItem.getProperty (property: self.groupBy == .Artist ? .Album : .Artist)
-        if nil != propValue {
-            return propValue!
-        } else {
+        guard let propValue = playableItem.getProperty (property: self.groupBy == .Artist ? .Album : .Artist) else {
             return "none"
         }
+        return propValue
     }
     
     private func isSelectedPlaylistReadOnly () -> Bool {

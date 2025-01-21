@@ -1,5 +1,5 @@
 //
-//  MusicPlayer.swift
+//  PlayablesView.swift
 //  my-music-app
 //
 //  Created by Deepak Malkan on 9/3/24.
@@ -176,8 +176,8 @@ struct PlayablesView: View {
             
             ScrollViewReader { scrollviewReader in
                 List (playablesManager.getListPlayables (filterText: playablesManager.filterText), id:\.self, selection: $playablesManager.selectedListPlayable) { listPlayable in
-                    if self.groupByModel.currentGroupBy != .Name && isStart (listPlayable: listPlayable) {
-                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: groupByModel.currentGroupBy)
+                    if showGroupRow (listPlayable: listPlayable, groupBy: groupByModel.currentGroupBy) {
+                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: groupByModel.currentGroupBy, filterText: playablesManager.filterText)
                             .selectionDisabled ()
                             .listRowBackground (getGroupRowColor ())
                      }
@@ -244,7 +244,6 @@ struct PlayablesView: View {
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
-                .disabled (groupByModel.currentGroupBy == .Name)
                 
                 Button (action: {   // Play Previous Button
                     playablesManager.playPrevious ()
@@ -281,7 +280,6 @@ struct PlayablesView: View {
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
-                .disabled (groupByModel.currentGroupBy == .Name)
                 .padding (.trailing)
             } // HStack
             
@@ -289,9 +287,8 @@ struct PlayablesView: View {
             PlayableProgressBar (selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
 #endif
             HStack {
-                let selectedListPlayable = playablesManager.selectedListPlayable
-                if selectedListPlayable != nil {
-                    Text ("\(selectedListPlayable!.playable.name)")
+                if let selectedListPlayable = playablesManager.selectedListPlayable {
+                    Text ("\(selectedListPlayable.playable.name)")
                         .padding (.leading)
                 } else {
                     Text ("\(getTotalCount ()) songs, Time = \(getTotalDuration ())")
@@ -307,11 +304,11 @@ struct PlayablesView: View {
             }
 
             /*
-            if selection != nil {
-                selection!.removeObserver (observer: playableViewObserver!)
-                selection!.stop ()
+            if let selection {
+                selection.removeObserver (observer: playableViewObserver!)
+                selection.stop ()
+                selection = nil
             }
-            selection = nil
              */
         }
     } // Body View
@@ -333,11 +330,8 @@ struct PlayablesView: View {
     }
     
     func getCurrentTime () -> TimeInterval {
-        let selectedListPlayable = playablesManager.selectedListPlayable
-        if selectedListPlayable != nil {
-            return selectedListPlayable!.playable.getCurrentTime ()
-        }
-        return 0
+        guard let selectedListPlayable = playablesManager.selectedListPlayable else { return 0 }
+        return selectedListPlayable.playable.getCurrentTime ()
     }
     
     private func getTotalCount () -> Int {
@@ -425,8 +419,9 @@ struct PlayablesView: View {
         return dynamicPlaylist.filterExpression == playablesManager.filterText
     }
     
-    private func isStart (listPlayable: ListPlayable) -> Bool {
+    private func showGroupRow (listPlayable: ListPlayable, groupBy: GroupBy) -> Bool {
         guard let listPlayableGroup = listPlayable.listPlayableGroup else { return false }
+        if groupBy == .Name && listPlayable.groupByPropertyValue == nil { return false }
         return listPlayableGroup.from == listPlayable.id
     }
     

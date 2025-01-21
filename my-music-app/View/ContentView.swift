@@ -60,8 +60,8 @@ struct ContentView: View {
                 }
                 .tag (1)
                 .onChange (of: basePlaylist) {
-                    if basePlaylist != nil {
-                        playablesManager.set (basePlaylist: basePlaylist!, propagateChange: true)
+                    if let basePlaylist {
+                        playablesManager.set (basePlaylist: basePlaylist, propagateChange: true)
                         tabSelection = 2
                     }
                 }

@@ -9,15 +9,18 @@ import SwiftUI
 import Playlist
 
 struct GroupRow: View {
-    @ObservedObject private var playablesManager: PlayablesManager
+    private var playablesManager: PlayablesManager
     private let listPlayable: ListPlayable
     private let groupBy: GroupBy
+    // filterText is only used to reupdated GroupRow correctly when filterText changes
+    @State private var filterText: String
     private let buttonIconSize = 10.0
 
-    init (playablesManager: PlayablesManager, listPlayable: ListPlayable, groupBy: GroupBy) {
+    init (playablesManager: PlayablesManager, listPlayable: ListPlayable, groupBy: GroupBy, filterText: String) {
         self.playablesManager = playablesManager
-        self.groupBy = groupBy
         self.listPlayable = listPlayable
+        self.groupBy = groupBy
+        self.filterText = filterText
     }
     
     var body: some View {
@@ -56,8 +59,12 @@ struct GroupRow: View {
         if propertyValue == nil || propertyValue == "" {
             propertyValue = "None"
         }
-        let groupByValue = groupBy.rawValue
-        return "\(groupByValue): \(propertyValue!)"
+        if groupBy == .Name {
+            return "\(propertyValue!)"
+        } else {
+            let groupByValue = groupBy.rawValue
+            return "\(groupByValue): \(propertyValue!)"
+        }
     }
     
     private func getSecondLine (listPlayable: ListPlayable) -> String {
@@ -77,5 +84,5 @@ struct GroupRow: View {
     let allPlaylist = getAllPlaylist ()
     let playable = allPlaylist.getPlayables ()![0]
     let listPlayable = ListPlayable (id: 0, playable: playable)
-    GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: GroupBy.Album)
+    GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: GroupBy.Album, filterText: "")
 }
