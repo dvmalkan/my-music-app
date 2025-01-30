@@ -66,10 +66,10 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupExpansionChange), name: .playablesGroupExpansionChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedChange), name: .playablesSelectedChange, object: nil)
         
-       setupNowPlayingButtons ()
+       updateNowPlayingButtons ()
     }
     
-    private func setupNowPlayingButtons () {
+    private func updateNowPlayingButtons () {
         /*
          let repeatButton = CPNowPlayingRepeatButton () {_ in
          print ("Repeat Handler")
@@ -77,17 +77,27 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
          let shuffleButton = CPNowPlayingShuffleButton () {_ in
          print ("Shuffle Handler")
          }
-         
-         let likeImage = UIImage (systemName: "hand.thumbsup")
-         let likeButton = CPNowPlayingImageButton (image: likeImage!) { _ in
-         print ("Like")
-         }
-         
-         let dislikeImage = UIImage (systemName: "hand.thumbsdown")
-         let dislikeButton = CPNowPlayingImageButton (image: dislikeImage!) { _ in
-         print ("Dislike")
-         }
          */
+        let listPlayable = self.playablesManager.selectedListPlayable
+        var isLiked = false
+        if let isLikedValue = listPlayable?.playable.playableItem.getProperty (property: .Like) {
+            isLiked = isLikedValue.bool ?? false
+        }
+        let likeImage = UIImage (systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup")
+        let likeButton = CPNowPlayingImageButton (image: likeImage!) { _ in
+            listPlayable?.playable.playableItem.toggleLike ()
+            self.updateNowPlayingButtons ()
+        }
+         
+        var isDisliked = false
+        if let isDislikedValue = listPlayable?.playable.playableItem.getProperty (property: .Dislike) {
+            isDisliked = isDislikedValue.bool ?? false
+        }
+        let dislikeImage = UIImage (systemName: isDisliked ? "hand.thumbsdown.fill" : "hand.thumbsdown")
+        let dislikeButton = CPNowPlayingImageButton (image: dislikeImage!) { _ in
+            listPlayable?.playable.playableItem.toggleDislike ()
+            self.updateNowPlayingButtons ()
+        }
         
         let backwardGroupImage = UIImage (systemName: "arrowshape.turn.up.backward.fill")
         let backwardGroupButton = CPNowPlayingImageButton (image: backwardGroupImage!) { _ in
@@ -99,6 +109,8 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         }
         
         var nowPlayingButtons = [CPNowPlayingButton] ()
+        nowPlayingButtons.append (likeButton)
+        nowPlayingButtons.append (dislikeButton)
         nowPlayingButtons.append (backwardGroupButton)
         nowPlayingButtons.append (forwardGroupButton)
         
@@ -153,7 +165,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
 
     @objc func handlePlayablesGroupByChange (notification: NSNotification) {
         self.cpPlayables.handleGroupByChange (notification: notification)
-        self.setupNowPlayingButtons ()
+        self.updateNowPlayingButtons ()
     }
 
     @objc func handlePlayablesGroupExpansionChange (notification: NSNotification) {
@@ -162,8 +174,8 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     
     @objc func handlePlayablesSelectedChange (notification: NSNotification) {
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.updateNowPlayingButtons ()
     }
-
 
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didDisconnect interfaceController: CPInterfaceController, from window: CPWindow) {
         self.interfaceController = nil
