@@ -22,12 +22,12 @@ struct my_music_appApp: App {
 
         checkDeviceType ()
         
-        let allPlaylist = getAllPlaylist ()
-        
         let dbURL = try! FileManager.default.url (for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
             .appendingPathComponent("yoplay.sqlite")
         
         let playlistDb = PlaylistDb.initShared (dbURL: dbURL)
+        
+        let allPlaylist = getAllPlaylist (playlistDb: playlistDb)
         
         let settings = PlaylistSettings.sharedInit ()
         PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb)

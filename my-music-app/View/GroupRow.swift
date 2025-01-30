@@ -9,10 +9,11 @@ import SwiftUI
 import Playlist
 
 struct GroupRow: View {
-    private var playablesManager: PlayablesManager
+    @ObservedObject private var playablesManager: PlayablesManager
     private let listPlayable: ListPlayable
     private let groupBy: GroupBy
-    // filterText is only used to reupdated GroupRow correctly when filterText changes
+    
+    // filterText is only used to reupdate GroupRow correctly when filterText changes
     @State private var filterText: String
     private let buttonIconSize = 10.0
 

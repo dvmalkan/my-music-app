@@ -437,7 +437,6 @@ struct PlayablesView: View {
     private func getGroupRowColor () -> Color {
         return Color.secondary.opacity(0.2)
     }
-
 } // PlayableView
 
 public extension Notification.Name {
