@@ -284,7 +284,7 @@ struct PlayablesView: View {
             } // HStack
             
 #if os(iOS)
-            PlayableProgressBar (selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
+            PlayableProgressBar (playablesManager: playablesManager, selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
 #endif
             HStack {
                 if let selectedListPlayable = playablesManager.selectedListPlayable {

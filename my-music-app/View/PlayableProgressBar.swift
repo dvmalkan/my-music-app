@@ -11,6 +11,7 @@ import SwiftUI
 import Playlist
 
 struct PlayableProgressBar : View {
+    let playablesManager: PlayablesManager
     @Binding var selection: ListPlayable?
     @Binding var isPlaying: Bool
 
@@ -57,9 +58,7 @@ struct PlayableProgressBar : View {
     }
     
     private func playAt (atTime: Double) {
-        if let selection {
-            selection.playable.playAt (atTime: atTime)
-        }
+        playablesManager.playAt (atTime: atTime)
     }
     
     private func setTimeStrings () {
