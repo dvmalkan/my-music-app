@@ -102,7 +102,7 @@ class NowPlayableCommandHandler {
         var sortOrder = self.playablesManager.sortOrder
         
         if sortOrder == .Shuffle {
-            sortOrder = .Ascending
+            sortOrder = .Recommended
         } else {
             sortOrder = .Shuffle
         }

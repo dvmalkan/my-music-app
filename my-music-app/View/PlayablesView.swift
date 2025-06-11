@@ -17,7 +17,7 @@ struct PlayablesView: View {
     @ObservedObject private var groupByModel: GroupByModel
     @State private var currentGroupByString: String
 
-    @State private var sortOrder: PlayableSortOrder = PlayableSortOrder.Ascending
+    @State private var sortOrder: PlayableSortOrder = PlayableSortOrder.Recommended
 
     @State private var savedFilterText: String = ""
 
@@ -80,14 +80,6 @@ struct PlayablesView: View {
                         groupByModel.setCurrentFrom (rawValue: currentGroupByString, propagateChange: true)
                         playablesManager.set (groupBy: groupByModel.currentGroupBy, propagateChange: true)
                     }
-                Button (action: {   // Sort Button
-                    sortOrder = sortOrder.getNext ()
-                    playablesManager.set (sortOrder: sortOrder, propagateChange: true)
-                }) {
-                    Image (systemName: sortOrder.getDisplayImageName ())
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
             }
 
             HStack {
@@ -227,7 +219,18 @@ struct PlayablesView: View {
             } // ScrollViewReader
             
             HStack {
+                Button (action: {   // Sort Button
+                    sortOrder = sortOrder.getNext ()
+                    playablesManager.set (sortOrder: sortOrder, propagateChange: true)
+                }) {
+                    Image (systemName: sortOrder.getDisplayImageName ())
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
+                .padding (.leading)
+
                 Spacer ()
+                
                 /*
                 Button (action: {   // Repeat Button
                     playablesManager.toggleRepeat (propagateChange: true)
