@@ -11,21 +11,15 @@ struct GroupByPicker: View {
     @ObservedObject var groupByModel: GroupByModel
     @Binding var currentGroupByString: String
     
-    private func isSelected (selectedGroupBy: SelectedGroupBy) -> Bool {
-        // print ("Checking isSelected for \(selectedGroupBy.item.rawValue), isSelected = \(selectedGroupBy.isSelected)")
-        return selectedGroupBy.isSelected
-    }
-    
     var body: some View {
-        Picker (selection: $currentGroupByString, label: Text("Group By")) {
-            ForEach (groupByModel.selectedGroupByList) { selectedGroupBy in
-                if isSelected (selectedGroupBy: selectedGroupBy) {
-                    Text (selectedGroupBy.item.rawValue).tag (selectedGroupBy.item.rawValue)
-                }
+        Picker (selection: $currentGroupByString, label: Text("Group By Property")) {
+            ForEach (groupByModel.groupByList) { groupBy in
+                Text (groupBy.rawValue).tag (groupBy.rawValue)
             }
         }
-        .pickerStyle (.segmented)
     }
+    
+    // private func getGroupByText (groupBy: GroupBy) -> String {
 }
 
 #Preview {

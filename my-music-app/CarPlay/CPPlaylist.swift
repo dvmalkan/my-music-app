@@ -27,7 +27,7 @@ class CPPlaylist {
     func updateListTemplate (filterText: String) {
         updateDebouncer.renewInterval ()
         updateDebouncer.handler = {
-            self.updateListTemplateDebounced(filterText: filterText)
+            self.updateListTemplateDebounced (filterText: filterText)
         }
     }
     

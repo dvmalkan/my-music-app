@@ -60,7 +60,7 @@ struct GroupRow: View {
         if propertyValue == nil || propertyValue == "" {
             propertyValue = "None"
         }
-        if groupBy == .Name {
+        if groupBy == .Automatic {
             return "\(propertyValue!)"
         } else {
             let groupByValue = groupBy.rawValue

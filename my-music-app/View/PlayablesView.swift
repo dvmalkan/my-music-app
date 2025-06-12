@@ -15,7 +15,6 @@ struct PlayablesView: View {
     private let settings: PlaylistSettings
     
     @ObservedObject private var groupByModel: GroupByModel
-    @State private var currentGroupByString: String
 
     @State private var sortOrder: PlayableSortOrder = PlayableSortOrder.Recommended
 
@@ -42,7 +41,6 @@ struct PlayablesView: View {
         self._switchToPlaylistView = switchToPlaylistView
 
         self.groupByModel = settings.groupByModel
-        self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         
         self.playablesManager.set (groupBy: settings.groupByModel.currentGroupBy)
     }
@@ -74,14 +72,6 @@ struct PlayablesView: View {
                 }
             } // HStack
             
-            HStack {
-                GroupByPicker (groupByModel: groupByModel, currentGroupByString: $currentGroupByString)
-                    .onChange (of: currentGroupByString) {
-                        groupByModel.setCurrentFrom (rawValue: currentGroupByString, propagateChange: true)
-                        playablesManager.set (groupBy: groupByModel.currentGroupBy, propagateChange: true)
-                    }
-            }
-
             HStack {
                 Spacer ()
                 TextField ("", text:$playablesManager.filterText, prompt: Text ("Find"))
@@ -168,8 +158,8 @@ struct PlayablesView: View {
             
             ScrollViewReader { scrollviewReader in
                 List (playablesManager.getListPlayables (filterText: playablesManager.filterText), id:\.self, selection: $playablesManager.selectedListPlayable) { listPlayable in
-                    if showGroupRow (listPlayable: listPlayable, groupBy: groupByModel.currentGroupBy) {
-                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: groupByModel.currentGroupBy, filterText: playablesManager.filterText)
+                    if showGroupRow (listPlayable: listPlayable, groupBy: settings.groupByModel.currentGroupBy) {
+                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: settings.groupByModel.currentGroupBy, filterText: playablesManager.filterText)
                             .selectionDisabled ()
                             .listRowBackground (getGroupRowColor ())
                      }
@@ -177,7 +167,7 @@ struct PlayablesView: View {
                         PlayableRow (
                             playablesManager: playablesManager,
                             listPlayable: listPlayable,
-                            groupBy: groupByModel.currentGroupBy,
+                            groupBy: settings.groupByModel.currentGroupBy,
                             showInPlaylist: showInPlaylist ())
                         .id (listPlayable.id)
                     }
@@ -196,10 +186,6 @@ struct PlayablesView: View {
                     // debugPrint ("Selection Id = \(playablesManager.selectedListPlayable?.id)")
                     // let filterMessage = selection!.filterMessage ?? ""
                     // debugPrint ("Filter Message = \(filterMessage)")
-                }
-                .onChange (of: currentGroupByString) {
-                    guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
-                    scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
                 }
                 .onChange (of: sortOrder) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
@@ -424,7 +410,7 @@ struct PlayablesView: View {
     
     private func showGroupRow (listPlayable: ListPlayable, groupBy: GroupBy) -> Bool {
         guard let listPlayableGroup = listPlayable.listPlayableGroup else { return false }
-        if groupBy == .Name && listPlayable.groupByPropertyValue == nil { return false }
+        if groupBy == .Automatic && listPlayable.groupByPropertyValue == nil { return false }
         return listPlayableGroup.from == listPlayable.id
     }
     

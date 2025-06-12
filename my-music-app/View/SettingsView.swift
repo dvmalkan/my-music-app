@@ -10,10 +10,12 @@ import Playlist
 struct SettingsView: View {
     @State var settings: PlaylistSettings
     @State var autoStart: Bool
-    
+    @State var currentGroupByString: String
+
     init (settings: PlaylistSettings) {
         self.settings = settings
         self.autoStart = settings.autoStart
+        self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
     }
 
     var body: some View {
@@ -22,10 +24,14 @@ struct SettingsView: View {
                 .font (.title)
             List {
                 Section {
-                    GroupByMultiPicker (groupByModel: settings.groupByModel)
+                    GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
+                        .onChange (of: currentGroupByString) {
+                            settings.groupByModel.setCurrentFrom (rawValue: currentGroupByString, propagateChange: true)
+                            // playablesManager.set (groupBy: settings.groupByModel.currentGroupBy, propagateChange: true)
+                        }
                 }
                 header: { Text ("Group By")}
-                footer: { Text ("Select Group By Properties to organize Music Items")}
+                footer: { Text ("Select Group By Property to organize Music Items")}
                 
                 Toggle ("Auto Start", isOn: $autoStart)
                     .padding (.trailing)

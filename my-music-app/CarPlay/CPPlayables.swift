@@ -15,7 +15,6 @@ import MyUtilLib
 class CPPlayables {
     @ObservedObject var playablesManager: PlayablesManager
     let settings: PlaylistSettings
-    private let cpGroupBy: CPGroupBy
     public private(set) var songsListTemplate: CPListTemplate
     public private(set) var upNextListTemplate: CPListTemplate
     private let updateDebouncer: Debouncer
@@ -23,7 +22,6 @@ class CPPlayables {
     init (playablesManager: PlayablesManager, settings: PlaylistSettings) {
         self.playablesManager = playablesManager
         self.settings = settings
-        self.cpGroupBy = CPGroupBy (playablesManager: playablesManager, settings: settings)
         
         songsListTemplate = CPListTemplate (title: "Songs", sections: [])
         songsListTemplate.tabImage = PlayableItem.getDefaultUIImage ()
@@ -35,10 +33,6 @@ class CPPlayables {
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistSelectedChange), name: .playlistSelectedChange, object: nil)
     }
     
-    func set (interfaceController: CPInterfaceController?) {
-        cpGroupBy.set (interfaceController: interfaceController)
-    }
-    
     @objc private func handlePlaylistSelectedChange (notification: NSNotification) {
         guard let playlistManager = notification.object as? PlaylistManager else { return }
         guard let selectedId = playlistManager.selectedId else { return }
@@ -47,18 +41,10 @@ class CPPlayables {
         playablesManager.set (basePlaylist: basePlaylist!, propagateChange: true)
     }
     
-    @objc func handleGroupByChange (notification: NSNotification) {
-        self.updateListTemplate (filterText: playablesManager.filterText)
-        self.cpGroupBy.handleGroupByChange (notification: notification)
-    }
-    
     func updateListTemplate (filterText: String) {
-        // We always rebuild groupByListSection, but delay build the actual songs list
-        let groupByListSection = cpGroupBy.buildRowListSection ()
-
         updateDebouncer.renewInterval ()
         updateDebouncer.handler = {
-            self.delayedUpdateListTemplate (filterText: filterText, groupByListSection: groupByListSection)
+            self.delayedUpdateListTemplate (filterText: filterText)
         }
     }
     
@@ -82,12 +68,11 @@ class CPPlayables {
         return item
     }
     
-    private func delayedUpdateListTemplate (filterText: String, groupByListSection: CPListSection) {
+    private func delayedUpdateListTemplate (filterText: String) {
         let songsListSection = buildSongsListSection (filterText: filterText)
         let upNextListSection = buildUpNextListSection (filterText: filterText)
 
         var sections = [CPListSection] ()
-        sections.append (groupByListSection)
         sections.append (songsListSection)
         songsListTemplate.updateSections (sections)
         upNextListTemplate.updateSections ([upNextListSection])
@@ -161,26 +146,6 @@ class CPPlayables {
             }
         }
         
-        return CPListSection (items: items)
-    }
-    
-    private func buildGroupByListSection () -> CPListSection {
-        var items = [CPListItem] ()
-        
-        let groupByModel = self.settings.groupByModel
-        for selectedGroupBy in groupByModel.selectedGroupByList {
-            if selectedGroupBy.isSelected {
-                let groupByValue = selectedGroupBy.item.rawValue
-                let uiImage = UIImage (systemName: selectedGroupBy.item == playablesManager.groupBy ? "checkmark.circle.fill" : "checkmark.circle")
-                let item = CPListItem (text: groupByValue, detailText: "", image: uiImage)
-                item.handler = { selectableItem, completion in
-                    groupByModel.setCurrentFrom (groupBy: selectedGroupBy.item, propagateChange: true)
-                    self.playablesManager.set (groupBy: groupByModel.currentGroupBy, propagateChange: true)
-                    completion ()
-                } // handler
-                items.append (item)
-            }
-        }
         return CPListSection (items: items)
     }
 }

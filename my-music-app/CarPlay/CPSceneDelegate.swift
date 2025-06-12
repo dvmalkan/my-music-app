@@ -46,7 +46,6 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         self.interfaceController = interfaceController
-        self.cpPlayables.set (interfaceController: interfaceController)
         
         self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
@@ -62,7 +61,6 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistFilterTextChange), name: .playlistFilterTextChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesFilterTextChange), name: .playablesFilterTextChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSortOrderChange), name: .playablesSortOrderChange, object: nil)
-        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupByChange), name: .playablesGroupByChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupExpansionChange), name: .playablesGroupExpansionChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedChange), name: .playablesSelectedChange, object: nil)
         
@@ -163,11 +161,6 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
     }
 
-    @objc func handlePlayablesGroupByChange (notification: NSNotification) {
-        self.cpPlayables.handleGroupByChange (notification: notification)
-        self.updateNowPlayingButtons ()
-    }
-
     @objc func handlePlayablesGroupExpansionChange (notification: NSNotification) {
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
     }
@@ -179,7 +172,6 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
 
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didDisconnect interfaceController: CPInterfaceController, from window: CPWindow) {
         self.interfaceController = nil
-        self.cpPlayables.set (interfaceController: nil)
         
         NotificationCenter.default.removeObserver (self, name: .playlistAdd, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playlistDelete, object: nil)
@@ -188,7 +180,6 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.removeObserver (self, name: .playlistFilterTextChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesFilterTextChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesSortOrderChange, object: nil)
-        NotificationCenter.default.removeObserver (self, name: .playablesGroupByChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesGroupExpansionChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesSelectedChange, object: nil)
         }
