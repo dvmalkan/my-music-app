@@ -5,6 +5,7 @@
 //  Created by Deepak Malkan on 9/3/24.
 //
 
+import MyUtilLib
 import SwiftUI
 import Playlist
 
@@ -18,6 +19,7 @@ struct PlayablesView: View {
 
     @State private var sortOrder: PlayableSortOrder = PlayableSortOrder.Recommended
 
+    @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
 
     @State private var creatingDynamicPlaylist = false
@@ -30,6 +32,7 @@ struct PlayablesView: View {
     
     @State private var firstTime = true
     private let buttonIconSize = 30.0
+    private let updateFilterTextDebouncer: Debouncer
 
     // Check link to understand how @Binding needs to be setup without compilation error.
     // https://stackoverflow.com/questions/56973959/swiftui-how-to-implement-a-custom-init-with-binding-variables
@@ -41,6 +44,8 @@ struct PlayablesView: View {
         self._switchToPlaylistView = switchToPlaylistView
 
         self.groupByModel = settings.groupByModel
+        
+        self.updateFilterTextDebouncer = Debouncer (timeInterval: 1.0)
         
         self.playablesManager.set (groupBy: settings.groupByModel.currentGroupBy)
     }
@@ -74,7 +79,7 @@ struct PlayablesView: View {
             
             HStack {
                 Spacer ()
-                TextField ("", text:$playablesManager.filterText, prompt: Text ("Find"))
+                TextField ("", text:$filterText, prompt: Text ("Find"))
                     .padding ()
 #if os(iOS)
                     .textInputAutocapitalization (.never)
@@ -84,6 +89,12 @@ struct PlayablesView: View {
                     .clipShape (RoundedRectangle (cornerRadius: 12))
                     .alert (alertMessage, isPresented: $showAlert) {
                         Button ("OK", role: .none) { }
+                    }
+                    .onChange (of: filterText) {
+                        updateFilterTextDebouncer.renewInterval ()
+                        updateFilterTextDebouncer.handler = {
+                            self.updateFilterTextDebounced (filterText: filterText)
+                        }
                     }
                 Spacer ()
                 if !inEditMode {
@@ -181,7 +192,6 @@ struct PlayablesView: View {
                     if !selectedListPlayable.isVisible {
                         scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
                     }
-                    NotificationCenter.default.post (name: .playablesSelectedChange, object: playablesManager.selectedListPlayable)
 
                     // debugPrint ("Selection Id = \(playablesManager.selectedListPlayable?.id)")
                     // let filterMessage = selection!.filterMessage ?? ""
@@ -426,6 +436,12 @@ struct PlayablesView: View {
     private func getGroupRowColor () -> Color {
         return Color.secondary.opacity(0.2)
     }
+    
+    private func updateFilterTextDebounced (filterText: String) {
+        playablesManager.filterText = filterText
+        NotificationCenter.default.post (name: .playablesSelectedChange, object: playablesManager.selectedListPlayable)
+    }
+    
 } // PlayableView
 
 public extension Notification.Name {
