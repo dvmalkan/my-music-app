@@ -144,11 +144,11 @@ struct PlayablesView: View {
                                 .stroke (Color.cyan, lineWidth: 2)
                         )
                         .onSubmit {
-                            createDynamicPlaylist ()
+                            createDynamicPlaylist (name: dynamicPlaylistName)
                         }
                         .focused ($newDynamicPlaylistTextfieldFocused)
                     Button (action: {   // Create/Save
-                        createDynamicPlaylist ()
+                        createDynamicPlaylist (name: dynamicPlaylistName)
                     }) {
                         Image (systemName: "square.and.arrow.down")
                             .resizable ()
@@ -375,10 +375,10 @@ struct PlayablesView: View {
         return inEditMode && staticPlaylist != nil
     }
 
-    private func createDynamicPlaylist () {
+    private func createDynamicPlaylist (name: String) {
         do {
             try playlistManager.createDynamicPlaylist (
-                name: dynamicPlaylistName, description: "",
+                name: name, description: "",
                 basePlaylist: playablesManager.basePlaylist,
                 filterExpression: playablesManager.filterText, propagateChange: true)
             alertMessage = "Playlist \(dynamicPlaylistName) created"

@@ -17,7 +17,7 @@ struct my_music_appApp: App {
 #endif
     private static var initialized = false
     
-    public static func initialize () {
+    static func initialize () {
         if initialized { return }
 
         checkDeviceType ()
@@ -31,7 +31,7 @@ struct my_music_appApp: App {
         let allPlaylist = getAllPlaylist (playlistDb: playlistDb, settings: settings)
         
         PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb)
-        let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings)
+        let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
         
         let nowPlayableCommandHandler = NowPlayableCommandHandler.sharedInit (playablesManager: playablesManager)
         nowPlayableCommandHandler.setupMediaPlayerNoticationView ()
