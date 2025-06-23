@@ -20,7 +20,7 @@ class CPPlaylist {
     init (playlistManager: PlaylistManager) {
         self.playlistManager = playlistManager
         cpListTemplate = CPListTemplate (title: "Playlists", sections: [])
-        cpListTemplate.tabImage = DynamicPlaylist.getUIImage ()
+        cpListTemplate.tabImage = DynamicPlaylist.getDynamicUIImage ()
         updateDebouncer = Debouncer (timeInterval: 1.0)
     }
     

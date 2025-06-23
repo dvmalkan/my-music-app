@@ -30,8 +30,8 @@ struct my_music_appApp: App {
         let settings = PlaylistSettings.sharedInit ()
         let allPlaylist = getAllPlaylist (playlistDb: playlistDb, settings: settings)
         
-        PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb)
-        let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
+        let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb)
+        let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
         
         let nowPlayableCommandHandler = NowPlayableCommandHandler.sharedInit (playablesManager: playablesManager)
         nowPlayableCommandHandler.setupMediaPlayerNoticationView ()

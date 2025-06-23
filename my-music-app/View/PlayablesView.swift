@@ -96,13 +96,19 @@ struct PlayablesView: View {
                             self.updateFilterTextDebounced (filterText: filterText)
                         }
                     }
+                    .onChange (of: playablesManager.filterText) {
+                        // We need to handle this if playablesManager.filterText is set from outside.
+                        if playablesManager.filterText != filterText {
+                            filterText = playablesManager.filterText
+                        }
+                    }
                 Spacer ()
                 if !inEditMode {
                     Button (action: { // Create Dynamic Playlist
                         creatingDynamicPlaylist = true
                         newDynamicPlaylistTextfieldFocused = true
                     }) {
-                        DynamicPlaylist.getImage ()
+                        DynamicPlaylist.getDynamicImage ()
                             .resizable()
                             .frame (width: buttonIconSize, height: buttonIconSize)
                     }

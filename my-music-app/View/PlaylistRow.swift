@@ -19,10 +19,18 @@ func getPlaylistPath (playlist: Playlist) -> String {
     guard let dynamicPlaylist = playlist as? DynamicPlaylist else {
         return playlistName
     }
+    if playlist is HistoryPlaylist {
+        return "[\(playlistName)]"
+    }
+        
     guard let parentPlaylist = dynamicPlaylist.basePlaylist else {
         return playlistName
     }
     let parentPlaylistName = parentPlaylist.name
+        if parentPlaylistName == ALL_USER_PLAYLIST_NAME {
+            return playlistName
+        }
+            
     return "\(playlistName) -> \(parentPlaylistName)"
 }
 
@@ -51,20 +59,10 @@ struct PlaylistRow : View {
     var body: some View {
         // let _ = Self._printChanges ()
         HStack {
-            if !inEditMode || playlist.isReadOnly {
+            if !inEditMode || !playlist.canBeDeleted {
                 getImage (playlist: playlist)
                     .resizable()
                     .frame (width: buttonIconSize, height: buttonIconSize)
-                VStack (alignment: .leading) {
-                    Text (getPlaylistPath (playlist: playlist))
-                        .foregroundColor (.primary)
-                        .font (.body)
-                    if playlist.description != "" {
-                        Text (playlist.description)
-                            .foregroundColor (.secondary)
-                            .font (Font.custom ("OpenSans-Bold", size: 15))
-                    }
-                }
             } else {
                 // Simulate Delete button. An Image with .onTapGesture.
                 // Do not use button, since having two buttons
@@ -82,6 +80,19 @@ struct PlaylistRow : View {
                         deletePlaylist (playlist: playlist)
                     }
                 }
+            }
+            if !inEditMode || !playlist.canBeRenamed {
+                VStack (alignment: .leading) {
+                    Text (getPlaylistPath (playlist: playlist))
+                        .foregroundColor (.primary)
+                        .font (.body)
+                    if playlist.description != "" {
+                        Text (playlist.description)
+                            .foregroundColor (.secondary)
+                            .font (Font.custom ("OpenSans-Bold", size: 15))
+                    }
+                }
+            } else {
                 TextField ("", text: $playlistName)
 #if os (iOS)
                     .textInputAutocapitalization (.never)

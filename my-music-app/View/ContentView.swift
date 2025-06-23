@@ -55,7 +55,7 @@ struct ContentView: View {
         TabView (selection: $tabSelection) {
             PlaylistView (playlistManager: playlistManager, basePlaylist: $basePlaylist)
                 .tabItem {
-                    DynamicPlaylist.getImage ()
+                    DynamicPlaylist.getDynamicImage ()
                     Text ("Playlists")
                 }
                 .tag (1)
