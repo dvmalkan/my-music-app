@@ -59,7 +59,7 @@ struct PlaylistRow : View {
     var body: some View {
         // let _ = Self._printChanges ()
         HStack {
-            if !inEditMode || !playlist.canBeDeleted {
+            if !inEditMode || !playlistManager.canBeDeleted (playlist: playlist) {
                 getImage (playlist: playlist)
                     .resizable()
                     .frame (width: buttonIconSize, height: buttonIconSize)

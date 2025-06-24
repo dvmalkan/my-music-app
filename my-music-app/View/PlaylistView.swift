@@ -99,7 +99,7 @@ struct PlaylistView: View {
                 List (selection: $playlistManager.selectedId) {
                     ForEach (playlistManager.getPlaylists (filterText: playlistManager.filterText)) { playlist in
                         PlaylistRow (playlistManager: playlistManager, playlist: playlist, inEditMode: inEditMode)
-                            .deleteDisabled (playlist.isReadOnly)
+                            .deleteDisabled (playlistManager.canBeDeleted (playlist: playlist))
                     }
                     .listStyle (.plain)
                     .onChange (of: playlistManager.selectedId) {

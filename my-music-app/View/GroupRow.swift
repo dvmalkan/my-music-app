@@ -75,7 +75,7 @@ struct GroupRow: View {
 
     
     private func isExpanded (listPlayableGroup: ListPlayableGroup?) -> Bool {
-        guard let listPlayableGroup = listPlayableGroup else { return false }
+        guard let listPlayableGroup else { return false }
         return listPlayableGroup.isExpanded
     }
 } // Body View
