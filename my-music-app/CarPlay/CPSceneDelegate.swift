@@ -63,7 +63,9 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSortOrderChange), name: .playablesSortOrderChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupExpansionChange), name: .playablesGroupExpansionChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedChange), name: .playablesSelectedChange, object: nil)
-        
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedLikeChange), name: .playablesSelectedLikeChange, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedDislikeChange), name: .playablesSelectedDislikeChange, object: nil)
+
        updateNowPlayingButtons ()
     }
     
@@ -76,24 +78,17 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
          print ("Shuffle Handler")
          }
          */
-        let listPlayable = self.playablesManager.selectedListPlayable
-        var isLiked = false
-        if let isLikedValue = listPlayable?.playable.playableItem.getProperty (property: .Like) {
-            isLiked = isLikedValue.bool ?? false
-        }
-        let likeImage = UIImage (systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup")
+        let isLikedImageName = self.playablesManager.isSelectedLikedImageName ()
+        let likeImage = UIImage (systemName: isLikedImageName)
         let likeButton = CPNowPlayingImageButton (image: likeImage!) { _ in
-            listPlayable?.playable.playableItem.toggleLike ()
+            self.playablesManager.toggleSelectedLike ()
             self.updateNowPlayingButtons ()
         }
          
-        var isDisliked = false
-        if let isDislikedValue = listPlayable?.playable.playableItem.getProperty (property: .Dislike) {
-            isDisliked = isDislikedValue.bool ?? false
-        }
-        let dislikeImage = UIImage (systemName: isDisliked ? "hand.thumbsdown.fill" : "hand.thumbsdown")
+        let isDislikedImageName = self.playablesManager.isSelectedDislikedImageName ()
+        let dislikeImage = UIImage (systemName: isDislikedImageName)
         let dislikeButton = CPNowPlayingImageButton (image: dislikeImage!) { _ in
-            listPlayable?.playable.playableItem.toggleDislike ()
+            self.playablesManager.toggleSelectedDislike ()
             self.updateNowPlayingButtons ()
         }
         
@@ -167,6 +162,14 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     
     @objc func handlePlayablesSelectedChange (notification: NSNotification) {
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.updateNowPlayingButtons ()
+    }
+
+    @objc func handlePlayablesSelectedLikeChange (notification: NSNotification) {
+        self.updateNowPlayingButtons ()
+    }
+
+    @objc func handlePlayablesSelectedDislikeChange (notification: NSNotification) {
         self.updateNowPlayingButtons ()
     }
 

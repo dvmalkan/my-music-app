@@ -186,13 +186,15 @@ struct PlayablesView: View {
                 .listStyle (.plain)
                 .onChange (of: playablesManager.selectedListPlayable) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
+                    playablesManager.updateForSelectedChange (propagateChange: true)
+                    
                     if !selectedListPlayable.playable.isPlaying () {
                         playSelection (fromStart: true)
                     }
                     if !selectedListPlayable.isVisible {
                         scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
                     }
-
+                    
                     // debugPrint ("Selection Id = \(playablesManager.selectedListPlayable?.id)")
                     // let filterMessage = selection!.filterMessage ?? ""
                     // debugPrint ("Filter Message = \(filterMessage)")
@@ -215,6 +217,7 @@ struct PlayablesView: View {
             } // ScrollViewReader
             
             HStack {
+                /*
                 Button (action: {   // Sort Button
                     sortOrder = sortOrder.getNext ()
                     playablesManager.set (sortOrder: sortOrder, propagateChange: true)
@@ -224,6 +227,25 @@ struct PlayablesView: View {
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
                 .padding (.leading)
+                 */
+                Button (action: {   // Like Button
+                    playablesManager.toggleSelectedLike (propagateChange: true)
+                }) {
+                    let imageName = playablesManager.isSelectedLikedImageName ()
+                    Image (systemName: imageName)
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                        .padding (.leading)
+                }
+                
+                Button (action: {   // Dislike Button
+                    playablesManager.toggleSelectedDislike (propagateChange: true)
+                }) {
+                    let imageName = playablesManager.isSelectedDislikedImageName ()
+                    Image (systemName: imageName)
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
 
                 Spacer ()
                 
@@ -439,14 +461,13 @@ struct PlayablesView: View {
     
     private func updateFilterTextDebounced (filterText: String) {
         playablesManager.filterText = filterText
-        NotificationCenter.default.post (name: .playablesSelectedChange, object: playablesManager.selectedListPlayable)
+        NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
     }
     
 } // PlayableView
 
 public extension Notification.Name {
     static let playablesFilterTextChange = Notification.Name ("playablesFilterTextChange")
-    static let playablesSelectedChange = Notification.Name ("playablesSelectedChange")
 }
 
 #Preview {
