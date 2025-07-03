@@ -15,8 +15,6 @@ struct PlayablesView: View {
     @ObservedObject private var playablesManager: PlayablesManager
     private let settings: PlaylistSettings
     
-    @ObservedObject private var groupByModel: GroupByModel
-
     @State private var sortOrder: PlayableSortOrder = PlayableSortOrder.Recommended
 
     @State private var filterText: String = ""
@@ -43,11 +41,7 @@ struct PlayablesView: View {
         
         self._switchToPlaylistView = switchToPlaylistView
 
-        self.groupByModel = settings.groupByModel
-        
         self.updateFilterTextDebouncer = Debouncer (timeInterval: 1.0)
-        
-        self.playablesManager.set (groupBy: settings.groupByModel.currentGroupBy)
     }
     
     var body: some View {
@@ -175,8 +169,8 @@ struct PlayablesView: View {
             
             ScrollViewReader { scrollviewReader in
                 List (playablesManager.getListPlayables (filterText: playablesManager.filterText), id:\.self, selection: $playablesManager.selectedListPlayable) { listPlayable in
-                    if showGroupRow (listPlayable: listPlayable, groupBy: settings.groupByModel.currentGroupBy) {
-                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: settings.groupByModel.currentGroupBy, filterText: playablesManager.filterText)
+                    if showGroupRow (listPlayable: listPlayable, groupBy: playablesManager.groupBy) {
+                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: playablesManager.groupBy, filterText: playablesManager.filterText)
                             .selectionDisabled ()
                             .listRowBackground (getGroupRowColor ())
                      }
@@ -184,7 +178,7 @@ struct PlayablesView: View {
                         PlayableRow (
                             playablesManager: playablesManager,
                             listPlayable: listPlayable,
-                            groupBy: settings.groupByModel.currentGroupBy,
+                            groupBy: playablesManager.groupBy,
                             showInPlaylist: showInPlaylist ())
                         .id (listPlayable.id)
                     }
@@ -426,7 +420,7 @@ struct PlayablesView: View {
     
     private func showGroupRow (listPlayable: ListPlayable, groupBy: GroupBy) -> Bool {
         guard let listPlayableGroup = listPlayable.listPlayableGroup else { return false }
-        if groupBy == .Automatic && listPlayable.groupByPropertyValue == nil { return false }
+        if (groupBy == .Automatic || groupBy == .None) && listPlayable.groupByPropertyValue == nil { return false }
         return listPlayableGroup.from == listPlayable.id
     }
     
