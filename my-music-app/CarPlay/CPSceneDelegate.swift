@@ -63,8 +63,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSortOrderChange), name: .playablesSortOrderChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupExpansionChange), name: .playablesGroupExpansionChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedChange), name: .playablesSelectedChange, object: nil)
-        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedLikeChange), name: .playablesSelectedLikeChange, object: nil)
-        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedDislikeChange), name: .playablesSelectedDislikeChange, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedLikeDislikeChange), name: .playablesSelectedLikeDislikeChange, object: nil)
 
        updateNowPlayingButtons ()
     }
@@ -165,11 +164,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         self.updateNowPlayingButtons ()
     }
 
-    @objc func handlePlayablesSelectedLikeChange (notification: NSNotification) {
-        self.updateNowPlayingButtons ()
-    }
-
-    @objc func handlePlayablesSelectedDislikeChange (notification: NSNotification) {
+    @objc func handlePlayablesSelectedLikeDislikeChange (notification: NSNotification) {
         self.updateNowPlayingButtons ()
     }
 
@@ -185,6 +180,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.removeObserver (self, name: .playablesSortOrderChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesGroupExpansionChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesSelectedChange, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playablesSelectedLikeDislikeChange, object: nil)
         }
 }
 
