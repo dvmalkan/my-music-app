@@ -13,12 +13,16 @@ import CarPlay
 import MyUtilLib
 
 class CPPlaylist {
-    @ObservedObject var playlistManager: PlaylistManager
+    var playlistManager: PlaylistManager
+    var playablesManager: PlayablesManager
+        
     public private(set) var cpListTemplate: CPListTemplate
     private let updateDebouncer: Debouncer
 
-    init (playlistManager: PlaylistManager) {
+    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager) {
         self.playlistManager = playlistManager
+        self.playablesManager = playablesManager
+        
         cpListTemplate = CPListTemplate (title: "Playlists", sections: [])
         cpListTemplate.tabImage = DynamicPlaylist.getDynamicUIImage ()
         updateDebouncer = Debouncer (timeInterval: 1.0)
@@ -31,6 +35,15 @@ class CPPlaylist {
         }
     }
     
+    private func playSelection (fromStart: Bool) {
+        let listPlayables = playablesManager.getListPlayables (filterText: playablesManager.filterText)
+        if listPlayables.count > 0 {
+            playablesManager.selectedListPlayable = listPlayables[0]
+        }
+
+        playablesManager.play (fromStart: fromStart)
+    }
+    
     private func updateListTemplateDebounced (filterText: String) {
         let playlists = playlistManager.getPlaylists (filterText: filterText)
         
@@ -39,6 +52,7 @@ class CPPlaylist {
             let item = CPListItem (text: playlist.name, detailText: playlist.description, image: playlist.getUIImage ())
             item.handler = { selectableItem, completion in
                 self.playlistManager.set (selectedId: playlist.id, propagateChange: true)
+                self.playSelection (fromStart: true)
                 completion ()
             }
             items.append(item)

@@ -30,7 +30,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         self.playlistManager = PlaylistManager.shared ()
         self.playablesManager = PlayablesManager.shared ()
         self.settings = PlaylistSettings.shared ()
-        self.cpPlaylist = CPPlaylist (playlistManager: playlistManager)
+        self.cpPlaylist = CPPlaylist (playlistManager: playlistManager, playablesManager: playablesManager)
         self.cpPlayables = CPPlayables (playablesManager: playablesManager, settings: settings)
         
         self.lastPlaylistFilterText = ""
@@ -40,7 +40,8 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     func setPrimaryRootTemplate () {
         guard let interfaceController = self.interfaceController else { return }
         
-        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
+        // let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
+        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate])
         interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
     }
     
@@ -48,10 +49,11 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         self.interfaceController = interfaceController
         
         self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
-        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        // self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
         setPrimaryRootTemplate ()
         
-        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
+        // let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
+        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate])
         interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
         
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistAdd), name: .playlistAdd, object: nil)

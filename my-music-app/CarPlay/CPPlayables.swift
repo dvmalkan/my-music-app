@@ -13,9 +13,9 @@ import CarPlay
 import MyUtilLib
 
 class CPPlayables {
-    @ObservedObject var playablesManager: PlayablesManager
+    var playablesManager: PlayablesManager
     let settings: PlaylistSettings
-    public private(set) var songsListTemplate: CPListTemplate
+    // public private(set) var songsListTemplate: CPListTemplate
     public private(set) var upNextListTemplate: CPListTemplate
     private let updateDebouncer: Debouncer
 
@@ -23,8 +23,8 @@ class CPPlayables {
         self.playablesManager = playablesManager
         self.settings = settings
         
-        songsListTemplate = CPListTemplate (title: "Songs", sections: [])
-        songsListTemplate.tabImage = PlayableItem.getDefaultUIImage ()
+        // songsListTemplate = CPListTemplate (title: "Songs", sections: [])
+        // songsListTemplate.tabImage = PlayableItem.getDefaultUIImage ()
         
         upNextListTemplate = CPListTemplate (title: "Up Next", sections: [])
         
@@ -74,7 +74,7 @@ class CPPlayables {
 
         var sections = [CPListSection] ()
         sections.append (songsListSection)
-        songsListTemplate.updateSections (sections)
+        // songsListTemplate.updateSections (sections)
         upNextListTemplate.updateSections ([upNextListSection])
     }
     
