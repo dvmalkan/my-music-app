@@ -22,9 +22,8 @@ struct ContentView: View {
         self.playablesManager = playablesManager
         self.settings = settings
 
-        if settings.autoStart {
             /*
-             if true {
+             if settings.autoStart {
             let playlist = settings.lastPlayed.playlist ?? playlistManager.allPlaylist
             self.playablesManager.set (basePlaylist: playlist)
             
@@ -46,9 +45,6 @@ struct ContentView: View {
              */
 
             self.tabSelection = 2
-        } else {
-            self.tabSelection = 1
-        }
     }
     
     var body: some View {

@@ -208,7 +208,6 @@ struct PlayablesView: View {
                     NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
                 }
                 .onAppear () {
-                    self.settings.set (lastPlaylist: playablesManager.basePlaylist)
                     if firstTime && playablesManager.selectedListPlayable != nil {
                         playSelection (fromStart: true)
                         firstTime.toggle ()

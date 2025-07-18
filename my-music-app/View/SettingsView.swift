@@ -9,13 +9,11 @@ import Playlist
 
 struct SettingsView: View {
     @State var settings: PlaylistSettings
-    @State var autoStart: Bool
     @State var currentGroupByString: String
     @State var sortShuffleFactor: Double
 
     init (settings: PlaylistSettings) {
         self.settings = settings
-        self.autoStart = settings.autoStart
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
     }
@@ -48,11 +46,6 @@ struct SettingsView: View {
                 .onChange (of: sortShuffleFactor) {
                     settings.set (sortShuffleFactor: sortShuffleFactor)
                 }
-                Toggle ("Auto Start", isOn: $autoStart)
-                    .padding (.trailing)
-                    .onChange (of: autoStart) {
-                        settings.set (autoStart: autoStart)
-                    }
                 
                 Section {
                     HStack {
