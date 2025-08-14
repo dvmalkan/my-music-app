@@ -15,7 +15,7 @@ struct my_music_appApp: App {
 #if os (iOS)
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
 #endif
-    private static var initialized = false
+    public private(set) static var initialized = false
     
     static func initialize () {
         if initialized { return }

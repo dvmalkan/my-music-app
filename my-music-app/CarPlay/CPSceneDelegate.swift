@@ -25,7 +25,10 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     private var lastPlayablesFilterText: String
 
     override init () {
-        my_music_appApp.initialize ()
+        let isInitialized = my_music_appApp.initialized
+        if !isInitialized {
+            my_music_appApp.initialize ()
+        }
         
         self.playlistManager = PlaylistManager.shared ()
         self.playablesManager = PlayablesManager.shared ()
@@ -35,7 +38,15 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         
         self.lastPlaylistFilterText = ""
         self.lastPlayablesFilterText = ""
-    }
+        
+        // If my_music_appApp has already been initialized before CarPlay scene delegate is created, we need to update the cpPlayables Template
+        // so that it shows play-next list correctly. for this we need to call updateListTemplate on cpPlayables.
+        // If we do not do this, the play-next list appears null for the current selected Playlist.
+        if isInitialized {
+            self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+            self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        }
+  }
     
     func setPrimaryRootTemplate () {
         guard let interfaceController = self.interfaceController else { return }
@@ -66,6 +77,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesGroupExpansionChange), name: .playablesGroupExpansionChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedChange), name: .playablesSelectedChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedLikeDislikeChange), name: .playablesSelectedLikeDislikeChange, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handleGroupByChange), name: .groupByChange, object: nil)
 
        updateNowPlayingButtons ()
     }
@@ -105,8 +117,10 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         var nowPlayingButtons = [CPNowPlayingButton] ()
         nowPlayingButtons.append (likeButton)
         nowPlayingButtons.append (dislikeButton)
-        nowPlayingButtons.append (backwardGroupButton)
-        nowPlayingButtons.append (forwardGroupButton)
+        if self.settings.groupByModel.currentGroupBy != .None {
+            nowPlayingButtons.append (backwardGroupButton)
+            nowPlayingButtons.append (forwardGroupButton)
+        }
         
         let cpNowPlayingTemplate = CPNowPlayingTemplate.shared
         cpNowPlayingTemplate.updateNowPlayingButtons (nowPlayingButtons)
@@ -167,6 +181,10 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     }
 
     @objc func handlePlayablesSelectedLikeDislikeChange (notification: NSNotification) {
+        self.updateNowPlayingButtons ()
+    }
+
+    @objc func handleGroupByChange (notification: NSNotification) {
         self.updateNowPlayingButtons ()
     }
 

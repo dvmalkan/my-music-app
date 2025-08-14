@@ -11,11 +11,13 @@ struct SettingsView: View {
     @State var settings: PlaylistSettings
     @State var currentGroupByString: String
     @State var sortShuffleFactor: Double
+    @State var prioritizeLikeDislike: Bool
 
     init (settings: PlaylistSettings) {
         self.settings = settings
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
+        self.prioritizeLikeDislike = settings.prioritizeLikeDislike
     }
 
     var body: some View {
@@ -41,10 +43,18 @@ struct SettingsView: View {
                         Text ("1")
                     }
                 }
-                header: { Text ("Sort Shuffle Factor =  \(sortShuffleFactor, specifier: "%.2f")") }
-                footer: { Text ("Amount of Shuffle applied to Sort Order. 0 = Low Shuffle, 1 = High Shuffle") }
+                header: { Text ("Songs Shuffle Factor =  \(sortShuffleFactor, specifier: "%.2f")") }
+                footer: { Text ("Amount of Shuffle applied to Songs Order. 0 = Low Shuffle, 1 = High Shuffle") }
                 .onChange (of: sortShuffleFactor) {
                     settings.set (sortShuffleFactor: sortShuffleFactor)
+                }
+                
+                Section {
+                    Toggle ("Prioritize Like/Dislike", isOn: $prioritizeLikeDislike)
+                }
+                footer: { Text ("If true, 'Like' songs will tend to move up in the list, and 'Dislike' songs will tend to move down.") }
+                .onChange (of: prioritizeLikeDislike) {
+                    settings.set (prioritizeLikeDislike: prioritizeLikeDislike)
                 }
                 
                 Section {

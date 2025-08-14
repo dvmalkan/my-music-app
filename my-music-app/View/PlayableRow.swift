@@ -35,7 +35,7 @@ struct PlayableRow: View {
     private func getFirstLine () -> String {
         guard let secondaryValue = listPlayable.groupByPropertySecondaryValue else {
             let playCount = listPlayable.playable.playableItem.getProperty(property: .PlayCount) ?? "0"
-            let sortPriority = listPlayable.sortPriority ?? 0.0
+            let sortPriority = listPlayable.sortPriority
             return "\(listPlayable.playable.name) (\(sortPriority)-\(playCount))"
         }
         return "\(secondaryValue). \(listPlayable.playable.name)"
