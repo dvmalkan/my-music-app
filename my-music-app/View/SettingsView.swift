@@ -12,12 +12,14 @@ struct SettingsView: View {
     @State var currentGroupByString: String
     @State var sortShuffleFactor: Double
     @State var prioritizeLikeDislike: Bool
+    @State var loadAppleMusic: Bool
 
     init (settings: PlaylistSettings) {
         self.settings = settings
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
         self.prioritizeLikeDislike = settings.prioritizeLikeDislike
+        self.loadAppleMusic = settings.loadAppleMusic
     }
 
     var body: some View {
@@ -55,6 +57,16 @@ struct SettingsView: View {
                 footer: { Text ("If true, 'Like' songs will tend to move up in the list, and 'Dislike' songs will tend to move down.") }
                 .onChange (of: prioritizeLikeDislike) {
                     settings.set (prioritizeLikeDislike: prioritizeLikeDislike)
+                }
+                
+                if settings.hasAppleMusicSubscription {
+                    Section {
+                        Toggle ("Load Apple Music Songs", isOn: $loadAppleMusic)
+                    }
+                    footer: { Text ("If true, load Apple Music Songs in Library.") }
+                        .onChange (of: loadAppleMusic) {
+                            settings.set (loadAppleMusic: loadAppleMusic)
+                        }
                 }
                 
                 Section {

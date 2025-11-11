@@ -24,5 +24,6 @@ func getAllPlaylist (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? 
     let playlist = loadAllFileURLPlaylistFromPath (path: path, playlistDb: playlistDb!)
 #endif
     
+    playlist.set (persistentID: ALL_USER_PLAYLIST_ID)
     return playlist
 }

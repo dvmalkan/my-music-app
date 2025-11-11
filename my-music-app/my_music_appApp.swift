@@ -9,6 +9,7 @@ import SwiftUI
 import AVKit
 import Playlist
 import MusicKit
+import MediaPlayer
 
 @main
 struct my_music_appApp: App {
@@ -16,6 +17,48 @@ struct my_music_appApp: App {
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
 #endif
     public private(set) static var initialized = false
+    
+    private static func checkAppleMusicSubscription () async -> Bool {
+        do {
+            let status = try await MusicSubscription.current
+            switch status.canPlayCatalogContent {
+            case true:
+                print("User has Apple Music subscription")
+                return true
+            default:
+                print("No subscription")
+                return false
+            }
+        }
+        catch {
+            return false
+        }
+    }
+
+    private static func loadAppleMusicPlaylists (playlistManager: PlaylistManager) {
+        let query = MPMediaQuery.playlists ()
+        let mediaPlaylists = query.collections as? [MPMediaPlaylist] ?? []
+        for mediaPlaylist in mediaPlaylists {
+            let name = mediaPlaylist.name ?? "Unnamed Apple Playlist"
+            let mediaID = mediaPlaylist.persistentID
+            let foreignID = "\(mediaID)"
+            let description = "Apple Music Playlist:\(mediaID)"
+            
+            do {
+                try playlistManager.createAppleMusicPlaylist (name: name, description: description, foreignID: foreignID)
+            }
+            catch {
+                print ("Error creating Apple Music playlist.. \(name): \(error)")
+            }
+            
+            print("Apple Music Playlist: \(name)")
+            for item in mediaPlaylist.items {
+                if let playableName = item.title {
+                    print(" - Playable: \(playableName)")
+                }
+            }
+        }
+    }
     
     static func initialize () {
         if initialized { return }
@@ -32,6 +75,15 @@ struct my_music_appApp: App {
         
         let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, playlistDb: playlistDb)
         let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
+        
+        Task {
+            let hasAppleMusicSubscription = await checkAppleMusicSubscription ()
+            settings.set (hasAppleMusicSubscription: hasAppleMusicSubscription)
+            
+            if settings.hasAppleMusicSubscription && settings.loadAppleMusic {
+                loadAppleMusicPlaylists (playlistManager: playlistManager)
+            }
+        }
         
         let nowPlayableCommandHandler = NowPlayableCommandHandler.sharedInit (playablesManager: playablesManager)
         nowPlayableCommandHandler.setupMediaPlayerNoticationView ()
@@ -128,6 +180,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             isAuthorizedForMusicKit = false
         }
     }
+    
 }
 #endif
 
