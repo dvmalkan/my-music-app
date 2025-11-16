@@ -25,5 +25,6 @@ func getAllPlaylist (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? 
 #endif
     
     playlist.set (persistentID: ALL_USER_PLAYLIST_ID)
+    playlist.set (imageName: "music.note.list")
     return playlist
 }

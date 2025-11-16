@@ -42,16 +42,14 @@ struct my_music_appApp: App {
             let name = mediaPlaylist.name ?? "Unnamed Apple Playlist"
             let mediaID = mediaPlaylist.persistentID
             let key = "\(mediaID)"
-            let description = mediaPlaylist.description
             
             do {
                 // First check if the AppleMusicPlaylist is already loaded from the Db
                 var playlist = playlistManager.getAppleMusicPlaylist (key: key)
                 if playlist != nil {
                     try playlist!.setName (newName: name, propagateChange: false)
-                    playlist!.set (description: description)
                 } else {
-                    playlist = try playlistManager.createAppleMusicPlaylist (key: key, name: name, description: description)
+                    playlist = try playlistManager.createAppleMusicPlaylist (key: key, name: name)
                 }
                 guard let playlist = playlist else { continue }
                 

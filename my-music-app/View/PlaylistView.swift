@@ -48,7 +48,7 @@ struct PlaylistView: View {
                         StaticPlaylist.getImage ()
                             .resizable()
                             .frame (width: 40, height: 40)
-                        Text ("New Playlist")
+                        Text ("New Handpicked Playlist")
                     }
                     .padding (.leading)
                     .disabled (inEditMode)
@@ -122,7 +122,7 @@ struct PlaylistView: View {
     
     private func createStaticPlaylist () {
         do {
-            try playlistManager.createStaticPlaylist (name: playlistName, description: "", propagateChange: true)
+            try playlistManager.createStaticPlaylist (name: playlistName, propagateChange: true)
             playlistName = ""
             inSavePlaylist = false
             newPlaylistFocused = false
