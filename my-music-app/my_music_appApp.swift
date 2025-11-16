@@ -41,21 +41,36 @@ struct my_music_appApp: App {
         for mediaPlaylist in mediaPlaylists {
             let name = mediaPlaylist.name ?? "Unnamed Apple Playlist"
             let mediaID = mediaPlaylist.persistentID
-            let foreignID = "\(mediaID)"
-            let description = "Apple Music Playlist:\(mediaID)"
+            let key = "\(mediaID)"
+            let description = mediaPlaylist.description
             
             do {
-                try playlistManager.createAppleMusicPlaylist (name: name, description: description, foreignID: foreignID)
+                // First check if the AppleMusicPlaylist is already loaded from the Db
+                var playlist = playlistManager.getAppleMusicPlaylist (key: key)
+                if playlist != nil {
+                    try playlist!.setName (newName: name, propagateChange: false)
+                    playlist!.set (description: description)
+                } else {
+                    playlist = try playlistManager.createAppleMusicPlaylist (key: key, name: name, description: description)
+                }
+                guard let playlist = playlist else { continue }
+                
+                print("Apple Music Playlist: \(name)")
+                let allPlaylist = playlistManager.allPlaylist
+                for item in mediaPlaylist.items {
+                    if let itemName = item.title {
+                        if let playable = allPlaylist.getPlayableFor (playableName: itemName) {
+                            print (" - found playable for - ItemName: \(itemName)")
+                            playlist.addPlayable (playable: playable)
+                            }
+                        else {
+                            print (" - no playable for - ItemName: \(itemName)")
+                        }
+                    }
+                }
             }
             catch {
                 print ("Error creating Apple Music playlist.. \(name): \(error)")
-            }
-            
-            print("Apple Music Playlist: \(name)")
-            for item in mediaPlaylist.items {
-                if let playableName = item.title {
-                    print(" - Playable: \(playableName)")
-                }
             }
         }
     }
