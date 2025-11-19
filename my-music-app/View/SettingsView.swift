@@ -71,6 +71,13 @@ struct SettingsView: View {
                 
                 Section {
                     HStack {
+                        Text ("AirPlay")
+                        Spacer ()
+                        AirPlayButton ()
+                    }
+                }
+                Section {
+                    HStack {
                         Text("Version")
                         Spacer()
                         Text("0.1")
