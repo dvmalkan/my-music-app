@@ -30,8 +30,7 @@ struct SettingsView: View {
                 Section {
                     GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
                         .onChange (of: currentGroupByString) {
-                            settings.groupByModel.setCurrentFrom (rawValue: currentGroupByString, propagateChange: true)
-                            // playablesManager.set (groupBy: settings.groupByModel.currentGroupBy, propagateChange: true)
+                            settings.set (currentGroupByString: currentGroupByString, propagateChange: true)
                         }
                 }
                 header: { Text ("Group By")}
