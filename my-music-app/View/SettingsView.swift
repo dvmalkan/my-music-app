@@ -13,6 +13,7 @@ struct SettingsView: View {
     @State var sortShuffleFactor: Double
     @State var prioritizeLikeDislike: Bool
     @State var loadAppleMusic: Bool
+    @State var showAlert: Bool = false
 
     init (settings: PlaylistSettings) {
         self.settings = settings
@@ -62,10 +63,25 @@ struct SettingsView: View {
                     Section {
                         Toggle ("Load Apple Music Songs", isOn: $loadAppleMusic)
                     }
-                    footer: { Text ("If true, load Apple Music Songs in Library.") }
+                    footer: {
+                        if settings.currentLoadAppleMusic == loadAppleMusic {
+                            Text ("If set, then load Apple Music Songs in Library.")
+                        } else {
+                            Text ("Change in setting will take effect on next app launch.")
+                        }
+                    }
                         .onChange (of: loadAppleMusic) {
                             settings.set (loadAppleMusic: loadAppleMusic)
+                            if settings.currentLoadAppleMusic != loadAppleMusic {
+                                showAlert = true
+                            }
                         }
+                        .alert ("App Restart Required", isPresented: $showAlert) {
+                            Button ("OK", role: .cancel) { }
+                        } message: {
+                            Text ("Change in 'Load Apple Music Songs' setting will take effect on next app launch.")
+                        }
+                        
                 }
                 
                 Section {
