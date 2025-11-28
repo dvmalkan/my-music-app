@@ -133,7 +133,7 @@ struct PlayablesView: View {
             HStack {
                 if creatingDynamicPlaylist {
                     Spacer ()
-                    TextField ("", text:$dynamicPlaylistName, prompt: Text("New playlist name"))
+                    TextField ("", text:$dynamicPlaylistName, prompt: Text("New Smart Playlist Name"))
                         .padding ()
 #if os (iOS)
                         .textInputAutocapitalization (.never)
@@ -402,7 +402,7 @@ struct PlayablesView: View {
                 name: name,
                 basePlaylist: playablesManager.basePlaylist,
                 filterExpression: playablesManager.filterText, propagateChange: true)
-            alertMessage = "Playlist \(dynamicPlaylistName) created"
+            alertMessage = "Smart Playlist \(dynamicPlaylistName) created"
             showAlert = true
             
             dynamicPlaylistName = ""
@@ -418,7 +418,7 @@ struct PlayablesView: View {
                 alertMessage = value
                 showAlert = true
             default:
-                alertMessage =  "Create Failed: Unknown error"
+                alertMessage =  "Smart Playlist Create Failed: Unknown error"
                 showAlert = true
             }
         }
