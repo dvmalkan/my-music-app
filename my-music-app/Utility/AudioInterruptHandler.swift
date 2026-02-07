@@ -9,6 +9,7 @@
 import Foundation
 import MediaPlayer
 import Playlist
+import MyUtilLib
 
 class AudioInterruptHandler {
     nonisolated(unsafe) private static var sharedInstance: AudioInterruptHandler?
@@ -39,7 +40,7 @@ class AudioInterruptHandler {
     
     private func listenToInterrupts () {
         if !listening {
-            print ("Listening to interrupts")
+            AppLog.info ("Listening to interrupts")
             let audioSession = AVAudioSession.sharedInstance ()
             NotificationCenter.default.addObserver (self, selector: #selector (audioInterrupt), name: AVAudioSession.interruptionNotification, object: audioSession)
             listening = true
@@ -48,7 +49,7 @@ class AudioInterruptHandler {
     
     private func stopListeningToInterrupts () {
         if listening {
-            print ("Stop listening to interrupts")
+            AppLog.info ("Stop listening to interrupts")
             NotificationCenter.default.removeObserver (self, name: AVAudioSession.interruptionNotification, object: nil)
             listening = false
         }
@@ -77,15 +78,15 @@ class AudioInterruptHandler {
             if let type = AVAudioSession.InterruptionType (rawValue: intValue) {
                 switch type {
                 case .began:
-                    print ("Interrupt begin")
+                    AppLog.info ("Interrupt begin")
                     self.playablesManager.pause ()
                 case .ended:
-                    print ("Interrupt end")
+                    AppLog.info ("Interrupt end")
                     // This does not always work. Returns status 560557684. See link below to understand the error code.
                     // https://learn.microsoft.com/en-us/dotnet/api/avfoundation.avaudiosessionerrorcode?view=xamarin-ios-sdk-12
                     self.playablesManager.play (fromStart: false)
                 @unknown default:
-                    print ("Unhandled interruption \(type)")
+                    AppLog.info ("Unhandled interruption \(type)")
                 }
             }
         }

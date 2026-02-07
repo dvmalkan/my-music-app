@@ -10,6 +10,7 @@ import AVKit
 import Playlist
 import MusicKit
 import MediaPlayer
+import MyUtilLib
 
 @main
 struct my_music_appApp: App {
@@ -23,10 +24,10 @@ struct my_music_appApp: App {
             let status = try await MusicSubscription.current
             switch status.canPlayCatalogContent {
             case true:
-                print("User has Apple Music subscription")
+                AppLog.info ("User has Apple Music subscription")
                 return true
             default:
-                print("No subscription")
+                AppLog.info ("No subscription")
                 return false
             }
         }
@@ -53,22 +54,22 @@ struct my_music_appApp: App {
                 }
                 guard let playlist = playlist else { continue }
                 
-                print("Apple Music Playlist: \(name)")
+                AppLog.info ("Apple Music Playlist: \(name)")
                 let allPlaylist = playlistManager.allPlaylist
                 for item in mediaPlaylist.items {
                     if let itemName = item.title {
                         if let playable = allPlaylist.getPlayableFor (playableName: itemName) {
-                            print (" - found playable for - ItemName: \(itemName)")
+                            AppLog.info (" - found playable for - ItemName: \(itemName)")
                             playlist.addPlayable (playable: playable)
                             }
                         else {
-                            print (" - no playable for - ItemName: \(itemName)")
+                            AppLog.info (" - no playable for - ItemName: \(itemName)")
                         }
                     }
                 }
             }
             catch {
-                print ("Error creating Apple Music playlist.. \(name): \(error)")
+                AppLog.error ("Error creating Apple Music playlist.. \(name): \(error)")
             }
         }
     }
@@ -109,7 +110,7 @@ struct my_music_appApp: App {
     }
     
     init () {
-        print ("In App Init")
+        AppLog.info ("In App Init")
         my_music_appApp.initialize ()
     }
     
@@ -133,7 +134,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     // This method is called when the application finishes launching
     func application (_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
-        debugPrint ("In AppDelegate")
+        AppLog.info ("In AppDelegate")
         do {
             // Following setCategory is required only for AVAudioPlayer, doesn't seem to matter for AVPlayer.
             // TBD: For some reason .allowAirPlay fails .. need to look into later. Returns error code -50. See link below for explanation.
@@ -147,9 +148,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 await requestMusicAuthorization ()
             }
 
-            debugPrint ("Playback OK")
+            AppLog.info ("Playback OK")
         } catch {
-            debugPrint (error)
+            AppLog.error (error.localizedDescription)
         }
 
         return true
@@ -199,17 +200,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 private func checkDeviceType () {
 #if targetEnvironment(macCatalyst)
-    print("Running on MacBook (Catalyst)")
+    AppLog.info ("Running on MacBook (Catalyst)")
 #elseif os(iOS)
     let deviceType = UIDevice.current.userInterfaceIdiom
     if deviceType == .phone {
-        print ("Running on iPhone")
+        AppLog.info ("Running on iPhone")
     } else if deviceType == .pad {
-        print ("Running on iPad")
+        AppLog.info ("Running on iPad")
     }
 #elseif os(macOS)
-    print ("Running on macOS (MacBook or other macOS device)")
+    AppLog.info ("Running on macOS (MacBook or other macOS device)")
 #else
-    print ("Unknown platform")
+    AppLog.info ("Unknown platform")
 #endif
 }
