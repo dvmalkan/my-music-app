@@ -110,7 +110,7 @@ struct SettingsView: View {
                             }
                         HStack() {
                             Button ("Send Log File", systemImage: "paperplane") {
-                                let url = settings.persistentLog.exportURL ()
+                                let url = settings.persistentLog.fileURL
                                 persistentLogURL = IdentifiableURL (url: url)
                             }
                             .buttonStyle(.bordered)

@@ -13,6 +13,9 @@
 		CF0F18842C98F9F200B2558A /* Agent Vinod - Kehte Hain Khuda.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF0F18832C98F9F200B2558A /* Agent Vinod - Kehte Hain Khuda.mp3 */; };
 		CF263E142CD9519A00EE0221 /* PlayableProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF263E132CD9518F00EE0221 /* PlayableProgressBar.swift */; };
 		CF2992BE2CAF69E0004868F9 /* GetAllPlaylist.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BD2CAF69D8004868F9 /* GetAllPlaylist.swift */; };
+		CF4C1B462F375861000A7E47 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF4C1B452F375858000A7E47 /* ShareSheet.swift */; };
+		CF64C0382ECD3F390001BC8F /* AirPlayButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF64C0372ECD3F330001BC8F /* AirPlayButton.swift */; };
+		CF64C03A2ED0FB870001BC8F /* FeatureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF64C0392ED0FB810001BC8F /* FeatureManager.swift */; };
 		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
 		CF878DF42CE4F3E000828450 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF878DF32CE4F3CE00828450 /* ContentView.swift */; };
 		CF878DF82CE569B700828450 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF878DF72CE569B000828450 /* SettingsView.swift */; };
@@ -54,6 +57,9 @@
 		CF0F18832C98F9F200B2558A /* Agent Vinod - Kehte Hain Khuda.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "Agent Vinod - Kehte Hain Khuda.mp3"; sourceTree = "<group>"; };
 		CF263E132CD9518F00EE0221 /* PlayableProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableProgressBar.swift; sourceTree = "<group>"; };
 		CF2992BD2CAF69D8004868F9 /* GetAllPlaylist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetAllPlaylist.swift; sourceTree = "<group>"; };
+		CF4C1B452F375858000A7E47 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
+		CF64C0372ECD3F330001BC8F /* AirPlayButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPlayButton.swift; sourceTree = "<group>"; };
+		CF64C0392ED0FB810001BC8F /* FeatureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureManager.swift; sourceTree = "<group>"; };
 		CF7A5E762C8FD7A600897594 /* sample-3.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sample-3.mp3"; sourceTree = "<group>"; };
 		CF878DF32CE4F3CE00828450 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		CF878DF72CE569B000828450 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -61,7 +67,7 @@
 		CF878E0D2CEE404B00828450 /* NowPlayableCommandHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayableCommandHandler.swift; sourceTree = "<group>"; };
 		CF878E0F2CF2BC8F00828450 /* AudioInterruptHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInterruptHandler.swift; sourceTree = "<group>"; };
 		CFA383E22C8C07C80083C62C /* PlayableSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableSlider.swift; sourceTree = "<group>"; };
-		CFB96AC12C86AA7C003CBAED /* yo..play.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = yo..play.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CFB96AC12C86AA7C003CBAED /* yoplay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = yoplay.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = my_music_appApp.swift; sourceTree = "<group>"; };
 		CFB96AC62C86AA7C003CBAED /* PlaylistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistView.swift; sourceTree = "<group>"; };
 		CFB96AC82C86AA7E003CBAED /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -105,6 +111,8 @@
 		CFA383DF2C8C020F0083C62C /* Utility */ = {
 			isa = PBXGroup;
 			children = (
+				CF4C1B452F375858000A7E47 /* ShareSheet.swift */,
+				CF64C0372ECD3F330001BC8F /* AirPlayButton.swift */,
 				CF878E0D2CEE404B00828450 /* NowPlayableCommandHandler.swift */,
 				CF878E0F2CF2BC8F00828450 /* AudioInterruptHandler.swift */,
 				CFA383E22C8C07C80083C62C /* PlayableSlider.swift */,
@@ -125,7 +133,7 @@
 		CFB96AC22C86AA7C003CBAED /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				CFB96AC12C86AA7C003CBAED /* yo..play.app */,
+				CFB96AC12C86AA7C003CBAED /* yoplay.app */,
 				CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */,
 			);
 			name = Products;
@@ -137,6 +145,7 @@
 				CF0F18782C975EB000B2558A /* Info.plist */,
 				CFC827B22D1C64DF0021D588 /* Entitlements.plist */,
 				CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */,
+				CF64C0392ED0FB810001BC8F /* FeatureManager.swift */,
 				CFE863892D159A9F002CB3C3 /* CarPlay */,
 				CFB96AD62C87AD99003CBAED /* View */,
 				CFA383DF2C8C020F0083C62C /* Utility */,
@@ -188,9 +197,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		CFB96AC02C86AA7C003CBAED /* yo..play */ = {
+		CFB96AC02C86AA7C003CBAED /* yoplay */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "yo..play" */;
+			buildConfigurationList = CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "yoplay" */;
 			buildPhases = (
 				CFB96ABD2C86AA7C003CBAED /* Sources */,
 				CFE8F0B92CBC8A28001DB2E0 /* Frameworks */,
@@ -205,9 +214,9 @@
 			fileSystemSynchronizedGroups = (
 				CFE863892D159A9F002CB3C3 /* CarPlay */,
 			);
-			name = yo..play;
+			name = yoplay;
 			productName = "my-music-app";
-			productReference = CFB96AC12C86AA7C003CBAED /* yo..play.app */;
+			productReference = CFB96AC12C86AA7C003CBAED /* yoplay.app */;
 			productType = "com.apple.product-type.application";
 		};
 		CFF6C1FC2C9F65B400EE9C2B /* my-music-appTests */ = {
@@ -273,7 +282,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				CFB96AC02C86AA7C003CBAED /* yo..play */,
+				CFB96AC02C86AA7C003CBAED /* yoplay */,
 				CFF6C1FC2C9F65B400EE9C2B /* my-music-appTests */,
 			);
 		};
@@ -312,6 +321,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CF878DFE2CE6258C00828450 /* GroupByPicker.swift in Sources */,
+				CF64C03A2ED0FB870001BC8F /* FeatureManager.swift in Sources */,
 				CF263E142CD9519A00EE0221 /* PlayableProgressBar.swift in Sources */,
 				CFB96AD52C86D368003CBAED /* PlaylistRow.swift in Sources */,
 				CF2992BE2CAF69E0004868F9 /* GetAllPlaylist.swift in Sources */,
@@ -319,11 +329,13 @@
 				CFB96ADD2C87B602003CBAED /* PlayablesView.swift in Sources */,
 				CF878E102CF2BC9700828450 /* AudioInterruptHandler.swift in Sources */,
 				CF878DF42CE4F3E000828450 /* ContentView.swift in Sources */,
+				CF4C1B462F375861000A7E47 /* ShareSheet.swift in Sources */,
 				CF878E0E2CEE405600828450 /* NowPlayableCommandHandler.swift in Sources */,
 				CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */,
 				CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */,
 				CFA383E32C8C07C80083C62C /* PlayableSlider.swift in Sources */,
 				CFE8637D2D07A715002CB3C3 /* GroupRow.swift in Sources */,
+				CF64C0382ECD3F390001BC8F /* AirPlayButton.swift in Sources */,
 				CF878DF82CE569B700828450 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -348,7 +360,7 @@
 		};
 		CFF6C2022C9F65B400EE9C2B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = CFB96AC02C86AA7C003CBAED /* yo..play */;
+			target = CFB96AC02C86AA7C003CBAED /* yoplay */;
 			targetProxy = CFF6C2012C9F65B400EE9C2B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -609,7 +621,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "yo..play" */ = {
+		CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "yoplay" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				CFB96AD02C86AA7E003CBAED /* Debug */,
