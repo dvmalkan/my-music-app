@@ -12,14 +12,14 @@ import MyUtilLib
 
 func getAllPlaylist (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) -> StaticPlaylist {
 #if targetEnvironment(simulator)
-    AppLog.info ("Simulator Resource Bundle")
+    settings?.logInfo ("Simulator Resource Bundle")
     let path = Bundle.main.resourcePath
     let playlist = loadAllFileURLPlaylistFromPath (path: path!, playlistDb: playlistDb)
 #elseif os(iOS)
-    AppLog.info ("iOS User Library")
+    settings?.logInfo ("iOS User Library")
     let playlist = loadAllMediaPlaylistFromUserLibrary (playlistDb: playlistDb, settings: settings)
 #elseif os(macOS)
-    AppLog.info ("MacOS Library")
+    settings?.logInfo ("MacOS Library")
     let path = Bundle.main.resourcePath
     let playlist = loadAllFileURLPlaylistFromPath (path: path, playlistDb: playlistDb!)
 #endif

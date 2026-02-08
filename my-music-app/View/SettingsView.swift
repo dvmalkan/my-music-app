@@ -6,14 +6,23 @@
 //
 import SwiftUI
 import Playlist
+import MyUtilLib
 
 struct SettingsView: View {
+    private struct IdentifiableURL: Identifiable {
+        let id = UUID()
+        let url: URL
+    }
+
     @State var settings: PlaylistSettings
     @State var currentGroupByString: String
     @State var sortShuffleFactor: Double
     @State var prioritizeLikeDislike: Bool
     @State var loadAppleMusic: Bool
     @State var showAlert: Bool = false
+    @State var logDiagnostics: Bool
+    @State private var persistentLogURL: IdentifiableURL?
+    @State private var hasLogFile: Bool = false
 
     init (settings: PlaylistSettings) {
         self.settings = settings
@@ -21,6 +30,7 @@ struct SettingsView: View {
         self.sortShuffleFactor = settings.sortShuffleFactor
         self.prioritizeLikeDislike = settings.prioritizeLikeDislike
         self.loadAppleMusic = settings.loadAppleMusic
+        self.logDiagnostics = settings.logDiagnostics
     }
 
     var body: some View {
@@ -39,17 +49,15 @@ struct SettingsView: View {
                 
                 Section {
                     Slider (value: $sortShuffleFactor, in: 0...1, step: 0.01) {
-                    } minimumValueLabel: {
-                        Text ("0")
-                    } maximumValueLabel: {
-                        Text ("1")
                     }
+                    minimumValueLabel: { Text ("0") }
+                    maximumValueLabel: { Text ("1") }
+                        .onChange (of: sortShuffleFactor) {
+                            settings.set (sortShuffleFactor: sortShuffleFactor)
+                        }
                 }
                 header: { Text ("Songs Shuffle Factor =  \(sortShuffleFactor, specifier: "%.2f")") }
-                footer: { Text ("Amount of Shuffle applied to Songs Order. 0 = Low Shuffle, 1 = High Shuffle") }
-                .onChange (of: sortShuffleFactor) {
-                    settings.set (sortShuffleFactor: sortShuffleFactor)
-                }
+                footer: { Text ("Shuffle applied to Songs Order. 0 = Low, 1 = High") }
                 
                 Section {
                     Toggle ("Prioritize Like/Dislike", isOn: $prioritizeLikeDislike)
@@ -85,20 +93,52 @@ struct SettingsView: View {
                 }
                 
                 Section {
-                    HStack {
-                        Text ("AirPlay")
-                        Spacer ()
-                        AirPlayButton ()
+                    HStack(alignment: .center) {
+                        Text("AirPlay")
+                        Spacer()
+                        AirPlayButton()
+                            .imageScale(.large)
+                            .frame(alignment: .trailing)
                     }
                 }
                 Section {
+                    VStack (alignment: .leading) {
+                        Toggle ("Log Diagnostics Data", isOn: $logDiagnostics)
+                            .onChange (of: logDiagnostics) {
+                                settings.set (logDiagnostics: logDiagnostics)
+                                hasLogFile = settings.persistentLog.logFileExists ()
+                            }
+                        HStack() {
+                            Button ("Send Log File", systemImage: "paperplane") {
+                                let url = settings.persistentLog.exportURL ()
+                                persistentLogURL = IdentifiableURL (url: url)
+                            }
+                            .buttonStyle(.bordered)
+                            .frame(maxWidth: .infinity)
+                            .sheet (item: $persistentLogURL) { identifiable in
+                                ShareSheet (url: identifiable.url)
+                            }
+
+                            Button ("Clear", systemImage: "trash", role: .destructive) {
+                                settings.persistentLog.clearLogFile ()
+                                hasLogFile = settings.persistentLog.logFileExists ()
+                            }
+                            .buttonStyle(.bordered)
+                            }
+                        .disabled(!hasLogFile)
+                        .opacity (hasLogFile ? 1.0 : 0.4)
+                    }
+                } header: { Text ("Diagnostics Data") }
+                
+                Section {
                     HStack {
-                        Text("Version")
+                        Text ("Version")
                         Spacer()
-                        Text("0.1")
+                        Text ("0.1")
                     }
                 } header: { Text("ABOUT") }
             }
+            .onAppear { hasLogFile = settings.persistentLog.logFileExists () }
         }
     }
 }
@@ -106,3 +146,4 @@ struct SettingsView: View {
     let settings = PlaylistSettings.shared ()
     SettingsView (settings: settings)
 }
+

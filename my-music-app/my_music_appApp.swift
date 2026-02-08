@@ -19,15 +19,15 @@ struct my_music_appApp: App {
 #endif
     public private(set) static var initialized = false
     
-    private static func checkAppleMusicSubscription () async -> Bool {
+    private static func checkAppleMusicSubscription (settings: PlaylistSettings) async -> Bool {
         do {
             let status = try await MusicSubscription.current
             switch status.canPlayCatalogContent {
             case true:
-                AppLog.info ("User has Apple Music subscription")
+                settings.logInfo ("User has Apple Music subscription")
                 return true
             default:
-                AppLog.info ("No subscription")
+                settings.logInfo ("No subscription")
                 return false
             }
         }
@@ -36,7 +36,7 @@ struct my_music_appApp: App {
         }
     }
 
-    private static func loadAppleMusicPlaylists (playlistManager: PlaylistManager) {
+    private static func loadAppleMusicPlaylists (playlistManager: PlaylistManager, settings: PlaylistSettings) {
         let query = MPMediaQuery.playlists ()
         let mediaPlaylists = query.collections as? [MPMediaPlaylist] ?? []
         for mediaPlaylist in mediaPlaylists {
@@ -54,22 +54,22 @@ struct my_music_appApp: App {
                 }
                 guard let playlist = playlist else { continue }
                 
-                AppLog.info ("Apple Music Playlist: \(name)")
+                settings.logInfo ("Apple Music Playlist: \(name)")
                 let allPlaylist = playlistManager.allPlaylist
                 for item in mediaPlaylist.items {
                     if let itemName = item.title {
                         if let playable = allPlaylist.getPlayableFor (playableName: itemName) {
-                            AppLog.info (" - found playable for - ItemName: \(itemName)")
+                            settings.logInfo (" - found playable for - ItemName: \(itemName)")
                             playlist.addPlayable (playable: playable)
                             }
                         else {
-                            AppLog.info (" - no playable for - ItemName: \(itemName)")
+                            settings.logInfo (" - no playable for - ItemName: \(itemName)")
                         }
                     }
                 }
             }
             catch {
-                AppLog.error ("Error creating Apple Music playlist.. \(name): \(error)")
+                settings.logError ("Error creating Apple Music playlist.. \(name): \(error)")
             }
         }
     }
@@ -77,25 +77,25 @@ struct my_music_appApp: App {
     static func initialize () {
         if initialized { return }
 
-        checkDeviceType ()
+        let settings = PlaylistSettings.sharedInit ()
+        checkDeviceType (settings: settings)
         
         let dbURL = try! FileManager.default.url (for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
             .appendingPathComponent("yoplay.sqlite")
         
         let playlistDb = PlaylistDb.initShared (dbURL: dbURL)
         
-        let settings = PlaylistSettings.sharedInit ()
         let allPlaylist = getAllPlaylist (playlistDb: playlistDb, settings: settings)
         
         let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
         let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
         
         Task {
-            let hasAppleMusicSubscription = await checkAppleMusicSubscription ()
+            let hasAppleMusicSubscription = await checkAppleMusicSubscription (settings: settings)
             settings.set (hasAppleMusicSubscription: hasAppleMusicSubscription)
             
             if settings.hasAppleMusicSubscription && settings.loadAppleMusic {
-                loadAppleMusicPlaylists (playlistManager: playlistManager)
+                loadAppleMusicPlaylists (playlistManager: playlistManager, settings: settings)
             }
         }
         
@@ -103,7 +103,7 @@ struct my_music_appApp: App {
         nowPlayableCommandHandler.setupMediaPlayerNoticationView ()
         
 #if os (iOS)
-        AudioInterruptHandler.sharedInit (playablesManager: playablesManager)
+        AudioInterruptHandler.sharedInit (playablesManager: playablesManager, settings: settings)
 #endif
         
         initialized = true
@@ -198,19 +198,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 #endif
 
-private func checkDeviceType () {
+private func checkDeviceType (settings: PlaylistSettings) {
 #if targetEnvironment(macCatalyst)
-    AppLog.info ("Running on MacBook (Catalyst)")
+    settings.logInfo ("Running on MacBook (Catalyst)")
 #elseif os(iOS)
     let deviceType = UIDevice.current.userInterfaceIdiom
     if deviceType == .phone {
-        AppLog.info ("Running on iPhone")
+        settings.logInfo ("Running on iPhone")
     } else if deviceType == .pad {
-        AppLog.info ("Running on iPad")
+        settings.logInfo ("Running on iPad")
     }
 #elseif os(macOS)
-    AppLog.info ("Running on macOS (MacBook or other macOS device)")
+    settings.logInfo ("Running on macOS (MacBook or other macOS device)")
 #else
-    AppLog.info ("Unknown platform")
+    settings.logInfo ("Unknown platform")
 #endif
 }

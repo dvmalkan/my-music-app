@@ -14,11 +14,13 @@ import MyUtilLib
 class AudioInterruptHandler {
     nonisolated(unsafe) private static var sharedInstance: AudioInterruptHandler?
     
-    var playablesManager: PlayablesManager
-    var listening: Bool = false
+    private let playablesManager: PlayablesManager
+    private let settings: PlaylistSettings
+    private var listening: Bool = false
     
-    private init (playablesManager: PlayablesManager) {
+    private init (playablesManager: PlayablesManager, settings: PlaylistSettings) {
         self.playablesManager = playablesManager
+        self.settings = settings
         
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleAVAudioPlayer), name: .avAudioPlayer, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleAVPlayer), name: .avPlayer, object: nil)
@@ -26,9 +28,9 @@ class AudioInterruptHandler {
     }
     
     @discardableResult
-    public static func sharedInit (playablesManager: PlayablesManager) -> AudioInterruptHandler {
+    public static func sharedInit (playablesManager: PlayablesManager, settings: PlaylistSettings) -> AudioInterruptHandler {
         if sharedInstance == nil {
-            sharedInstance = AudioInterruptHandler (playablesManager: playablesManager)
+            sharedInstance = AudioInterruptHandler (playablesManager: playablesManager, settings: settings)
         }
         
         return sharedInstance!
@@ -40,7 +42,7 @@ class AudioInterruptHandler {
     
     private func listenToInterrupts () {
         if !listening {
-            AppLog.info ("Listening to interrupts")
+            settings.logInfo ("Listening to interrupts")
             let audioSession = AVAudioSession.sharedInstance ()
             NotificationCenter.default.addObserver (self, selector: #selector (audioInterrupt), name: AVAudioSession.interruptionNotification, object: audioSession)
             listening = true
@@ -49,7 +51,7 @@ class AudioInterruptHandler {
     
     private func stopListeningToInterrupts () {
         if listening {
-            AppLog.info ("Stop listening to interrupts")
+            settings.logInfo ("Stop listening to interrupts")
             NotificationCenter.default.removeObserver (self, name: AVAudioSession.interruptionNotification, object: nil)
             listening = false
         }
@@ -78,15 +80,15 @@ class AudioInterruptHandler {
             if let type = AVAudioSession.InterruptionType (rawValue: intValue) {
                 switch type {
                 case .began:
-                    AppLog.info ("Interrupt begin")
+                    settings.logInfo ("Interrupt begin")
                     self.playablesManager.pause ()
                 case .ended:
-                    AppLog.info ("Interrupt end")
+                    settings.logInfo ("Interrupt end")
                     // This does not always work. Returns status 560557684. See link below to understand the error code.
                     // https://learn.microsoft.com/en-us/dotnet/api/avfoundation.avaudiosessionerrorcode?view=xamarin-ios-sdk-12
                     self.playablesManager.play (fromStart: false)
                 @unknown default:
-                    AppLog.info ("Unhandled interruption \(type)")
+                    settings.logInfo ("Unhandled interruption \(type)")
                 }
             }
         }

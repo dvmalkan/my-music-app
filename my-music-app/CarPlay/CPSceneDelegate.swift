@@ -85,10 +85,10 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     private func updateNowPlayingButtons () {
         /*
          let repeatButton = CPNowPlayingRepeatButton () {_ in
-         AppLog.info ("Repeat Handler")
+         settings.logInfo ("Repeat Handler")
          }
          let shuffleButton = CPNowPlayingShuffleButton () {_ in
-         AppLog.info ("Shuffle Handler")
+         settings.logInfo ("Shuffle Handler")
          }
          */
         let isLikedImageName = self.playablesManager.isSelectedLikedImageName ()
