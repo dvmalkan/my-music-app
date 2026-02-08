@@ -109,7 +109,7 @@ struct SettingsView: View {
                                 hasLogFile = settings.persistentLog.logFileExists ()
                             }
                         HStack() {
-                            Button ("Send Log File", systemImage: "paperplane") {
+                            Button ("Share Log File", systemImage: "square.and.arrow.up") {
                                 let url = settings.persistentLog.fileURL
                                 persistentLogURL = IdentifiableURL (url: url)
                             }
