@@ -48,17 +48,18 @@ struct SettingsView: View {
                 footer: { Text ("Select Group By Property to organize Music Items")}
                 
                 Section {
-                    Slider (value: $sortShuffleFactor, in: 0...1, step: 0.01) {
+                    Slider (value: $sortShuffleFactor, in: 0...1, step: 0.33) {
                     }
-                    minimumValueLabel: { Text ("0") }
-                    maximumValueLabel: { Text ("1") }
+                        minimumValueLabel: { Text ("0") }
+                        maximumValueLabel: { Text ("1") }
                         .onChange (of: sortShuffleFactor) {
+                            if sortShuffleFactor == 0.99 { sortShuffleFactor = 1.0 }
                             settings.set (sortShuffleFactor: sortShuffleFactor)
                         }
                 }
-                header: { Text ("Songs Shuffle Factor =  \(sortShuffleFactor, specifier: "%.2f")") }
-                footer: { Text ("Shuffle applied to Songs Order. 0 = Low, 1 = High") }
-                
+                header: { Text ("Songs Shuffle Level =  \(getSortShuffleLevel ()) (\(sortShuffleFactor, specifier: "%.2f"))") }
+                footer: { Text ("Shuffle applied to Songs Order. 0 = None, 1 = High") }
+
                 Section {
                     Toggle ("Prioritize Like/Dislike", isOn: $prioritizeLikeDislike)
                 }
@@ -140,6 +141,13 @@ struct SettingsView: View {
             }
             .onAppear { hasLogFile = settings.persistentLog.logFileExists () }
         }
+    }
+    
+    private func getSortShuffleLevel () -> String {
+        if sortShuffleFactor == 0.0 { return "None" }
+        if sortShuffleFactor <= 0.33 { return "Low" }
+        if sortShuffleFactor <= 0.66 { return "Medium" }
+        return "High"
     }
 }
 #Preview {
