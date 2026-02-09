@@ -44,9 +44,8 @@ struct SettingsView: View {
                             settings.set (currentGroupByString: currentGroupByString, propagateChange: true)
                         }
                 }
-                header: { Text ("Group By")}
-                footer: { Text ("Select Group By Property to organize Music Items")}
-                
+                footer: { Text ("Choose how songs are grouped.") }
+
                 Section {
                     Slider (value: $sortShuffleFactor, in: 0...1, step: 0.33) {
                     }
@@ -57,13 +56,12 @@ struct SettingsView: View {
                             settings.set (sortShuffleFactor: sortShuffleFactor)
                         }
                 }
-                header: { Text ("Songs Shuffle Level =  \(getSortShuffleLevel ()) (\(sortShuffleFactor, specifier: "%.2f"))") }
-                footer: { Text ("Shuffle applied to Songs Order. 0 = None, 1 = High") }
+                footer: { Text ("Songs Shuffle Amount =  \(getSortShuffleLevel ()) (\(sortShuffleFactor, specifier: "%.2f"))") }
 
                 Section {
-                    Toggle ("Prioritize Like/Dislike", isOn: $prioritizeLikeDislike)
+                    Toggle ("Prefer Liked over Disliked", isOn: $prioritizeLikeDislike)
                 }
-                footer: { Text ("If true, 'Like' songs will tend to move up in the list, and 'Dislike' songs will tend to move down.") }
+                footer: { Text ("When enabled, liked songs appear higher; disliked songs appear lower.") }
                 .onChange (of: prioritizeLikeDislike) {
                     settings.set (prioritizeLikeDislike: prioritizeLikeDislike)
                 }
@@ -94,23 +92,22 @@ struct SettingsView: View {
                 }
                 
                 Section {
-                    HStack(alignment: .center) {
-                        Text("AirPlay")
-                        Spacer()
-                        AirPlayButton()
+                    HStack {
+                        Text ("AirPlay")
+                        AirPlayButton ()
                             .imageScale(.large)
                             .frame(alignment: .trailing)
                     }
                 }
                 Section {
                     VStack (alignment: .leading) {
-                        Toggle ("Log Diagnostics Data", isOn: $logDiagnostics)
+                        Toggle ("Enable Diagnostics Logs", isOn: $logDiagnostics)
                             .onChange (of: logDiagnostics) {
                                 settings.set (logDiagnostics: logDiagnostics)
                                 hasLogFile = settings.persistentLog.logFileExists ()
                             }
                         HStack() {
-                            Button ("Share Log File", systemImage: "square.and.arrow.up") {
+                            Button ("Share Diagnostics", systemImage: "square.and.arrow.up") {
                                 let url = settings.persistentLog.fileURL
                                 persistentLogURL = IdentifiableURL (url: url)
                             }
@@ -129,15 +126,15 @@ struct SettingsView: View {
                         .disabled(!hasLogFile)
                         .opacity (hasLogFile ? 1.0 : 0.4)
                     }
-                } header: { Text ("Diagnostics Data") }
+                }
                 
                 Section {
                     HStack {
-                        Text ("Version")
+                        Text ("App Version")
                         Spacer()
                         Text ("0.1")
                     }
-                } header: { Text("ABOUT") }
+                }
             }
             .onAppear { hasLogFile = settings.persistentLog.logFileExists () }
         }

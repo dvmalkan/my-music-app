@@ -12,7 +12,7 @@ struct GroupByPicker: View {
     @Binding var currentGroupByString: String
     
     var body: some View {
-        Picker (selection: $currentGroupByString, label: Text("Group By Property")) {
+        Picker (selection: $currentGroupByString, label: Text("Group Songs by ..")) {
             ForEach (groupByModel.groupByList) { groupBy in
                 Text (groupBy.rawValue).tag (groupBy.rawValue)
             }

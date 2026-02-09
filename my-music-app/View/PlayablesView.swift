@@ -257,14 +257,6 @@ struct PlayablesView: View {
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
                  */
-                Button (action: {   // Play Previous Group Button
-                    playablesManager.playPreviousGroup ()
-                }) {
-                    Image (systemName: "arrowshape.turn.up.backward.fill")
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
-                
                 Button (action: {   // Play Previous Button
                     playablesManager.playPrevious ()
                 }) {
@@ -293,6 +285,16 @@ struct PlayablesView: View {
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
                 
+                Spacer ()
+                
+                Button (action: {   // Play Previous Group Button
+                    playablesManager.playPreviousGroup ()
+                }) {
+                    Image (systemName: "arrowshape.turn.up.backward.fill")
+                        .resizable ()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                }
+                
                 Button (action: {   // Play Next Group Button
                     playablesManager.playNextGroup ()
                 }) {
@@ -314,7 +316,6 @@ struct PlayablesView: View {
                     Text ("\(getTotalCount ()) songs, Time = \(getTotalDuration ())")
                         .padding (.leading)
                 }
-                Spacer ()
             }
         } // VStack
         .onDisappear {
@@ -322,14 +323,6 @@ struct PlayablesView: View {
                 inEditMode.toggle ()
                 setEditModeData ()
             }
-
-            /*
-            if let selection {
-                selection.removeObserver (observer: playableViewObserver!)
-                selection.stop ()
-                selection = nil
-            }
-             */
         }
     } // Body View
     
