@@ -19,7 +19,6 @@ struct PlayablesView: View {
 
     @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
-    @State private var isFilterOn = false
 
     @State private var creatingDynamicPlaylist = false
     @FocusState private var newDynamicPlaylistTextfieldFocused: Bool
@@ -70,73 +69,68 @@ struct PlayablesView: View {
                         .onChange (of: inEditMode) {
                             setEditModeData ()
                         }
+                        .padding (.trailing)
                 }
-                
-                Toggle ("Find", isOn: $isFilterOn)
-                    .toggleStyle (.button)
-                    .padding (.trailing)
             } // HStack
             
-            if isFilterOn {
-                HStack {
-                    Spacer ()
-                    TextField ("", text:$filterText, prompt: Text ("Find"))
-                        .padding ()
+            HStack {
+                Spacer ()
+                TextField ("", text:$filterText, prompt: Text ("Find"))
+                    .padding ()
 #if os(iOS)
-                        .textInputAutocapitalization (.never)
+                    .textInputAutocapitalization (.never)
 #endif
-                        .disableAutocorrection (true)
-                        .border (.blue, width: 1)
-                        .clipShape (RoundedRectangle (cornerRadius: 12))
-                        .alert (alertMessage, isPresented: $showAlert) {
-                            Button ("OK", role: .none) { }
-                        }
-                        .onChange (of: filterText) {
-                            updateFilterTextDebouncer.renewInterval ()
-                            updateFilterTextDebouncer.handler = {
-                                self.updateFilterTextDebounced (filterText: filterText)
-                            }
-                        }
-                        .onChange (of: playablesManager.filterText) {
-                            // We need to handle this if playablesManager.filterText is set from outside.
-                            if playablesManager.filterText != filterText {
-                                filterText = playablesManager.filterText
-                            }
-                        }
-                    Spacer ()
-                    if !inEditMode {
-                        Button (action: { // Create Dynamic Playlist
-                            creatingDynamicPlaylist = true
-                            newDynamicPlaylistTextfieldFocused = true
-                        }) {
-                            DynamicPlaylist.getDynamicImage ()
-                                .resizable()
-                                .frame (width: buttonIconSize, height: buttonIconSize)
-                        }
-                        .padding (.trailing)
-                        .disabled (playablesManager.filterText.isEmpty || creatingDynamicPlaylist)
+                    .disableAutocorrection (true)
+                    .border (.blue, width: 1)
+                    .clipShape (RoundedRectangle (cornerRadius: 12))
+                    .alert (alertMessage, isPresented: $showAlert) {
+                        Button ("OK", role: .none) { }
                     }
-                    if inEditMode && playablesManager.basePlaylistIsDynamic () {
-                        Button (action: {   // Save
-                            saveDynamicPlaylistFilterExpression ()
-                        }) {
-                            Image (systemName: "square.and.arrow.down")
-                                .resizable ()
-                                .frame (width: buttonIconSize, height: buttonIconSize)
+                    .onChange (of: filterText) {
+                        updateFilterTextDebouncer.renewInterval ()
+                        updateFilterTextDebouncer.handler = {
+                            self.updateFilterTextDebounced (filterText: filterText)
                         }
-                        .padding (.trailing)
-                        .disabled (isDynamicPlaylistEdited ())
-                        Button (action: {   // Cancel Edit
-                            inEditMode = false
-                        }) { // Cancel
-                            Image (systemName: "xmark")
-                                .resizable ()
-                                .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
-                        }
-                        .padding (.trailing)
                     }
-                } // HStack
-            }
+                    .onChange (of: playablesManager.filterText) {
+                        // We need to handle this if playablesManager.filterText is set from outside.
+                        if playablesManager.filterText != filterText {
+                            filterText = playablesManager.filterText
+                        }
+                    }
+                Spacer ()
+                if !inEditMode {
+                    Button (action: { // Create Dynamic Playlist
+                        creatingDynamicPlaylist = true
+                        newDynamicPlaylistTextfieldFocused = true
+                    }) {
+                        DynamicPlaylist.getDynamicImage ()
+                            .resizable()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                    }
+                    .padding (.trailing)
+                    .disabled (playablesManager.filterText.isEmpty || creatingDynamicPlaylist)
+                }
+                if inEditMode && playablesManager.basePlaylistIsDynamic () {
+                    Button (action: {   // Save
+                        saveDynamicPlaylistFilterExpression ()
+                    }) {
+                        Image (systemName: "square.and.arrow.down")
+                            .resizable ()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                    }
+                    .padding (.trailing)
+                    .disabled (isDynamicPlaylistEdited ())
+                    Button (action: {   // Cancel Edit
+                        inEditMode = false
+                    }) { // Cancel
+                        Image (systemName: "xmark")
+                            .resizable ()
+                            .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
+                    }
+                    .padding (.trailing)
+                }
+            } // HStack
             
             HStack {
                 if creatingDynamicPlaylist {
@@ -298,18 +292,20 @@ struct PlayablesView: View {
                 Button (action: {   // Play Previous Group Button
                     playablesManager.playPreviousGroup ()
                 }) {
-                    Image (systemName: "arrowshape.turn.up.backward.fill")
+                    Image (systemName: "arrowshape.turn.up.backward")
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
-                
+                .disabled (!hasGroups ())
+
                 Button (action: {   // Play Next Group Button
                     playablesManager.playNextGroup ()
                 }) {
-                    Image (systemName: "arrowshape.turn.up.forward.fill")
+                    Image (systemName: "arrowshape.turn.up.forward")
                         .resizable ()
                         .frame (width: buttonIconSize, height: buttonIconSize)
                 }
+                .disabled (!hasGroups ())
                 .padding (.trailing)
             } // HStack
             
@@ -317,6 +313,7 @@ struct PlayablesView: View {
             PlayableProgressBar (playablesManager: playablesManager, selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
 #endif
             HStack {
+                Spacer ()
                 if let selectedListPlayable = playablesManager.selectedListPlayable {
                     Text ("\(selectedListPlayable.playable.name)")
                         .padding (.leading)
@@ -324,6 +321,24 @@ struct PlayablesView: View {
                     Text ("\(getTotalCount ()) songs, Time = \(getTotalDuration ())")
                         .padding (.leading)
                 }
+                Spacer ()
+                Button (action: {   // Expand all Groups Button
+                    playablesManager.expandOrCollapseAllGroups (expand: true, propagateChange: true)
+                }) {
+                    Image (systemName: "chevron.down.2")
+                        .resizable ()
+                        .frame (width: buttonIconSize / 1.5, height: buttonIconSize / 1.5)
+                }
+                .disabled (!hasGroups ())
+                Button (action: {   // Collapse all Groups Button
+                    playablesManager.expandOrCollapseAllGroups (expand: false, propagateChange: true)
+                }) {
+                    Image (systemName: "chevron.up.2")
+                        .resizable ()
+                        .frame (width: buttonIconSize / 1.5, height: buttonIconSize / 1.5)
+                }
+                .disabled (!hasGroups ())
+                .padding (.trailing)
             }
         } // VStack
         .onDisappear {
@@ -371,7 +386,6 @@ struct PlayablesView: View {
          let durationString = formatter.string (from: duration)
          return durationString!
     }
-    
    
     private func selectedPlaylistCanBeEdited () -> Bool {
         if creatingDynamicPlaylist { return false }
@@ -462,6 +476,14 @@ struct PlayablesView: View {
     private func updateFilterTextDebounced (filterText: String) {
         playablesManager.filterText = filterText
         NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
+    }
+    
+    private func hasGroups () -> Bool {
+        if playablesManager.groupBy == .None { return false }
+        
+        let isBasePlaylistStatic = playablesManager.basePlaylist as? StaticPlaylist != nil
+        if playablesManager.groupBy == .Automatic && isBasePlaylistStatic && filterText.isEmpty { return false }
+        return true
     }
     
 } // PlayableView

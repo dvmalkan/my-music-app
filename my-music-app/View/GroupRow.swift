@@ -29,11 +29,11 @@ struct GroupRow: View {
         HStack (spacing: 3) {
             if groupBy == .Album {
                 listPlayable.playable.playableItem.getImage ()
-                .resizable ()
-                .frame (width: 40, height: 40)
-                .aspectRatio (contentMode: .fit)
+                    .resizable ()
+                    .frame (width: 40, height: 40)
+                    .aspectRatio (contentMode: .fit)
             }
-            VStack {
+            VStack (alignment: .leading) {
                 Text (getGroupByText (groupBy: groupBy, listPlayable: listPlayable))
                     .font (.headline)
                     .bold ()
@@ -43,17 +43,17 @@ struct GroupRow: View {
                 }
             }
             Spacer ()
-                Button (action: { // Expand
-                    guard let listPlayableGroup = listPlayable.listPlayableGroup else { return }
-                    playablesManager.toggleExpansion (listPlayableGroup: listPlayableGroup, propagateChange: true)
-                }) {
-                    Image (systemName: isExpanded (listPlayableGroup: listPlayable.listPlayableGroup) ? "chevron.down" : "chevron.right")
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                        .padding(.leading)
-                }
+            Button (action: { // Expand
+                guard let listPlayableGroup = listPlayable.listPlayableGroup else { return }
+                playablesManager.toggleExpansion (listPlayableGroup: listPlayableGroup, propagateChange: true)
+            }) {
+                Image (systemName: isExpanded (listPlayableGroup: listPlayable.listPlayableGroup) ? "chevron.down" : "chevron.up")
+                    .resizable ()
+                    .frame (width: buttonIconSize, height: buttonIconSize)
+                    .padding(.leading)
             }
         } // HStack
+    } // View
     
     private func getGroupByText (groupBy: GroupBy, listPlayable: ListPlayable) -> String {
         var propertyValue = listPlayable.groupByPropertyValue

@@ -18,7 +18,6 @@ struct PlaylistView: View {
     @State private var showAlert = false
     @State private var alertMessage = ""
     @State private var inEditMode: Bool = false
-    @State private var isFilterOn: Bool = false
 
     private let buttonIconSize = 30.0
 
@@ -41,27 +40,25 @@ struct PlaylistView: View {
                     Spacer ()
                     Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
                         .toggleStyle (.button)
-                    Toggle ("Find", isOn: $isFilterOn)
-                        .toggleStyle (.button)
                         .padding (.trailing)
                 } // HStack
-                if isFilterOn {
-                    HStack {
-                        Spacer ()
-                        TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
-                            .padding ()
+                
+                HStack {
+                    Spacer ()
+                    TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
+                        .padding ()
 #if os(iOS)
-                            .textInputAutocapitalization (.never)
+                        .textInputAutocapitalization (.never)
 #endif
-                            .disableAutocorrection (true)
-                            .border (.blue, width: 1)
-                            .clipShape (RoundedRectangle (cornerRadius: 12))
-                            .onChange (of: playlistManager.filterText) {
-                                NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
-                            }
-                        Spacer ()
-                    } // HStack
-                }
+                        .disableAutocorrection (true)
+                        .border (.blue, width: 1)
+                        .clipShape (RoundedRectangle (cornerRadius: 12))
+                        .onChange (of: playlistManager.filterText) {
+                            NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
+                        }
+                    Spacer ()
+                } // HStack
+                
                 HStack {
                     if inSavePlaylist {
                         Spacer ()
