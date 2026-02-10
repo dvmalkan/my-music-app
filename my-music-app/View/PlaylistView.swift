@@ -18,7 +18,8 @@ struct PlaylistView: View {
     @State private var showAlert = false
     @State private var alertMessage = ""
     @State private var inEditMode: Bool = false
-    
+    @State private var isFilterOn: Bool = false
+
     private let buttonIconSize = 30.0
 
     var body: some View {
@@ -26,28 +27,13 @@ struct PlaylistView: View {
         VStack {
             NavigationStack {
                 HStack {
-                    Spacer ()
-                    TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
-                        .padding ()
-#if os(iOS)
-                        .textInputAutocapitalization (.never)
-#endif
-                        .disableAutocorrection (true)
-                        .border (.blue, width: 1)
-                        .clipShape (RoundedRectangle (cornerRadius: 12))
-                        .onChange (of: playlistManager.filterText) {
-                            NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
-                        }
-                    Spacer ()
-                } // HStack
-                HStack {
                     Button (action: {   // New Playlist button
                         inSavePlaylist = true
                         newPlaylistFocused = true
                     }) {
                         StaticPlaylist.getImage ()
                             .resizable()
-                            .frame (width: 40, height: 40)
+                            .frame (width: buttonIconSize, height: buttonIconSize)
                         Text ("New Handpicked Playlist")
                     }
                     .padding (.leading)
@@ -55,8 +41,27 @@ struct PlaylistView: View {
                     Spacer ()
                     Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
                         .toggleStyle (.button)
+                    Toggle ("Find", isOn: $isFilterOn)
+                        .toggleStyle (.button)
                         .padding (.trailing)
                 } // HStack
+                if isFilterOn {
+                    HStack {
+                        Spacer ()
+                        TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
+                            .padding ()
+#if os(iOS)
+                            .textInputAutocapitalization (.never)
+#endif
+                            .disableAutocorrection (true)
+                            .border (.blue, width: 1)
+                            .clipShape (RoundedRectangle (cornerRadius: 12))
+                            .onChange (of: playlistManager.filterText) {
+                                NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
+                            }
+                        Spacer ()
+                    } // HStack
+                }
                 HStack {
                     if inSavePlaylist {
                         Spacer ()

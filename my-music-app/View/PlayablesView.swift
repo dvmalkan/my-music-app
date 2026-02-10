@@ -19,6 +19,7 @@ struct PlayablesView: View {
 
     @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
+    @State private var isFilterOn = false
 
     @State private var creatingDynamicPlaylist = false
     @FocusState private var newDynamicPlaylistTextfieldFocused: Bool
@@ -61,6 +62,7 @@ struct PlayablesView: View {
                 }
                 .padding (.leading)
                 Spacer ()
+                
                 if selectedPlaylistCanBeEdited () { // Decide whether to show the Edit toggle button or not.
                     Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
                         .padding(.trailing)
@@ -69,66 +71,72 @@ struct PlayablesView: View {
                             setEditModeData ()
                         }
                 }
+                
+                Toggle ("Find", isOn: $isFilterOn)
+                    .toggleStyle (.button)
+                    .padding (.trailing)
             } // HStack
             
-            HStack {
-                Spacer ()
-                TextField ("", text:$filterText, prompt: Text ("Find"))
-                    .padding ()
+            if isFilterOn {
+                HStack {
+                    Spacer ()
+                    TextField ("", text:$filterText, prompt: Text ("Find"))
+                        .padding ()
 #if os(iOS)
-                    .textInputAutocapitalization (.never)
+                        .textInputAutocapitalization (.never)
 #endif
-                    .disableAutocorrection (true)
-                    .border (.blue, width: 1)
-                    .clipShape (RoundedRectangle (cornerRadius: 12))
-                    .alert (alertMessage, isPresented: $showAlert) {
-                        Button ("OK", role: .none) { }
-                    }
-                    .onChange (of: filterText) {
-                        updateFilterTextDebouncer.renewInterval ()
-                        updateFilterTextDebouncer.handler = {
-                            self.updateFilterTextDebounced (filterText: filterText)
+                        .disableAutocorrection (true)
+                        .border (.blue, width: 1)
+                        .clipShape (RoundedRectangle (cornerRadius: 12))
+                        .alert (alertMessage, isPresented: $showAlert) {
+                            Button ("OK", role: .none) { }
                         }
-                    }
-                    .onChange (of: playablesManager.filterText) {
-                        // We need to handle this if playablesManager.filterText is set from outside.
-                        if playablesManager.filterText != filterText {
-                            filterText = playablesManager.filterText
+                        .onChange (of: filterText) {
+                            updateFilterTextDebouncer.renewInterval ()
+                            updateFilterTextDebouncer.handler = {
+                                self.updateFilterTextDebounced (filterText: filterText)
+                            }
                         }
+                        .onChange (of: playablesManager.filterText) {
+                            // We need to handle this if playablesManager.filterText is set from outside.
+                            if playablesManager.filterText != filterText {
+                                filterText = playablesManager.filterText
+                            }
+                        }
+                    Spacer ()
+                    if !inEditMode {
+                        Button (action: { // Create Dynamic Playlist
+                            creatingDynamicPlaylist = true
+                            newDynamicPlaylistTextfieldFocused = true
+                        }) {
+                            DynamicPlaylist.getDynamicImage ()
+                                .resizable()
+                                .frame (width: buttonIconSize, height: buttonIconSize)
+                        }
+                        .padding (.trailing)
+                        .disabled (playablesManager.filterText.isEmpty || creatingDynamicPlaylist)
                     }
-                Spacer ()
-                if !inEditMode {
-                    Button (action: { // Create Dynamic Playlist
-                        creatingDynamicPlaylist = true
-                        newDynamicPlaylistTextfieldFocused = true
-                    }) {
-                        DynamicPlaylist.getDynamicImage ()
-                            .resizable()
-                            .frame (width: buttonIconSize, height: buttonIconSize)
+                    if inEditMode && playablesManager.basePlaylistIsDynamic () {
+                        Button (action: {   // Save
+                            saveDynamicPlaylistFilterExpression ()
+                        }) {
+                            Image (systemName: "square.and.arrow.down")
+                                .resizable ()
+                                .frame (width: buttonIconSize, height: buttonIconSize)
+                        }
+                        .padding (.trailing)
+                        .disabled (isDynamicPlaylistEdited ())
+                        Button (action: {   // Cancel Edit
+                            inEditMode = false
+                        }) { // Cancel
+                            Image (systemName: "xmark")
+                                .resizable ()
+                                .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
+                        }
+                        .padding (.trailing)
                     }
-                    .padding (.trailing)
-                    .disabled (playablesManager.filterText.isEmpty || creatingDynamicPlaylist)
-                }
-                if inEditMode && playablesManager.basePlaylistIsDynamic () {
-                    Button (action: {   // Save
-                        saveDynamicPlaylistFilterExpression ()
-                    }) {
-                        Image (systemName: "square.and.arrow.down")
-                            .resizable ()
-                            .frame (width: buttonIconSize, height: buttonIconSize)
-                    }
-                    .padding (.trailing)
-                    .disabled (isDynamicPlaylistEdited ())
-                    Button (action: {   // Cancel Edit
-                        inEditMode = false
-                    }) { // Cancel
-                        Image (systemName: "xmark")
-                            .resizable ()
-                            .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
-                    }
-                    .padding (.trailing)
-                }
-            } // HStack
+                } // HStack
+            }
             
             HStack {
                 if creatingDynamicPlaylist {
