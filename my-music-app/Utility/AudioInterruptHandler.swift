@@ -23,6 +23,7 @@ class AudioInterruptHandler {
         self.settings = settings
         
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleAVAudioPlayer), name: .avAudioPlayer, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handleAVAudioEnginePlayer), name: .avAudioEnginePlayer, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleAVPlayer), name: .avPlayer, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleMediaPlayer), name: .mediaPlayer, object: nil)
     }
@@ -59,6 +60,10 @@ class AudioInterruptHandler {
     }
     
     @objc private func handleAVAudioPlayer (notification: NSNotification) {
+        listenToInterrupts ()
+    }
+
+    @objc private func handleAVAudioEnginePlayer (notification: NSNotification) {
         listenToInterrupts ()
     }
 
