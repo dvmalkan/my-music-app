@@ -86,12 +86,12 @@ class AudioInterruptHandler {
                 switch type {
                 case .began:
                     settings.logInfo ("Interrupt begin")
-                    self.playablesManager.pause ()
+                    self.playablesManager.pause (userInitiated: false)
                 case .ended:
                     settings.logInfo ("Interrupt end")
                     // This does not always work. Returns status 560557684. See link below to understand the error code.
                     // https://learn.microsoft.com/en-us/dotnet/api/avfoundation.avaudiosessionerrorcode?view=xamarin-ios-sdk-12
-                    self.playablesManager.play (fromStart: false)
+                    self.playablesManager.play (fromStart: false, userInitiated: false)
                 @unknown default:
                     settings.logInfo ("Unhandled interruption \(type)")
                 }
