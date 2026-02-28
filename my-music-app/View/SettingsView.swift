@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State var settings: PlaylistSettings
     @State var currentGroupByString: String
     @State var currentAudioModeString: String
+    @State var currentAudioOutputString: String
     @State var sortShuffleFactor: Double
     @State var prioritizeLikeDislike: Bool
     @State var loadAppleMusic: Bool
@@ -29,6 +30,7 @@ struct SettingsView: View {
         self.settings = settings
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         self.currentAudioModeString = settings.audioModeModel.currentAudioMode.rawValue
+        self.currentAudioOutputString = settings.audioOutputModel.currentAudioOutput.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
         self.prioritizeLikeDislike = settings.prioritizeLikeDislike
         self.loadAppleMusic = settings.loadAppleMusic
@@ -48,6 +50,13 @@ struct SettingsView: View {
                 }
                 footer: { Text ("Choose your audio mode.") }
 
+                Section {
+                    AudioOutputPicker (audioOutputModel: settings.audioOutputModel, currentAudioOutputString: $currentAudioOutputString)
+                        .onChange (of: currentAudioOutputString) {
+                            settings.set (currentAudioOutputString: currentAudioOutputString, propagateChange: true)
+                        }
+                }
+                footer: { Text ("Choose your audio output.") }
                 Section {
                     GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
                         .onChange (of: currentGroupByString) {
