@@ -39,6 +39,8 @@
 		CF8CA8BA2F40BE3400181FDE /* 90 Warm Up.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF8CA8A92F40BE3400181FDE /* 90 Warm Up.mp3 */; };
 		CF8CA8BB2F40BE3400181FDE /* 90 Against the Clock.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF8CA8AA2F40BE3400181FDE /* 90 Against the Clock.mp3 */; };
 		CF8CA8BC2F40BE3400181FDE /* 90 KIck-off.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF8CA8AB2F40BE3400181FDE /* 90 KIck-off.mp3 */; };
+		CF8CA8C62F41FF1800181FDE /* दो दोस्तों को आज मिलना है.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF8CA8C52F41FF1800181FDE /* दो दोस्तों को आज मिलना है.mp3 */; };
+		CF90BEE62F4EECB90045F208 /* AudioModePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF90BEE52F4EECB30045F208 /* AudioModePicker.swift */; };
 		CFA383E32C8C07C80083C62C /* PlayableSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E22C8C07C80083C62C /* PlayableSlider.swift */; };
 		CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */; };
 		CFB96AC72C86AA7C003CBAED /* PlaylistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC62C86AA7C003CBAED /* PlaylistView.swift */; };
@@ -54,6 +56,7 @@
 		CFE8F0BC2CBC8A41001DB2E0 /* Playlist in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BB2CBC8A41001DB2E0 /* Playlist */; };
 		CFE8F0BE2CBC8A48001DB2E0 /* SetExpression in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BD2CBC8A48001DB2E0 /* SetExpression */; };
 		CFE8F0C12CBC8A6F001DB2E0 /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0C02CBC8A6F001DB2E0 /* MyUtilLib */; };
+		CFEE454D2F52CB6C004B5BE1 /* AudioOutputPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFEE454C2F52CB63004B5BE1 /* AudioOutputPicker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -112,6 +115,8 @@
 		CF8CA8A92F40BE3400181FDE /* 90 Warm Up.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "90 Warm Up.mp3"; sourceTree = "<group>"; };
 		CF8CA8AA2F40BE3400181FDE /* 90 Against the Clock.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "90 Against the Clock.mp3"; sourceTree = "<group>"; };
 		CF8CA8AB2F40BE3400181FDE /* 90 KIck-off.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "90 KIck-off.mp3"; sourceTree = "<group>"; };
+		CF8CA8C52F41FF1800181FDE /* दो दोस्तों को आज मिलना है.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "दो दोस्तों को आज मिलना है.mp3"; sourceTree = "<group>"; };
+		CF90BEE52F4EECB30045F208 /* AudioModePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioModePicker.swift; sourceTree = "<group>"; };
 		CFA383E22C8C07C80083C62C /* PlayableSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableSlider.swift; sourceTree = "<group>"; };
 		CFB96AC12C86AA7C003CBAED /* yoplay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = yoplay.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = my_music_appApp.swift; sourceTree = "<group>"; };
@@ -125,6 +130,7 @@
 		CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableRow.swift; sourceTree = "<group>"; };
 		CFC827B22D1C64DF0021D588 /* Entitlements.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Entitlements.plist; path = "my-music-app/Entitlements.plist"; sourceTree = SOURCE_ROOT; };
 		CFE8637C2D07A710002CB3C3 /* GroupRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupRow.swift; sourceTree = "<group>"; };
+		CFEE454C2F52CB63004B5BE1 /* AudioOutputPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioOutputPicker.swift; sourceTree = "<group>"; };
 		CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "my-music-appTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -218,6 +224,8 @@
 				CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */,
 				CFE8637C2D07A710002CB3C3 /* GroupRow.swift */,
 				CF878DFD2CE6258500828450 /* GroupByPicker.swift */,
+				CF90BEE52F4EECB30045F208 /* AudioModePicker.swift */,
+				CFEE454C2F52CB63004B5BE1 /* AudioOutputPicker.swift */,
 				CF878DF32CE4F3CE00828450 /* ContentView.swift */,
 				CFB96AC62C86AA7C003CBAED /* PlaylistView.swift */,
 				CFB96ADC2C87B602003CBAED /* PlayablesView.swift */,
@@ -253,6 +261,7 @@
 				CF8CA8A42F40BE3400181FDE /* Letting the Day Go.mp3 */,
 				CF8CA89C2F40BE3400181FDE /* Quiet Drift.mp3 */,
 				CF8CA8A52F40BE3400181FDE /* Still Enough.mp3 */,
+				CF8CA8C52F41FF1800181FDE /* दो दोस्तों को आज मिलना है.mp3 */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -357,6 +366,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CF8CA8C62F41FF1800181FDE /* दो दोस्तों को आज मिलना है.mp3 in Resources */,
 				CF8CA8AC2F40BE3400181FDE /* Baby, Dance Slowly Slowly.mp3 in Resources */,
 				CF8CA8AD2F40BE3400181FDE /* Quiet Drift.mp3 in Resources */,
 				CF8CA8AE2F40BE3400181FDE /* 90 Early Chances.mp3 in Resources */,
@@ -415,7 +425,9 @@
 				CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */,
 				CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */,
 				CFA383E32C8C07C80083C62C /* PlayableSlider.swift in Sources */,
+				CFEE454D2F52CB6C004B5BE1 /* AudioOutputPicker.swift in Sources */,
 				CFE8637D2D07A715002CB3C3 /* GroupRow.swift in Sources */,
+				CF90BEE62F4EECB90045F208 /* AudioModePicker.swift in Sources */,
 				CF64C0382ECD3F390001BC8F /* AirPlayButton.swift in Sources */,
 				CF878DF82CE569B700828450 /* SettingsView.swift in Sources */,
 			);
