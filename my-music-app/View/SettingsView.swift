@@ -61,7 +61,7 @@ struct SettingsView: View {
                             }
 
                         HStack {
-                            Text("Boost")
+                            Text("Audio Boost")
                             Slider(value: $audioBoostScale, in: 1...10, step: 1) {
                             }
                             minimumValueLabel: { Text ("") }
@@ -78,10 +78,9 @@ struct SettingsView: View {
                     
                     HStack {
                         Text ("AirPlay")
-                        AirPlayButton ()
-                            .imageScale(.large)
-                            .frame(alignment: .trailing)
                         Spacer ()
+                        AirPlayButton ()
+                            .imageScale (.large)
                         Button ("Detect") {
                             let audioOutput = AudioOutput.detect ()
                             self.currentAudioOutputString = audioOutput.rawValue
@@ -91,7 +90,7 @@ struct SettingsView: View {
                 } header: {
                     Text ("Audio")
                 } footer: {
-                    Text ("Control Audio based on Location, Speaker type, etc.")
+                    Text ("Adjust Audio based on User's Location, Speaker Type, etc.")
                 }
 
                 Section {
@@ -125,7 +124,7 @@ struct SettingsView: View {
                 } header: {
                     Text ("Songs")
                 } footer: {
-                    Text ("Control how Songs are grouped and ordered.")
+                    Text ("Choose how Songs are grouped and ordered.")
                 }
 
                 if settings.hasAppleMusicSubscription {

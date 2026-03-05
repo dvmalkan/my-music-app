@@ -13,7 +13,7 @@ struct AudioOutputPicker: View {
     @Binding var currentAudioOutputString: String
     
     var body: some View {
-        Picker (selection: $currentAudioOutputString, label: Text("Output")) {
+        Picker (selection: $currentAudioOutputString, label: Text("Speaker Type")) {
             ForEach (audioOutputModel.audioOutputList) { audioLocation in
                 Text (audioLocation.rawValue).tag (audioLocation.rawValue)
             }

@@ -13,7 +13,7 @@ struct AudioLocationPicker: View {
     @Binding var currentAudioLocationString: String
     
     var body: some View {
-        Picker (selection: $currentAudioLocationString, label: Text("Location")) {
+        Picker (selection: $currentAudioLocationString, label: Text("User Location")) {
             ForEach (audioLocationModel.audioLocationList) { audioLocation in
                 Text (audioLocation.rawValue).tag (audioLocation.rawValue)
             }
