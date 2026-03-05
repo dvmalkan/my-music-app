@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State var currentAudioOutputString: String
     @State var sortShuffleFactor: Double
     @State var audioBoostScale: Float
+    @State var audioGroupListening: Bool
     @State var prioritizeLikeDislike: Bool
     @State var loadAppleMusic: Bool
     @State var showAlert: Bool = false
@@ -33,6 +34,7 @@ struct SettingsView: View {
         self.currentAudioModeString = settings.audioModeModel.currentAudioMode.rawValue
         self.currentAudioOutputString = settings.audioOutputModel.currentAudioOutput.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
+        self.audioGroupListening = settings.audioGroupListening
         self.audioBoostScale = settings.audioBoostScale
         self.prioritizeLikeDislike = settings.prioritizeLikeDislike
         self.loadAppleMusic = settings.loadAppleMusic
@@ -56,6 +58,11 @@ struct SettingsView: View {
                                 settings.set (currentAudioOutputString: currentAudioOutputString, propagateChange: true)
                             }
                         
+                        Toggle ("Listening in a Group", isOn: $audioGroupListening)
+                            .onChange (of: audioGroupListening) {
+                                settings.set (audioGroupListening: audioGroupListening)
+                            }
+
                         HStack {
                             Text("Boost")
                             Slider(value: $audioBoostScale, in: 1...10, step: 1) {
@@ -80,21 +87,19 @@ struct SettingsView: View {
                         
                         
                         Toggle ("Like/Dislike Ordering", isOn: $prioritizeLikeDislike)
-                        
+                            .onChange (of: prioritizeLikeDislike) {
+                                settings.set (prioritizeLikeDislike: prioritizeLikeDislike)
+                            }
+
                         HStack {
-                            //                            Text ("Songs Shuffle Bias =  \(getSortShuffleLevel ()) (\(sortShuffleFactor, specifier: "%.2f"))")
                             Text ("Shuffle")
                             Slider (value: $sortShuffleFactor, in: 0...1, step: 0.33) {
                             }
                             minimumValueLabel: { Text ("") }
-                            //maximumValueLabel: { Text ("1") }
                             maximumValueLabel: { Text ("\(getSortShuffleLevel ())") }
                                 .onChange (of: sortShuffleFactor) {
                                     if sortShuffleFactor == 0.99 { sortShuffleFactor = 1.0 }
                                     settings.set (sortShuffleFactor: sortShuffleFactor)
-                                }
-                                .onChange (of: prioritizeLikeDislike) {
-                                    settings.set (prioritizeLikeDislike: prioritizeLikeDislike)
                                 }
                         }
                     }
