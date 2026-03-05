@@ -13,7 +13,7 @@ struct AudioOutputPicker: View {
     @Binding var currentAudioOutputString: String
     
     var body: some View {
-        Picker (selection: $currentAudioOutputString, label: Text("Audio Output:")) {
+        Picker (selection: $currentAudioOutputString, label: Text("Output")) {
             ForEach (audioOutputModel.audioOutputList) { audioMode in
                 Text (audioMode.rawValue).tag (audioMode.rawValue)
             }

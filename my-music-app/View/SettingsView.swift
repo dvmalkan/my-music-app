@@ -19,6 +19,7 @@ struct SettingsView: View {
     @State var currentAudioModeString: String
     @State var currentAudioOutputString: String
     @State var sortShuffleFactor: Double
+    @State var audioBoostScale: Float
     @State var prioritizeLikeDislike: Bool
     @State var loadAppleMusic: Bool
     @State var showAlert: Bool = false
@@ -32,6 +33,7 @@ struct SettingsView: View {
         self.currentAudioModeString = settings.audioModeModel.currentAudioMode.rawValue
         self.currentAudioOutputString = settings.audioOutputModel.currentAudioOutput.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
+        self.audioBoostScale = settings.audioBoostScale
         self.prioritizeLikeDislike = settings.prioritizeLikeDislike
         self.loadAppleMusic = settings.loadAppleMusic
         self.logDiagnostics = settings.logDiagnostics
@@ -43,46 +45,61 @@ struct SettingsView: View {
                 .font (.title)
             List {
                 Section {
-                    AudioModePicker (audioModeModel: settings.audioModeModel, currentAudioModeString: $currentAudioModeString)
-                        .onChange (of: currentAudioModeString) {
-                            settings.set (currentAudioModeString: currentAudioModeString, propagateChange: true)
+                    VStack (alignment: .leading) {
+                        AudioModePicker (audioModeModel: settings.audioModeModel, currentAudioModeString: $currentAudioModeString)
+                            .onChange (of: currentAudioModeString) {
+                                settings.set (currentAudioModeString: currentAudioModeString, propagateChange: true)
+                            }
+                        
+                        AudioOutputPicker (audioOutputModel: settings.audioOutputModel, currentAudioOutputString: $currentAudioOutputString)
+                            .onChange (of: currentAudioOutputString) {
+                                settings.set (currentAudioOutputString: currentAudioOutputString, propagateChange: true)
+                            }
+                        
+                        HStack {
+                            Text("Boost")
+                            Slider(value: $audioBoostScale, in: 1...10, step: 1) {
+                            }
+                            minimumValueLabel: { Text ("") }
+                            maximumValueLabel: { Text ("\(audioBoostLabel)") }
+                                .onChange (of: audioBoostScale) {
+                                    settings.set (audioBoostScale: audioBoostScale, propagateChange: true)
+                                }
                         }
-                }
-                footer: { Text ("Choose your audio mode.") }
-
-                Section {
-                    AudioOutputPicker (audioOutputModel: settings.audioOutputModel, currentAudioOutputString: $currentAudioOutputString)
-                        .onChange (of: currentAudioOutputString) {
-                            settings.set (currentAudioOutputString: currentAudioOutputString, propagateChange: true)
-                        }
-                }
-                footer: { Text ("Choose your audio output.") }
-                Section {
-                    GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
-                        .onChange (of: currentGroupByString) {
-                            settings.set (currentGroupByString: currentGroupByString, propagateChange: true)
-                        }
-                }
-                footer: { Text ("Choose how songs are grouped.") }
-
-                Section {
-                    Slider (value: $sortShuffleFactor, in: 0...1, step: 0.33) {
                     }
-                        minimumValueLabel: { Text ("0") }
-                        maximumValueLabel: { Text ("1") }
-                        .onChange (of: sortShuffleFactor) {
-                            if sortShuffleFactor == 0.99 { sortShuffleFactor = 1.0 }
-                            settings.set (sortShuffleFactor: sortShuffleFactor)
-                        }
+                } header: {
+                    Text ("Audio")
                 }
-                footer: { Text ("Songs Shuffle Amount =  \(getSortShuffleLevel ()) (\(sortShuffleFactor, specifier: "%.2f"))") }
 
                 Section {
-                    Toggle ("Prefer Liked over Disliked", isOn: $prioritizeLikeDislike)
-                }
-                footer: { Text ("When enabled, liked songs appear higher; disliked songs appear lower.") }
-                .onChange (of: prioritizeLikeDislike) {
-                    settings.set (prioritizeLikeDislike: prioritizeLikeDislike)
+                    VStack (alignment: .leading) {
+                        GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
+                            .onChange (of: currentGroupByString) {
+                                settings.set (currentGroupByString: currentGroupByString, propagateChange: true)
+                            }
+                        
+                        
+                        Toggle ("Like/Dislike Ordering", isOn: $prioritizeLikeDislike)
+                        
+                        HStack {
+                            //                            Text ("Songs Shuffle Bias =  \(getSortShuffleLevel ()) (\(sortShuffleFactor, specifier: "%.2f"))")
+                            Text ("Shuffle")
+                            Slider (value: $sortShuffleFactor, in: 0...1, step: 0.33) {
+                            }
+                            minimumValueLabel: { Text ("") }
+                            //maximumValueLabel: { Text ("1") }
+                            maximumValueLabel: { Text ("\(getSortShuffleLevel ())") }
+                                .onChange (of: sortShuffleFactor) {
+                                    if sortShuffleFactor == 0.99 { sortShuffleFactor = 1.0 }
+                                    settings.set (sortShuffleFactor: sortShuffleFactor)
+                                }
+                                .onChange (of: prioritizeLikeDislike) {
+                                    settings.set (prioritizeLikeDislike: prioritizeLikeDislike)
+                                }
+                        }
+                    }
+                } header: {
+                    Text ("Songs")
                 }
                 
                 if settings.hasAppleMusicSubscription {
@@ -110,14 +127,6 @@ struct SettingsView: View {
                         
                 }
                 
-                Section {
-                    HStack {
-                        Text ("AirPlay")
-                        AirPlayButton ()
-                            .imageScale(.large)
-                            .frame(alignment: .trailing)
-                    }
-                }
                 Section {
                     VStack (alignment: .leading) {
                         Toggle ("Enable Diagnostics Logs", isOn: $logDiagnostics)
@@ -165,6 +174,8 @@ struct SettingsView: View {
         if sortShuffleFactor <= 0.66 { return "Medium" }
         return "High"
     }
+    
+    private var audioBoostLabel: String { "\(Int(audioBoostScale))x" }
 }
 #Preview {
     let settings = PlaylistSettings.shared ()
