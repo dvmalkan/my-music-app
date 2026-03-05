@@ -28,6 +28,14 @@ class AudioInterruptHandler {
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleMediaPlayer), name: .mediaPlayer, object: nil)
     }
     
+    deinit {
+        stopListeningToInterrupts ()
+        NotificationCenter.default.removeObserver (self, name: .avAudioPlayer, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .avAudioEnginePlayer, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .avPlayer, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .mediaPlayer, object: nil)
+    }
+    
     @discardableResult
     public static func sharedInit (playablesManager: PlayablesManager, settings: PlaylistSettings) -> AudioInterruptHandler {
         if sharedInstance == nil {
@@ -37,10 +45,6 @@ class AudioInterruptHandler {
         return sharedInstance!
     }
 
-    deinit {
-        stopListeningToInterrupts ()
-    }
-    
     private func listenToInterrupts () {
         if !listening {
             settings.logInfo ("Listening to interrupts")
