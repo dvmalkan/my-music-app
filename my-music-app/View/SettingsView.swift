@@ -53,11 +53,6 @@ struct SettingsView: View {
                                 settings.set (currentAudioModeString: currentAudioModeString, propagateChange: true)
                             }
                         
-                        AudioOutputPicker (audioOutputModel: settings.audioOutputModel, currentAudioOutputString: $currentAudioOutputString)
-                            .onChange (of: currentAudioOutputString) {
-                                settings.set (currentAudioOutputString: currentAudioOutputString, propagateChange: true)
-                            }
-                        
                         Toggle ("Listening in a Group", isOn: $audioGroupListening)
                             .onChange (of: audioGroupListening) {
                                 settings.set (audioGroupListening: audioGroupListening)
@@ -73,6 +68,23 @@ struct SettingsView: View {
                                     settings.set (audioBoostScale: audioBoostScale, propagateChange: true)
                                 }
                         }
+                    }
+                    AudioOutputPicker (audioOutputModel: settings.audioOutputModel, currentAudioOutputString: $currentAudioOutputString)
+                        .onChange (of: currentAudioOutputString) {
+                            settings.set (currentAudioOutputString: currentAudioOutputString, propagateChange: true)
+                        }
+                    
+                    HStack {
+                        Text ("AirPlay")
+                        AirPlayButton ()
+                            .imageScale(.large)
+                            .frame(alignment: .trailing)
+                        Spacer ()
+                        Button ("Detect") {
+                            let audioOutput = AudioOutput.detect ()
+                            self.currentAudioOutputString = audioOutput.rawValue
+                        }
+                        .buttonStyle(.bordered)
                     }
                 } header: {
                     Text ("Audio")
@@ -139,7 +151,7 @@ struct SettingsView: View {
                                 settings.set (logDiagnostics: logDiagnostics)
                                 hasLogFile = settings.persistentLog.logFileExists ()
                             }
-                        HStack() {
+                        HStack {
                             Button ("Share Diagnostics", systemImage: "square.and.arrow.up") {
                                 let url = settings.persistentLog.fileURL
                                 persistentLogURL = IdentifiableURL (url: url)
