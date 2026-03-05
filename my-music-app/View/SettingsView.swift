@@ -16,12 +16,13 @@ struct SettingsView: View {
 
     @State var settings: PlaylistSettings
     @State var currentGroupByString: String
-    @State var currentAudioModeString: String
+    @State var currentAudioLocationString: String
     @State var currentAudioOutputString: String
     @State var sortShuffleFactor: Double
     @State var audioBoostScale: Float
     @State var audioGroupListening: Bool
     @State var prioritizeLikeDislike: Bool
+    @State var prioritizePlayHistory: Bool
     @State var loadAppleMusic: Bool
     @State var showAlert: Bool = false
     @State var logDiagnostics: Bool
@@ -31,12 +32,13 @@ struct SettingsView: View {
     init (settings: PlaylistSettings) {
         self.settings = settings
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
-        self.currentAudioModeString = settings.audioModeModel.currentAudioMode.rawValue
+        self.currentAudioLocationString = settings.audioLocationModel.currentAudioLocation.rawValue
         self.currentAudioOutputString = settings.audioOutputModel.currentAudioOutput.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
         self.audioGroupListening = settings.audioGroupListening
         self.audioBoostScale = settings.audioBoostScale
         self.prioritizeLikeDislike = settings.prioritizeLikeDislike
+        self.prioritizePlayHistory = settings.prioritizePlayHistory
         self.loadAppleMusic = settings.loadAppleMusic
         self.logDiagnostics = settings.logDiagnostics
     }
@@ -48,9 +50,9 @@ struct SettingsView: View {
             List {
                 Section {
                     VStack (alignment: .leading) {
-                        AudioModePicker (audioModeModel: settings.audioModeModel, currentAudioModeString: $currentAudioModeString)
-                            .onChange (of: currentAudioModeString) {
-                                settings.set (currentAudioModeString: currentAudioModeString, propagateChange: true)
+                        AudioLocationPicker (audioLocationModel: settings.audioLocationModel, currentAudioLocationString: $currentAudioLocationString)
+                            .onChange (of: currentAudioLocationString) {
+                                settings.set (currentAudioLocationString: currentAudioLocationString, propagateChange: true)
                             }
                         
                         Toggle ("Listening in a Group", isOn: $audioGroupListening)
@@ -88,6 +90,8 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text ("Audio")
+                } footer: {
+                    Text ("Control Audio based on Location, Speaker type, etc.")
                 }
 
                 Section {
@@ -97,7 +101,10 @@ struct SettingsView: View {
                                 settings.set (currentGroupByString: currentGroupByString, propagateChange: true)
                             }
                         
-                        
+                        Toggle ("Play History Ordering", isOn: $prioritizePlayHistory)
+                            .onChange (of: prioritizePlayHistory) {
+                                settings.set (prioritizePlayHistory: prioritizePlayHistory)
+                            }
                         Toggle ("Like/Dislike Ordering", isOn: $prioritizeLikeDislike)
                             .onChange (of: prioritizeLikeDislike) {
                                 settings.set (prioritizeLikeDislike: prioritizeLikeDislike)
@@ -117,8 +124,10 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text ("Songs")
+                } footer: {
+                    Text ("Control how Songs are grouped and ordered.")
                 }
-                
+
                 if settings.hasAppleMusicSubscription {
                     Section {
                         Toggle ("Load Apple Music Songs", isOn: $loadAppleMusic)

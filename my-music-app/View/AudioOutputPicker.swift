@@ -14,8 +14,8 @@ struct AudioOutputPicker: View {
     
     var body: some View {
         Picker (selection: $currentAudioOutputString, label: Text("Output")) {
-            ForEach (audioOutputModel.audioOutputList) { audioMode in
-                Text (audioMode.rawValue).tag (audioMode.rawValue)
+            ForEach (audioOutputModel.audioOutputList) { audioLocation in
+                Text (audioLocation.rawValue).tag (audioLocation.rawValue)
             }
         }
     }
