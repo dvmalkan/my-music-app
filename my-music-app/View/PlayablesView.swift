@@ -28,7 +28,6 @@ struct PlayablesView: View {
     @State private var showAlert = false
     @State private var alertMessage = ""
     
-    @State private var firstTime = true
     private let buttonIconSize = 30.0
     private let updateFilterTextDebouncer: Debouncer
 
@@ -208,12 +207,6 @@ struct PlayablesView: View {
                 }
                 .onChange (of: playablesManager.filterText) {
                     NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
-                }
-                .onAppear () {
-                    if firstTime && playablesManager.selectedListPlayable != nil {
-                        playSelection (fromStart: true)
-                        firstTime.toggle ()
-                    }
                 }
             } // ScrollViewReader
             
