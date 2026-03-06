@@ -33,6 +33,10 @@ class CPPlayables {
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistSelectedChange), name: .playlistSelectedChange, object: nil)
     }
     
+    deinit {
+        NotificationCenter.default.removeObserver (self, name: .playlistSelectedChange, object: nil)
+    }
+    
     @objc private func handlePlaylistSelectedChange (notification: NSNotification) {
         guard let playlistManager = notification.object as? PlaylistManager else { return }
         guard let selectedId = playlistManager.selectedId else { return }

@@ -23,6 +23,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     
     private var lastPlaylistFilterText: String
     private var lastPlayablesFilterText: String
+    private var didRegisterNowPlayingObserver = false
 
     override init () {
         let isInitialized = my_music_appApp.initialized
@@ -128,7 +129,10 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         // cpNowPlayingTemplate.isAlbumArtistButtonEnabled = true
         cpNowPlayingTemplate.isUpNextButtonEnabled = true
         // cpNowPlayingTemplate.upNextTitle = "Up Next"
-        cpNowPlayingTemplate.add (self)
+        if !didRegisterNowPlayingObserver {
+            cpNowPlayingTemplate.add(self)
+            didRegisterNowPlayingObserver = true
+        }
     }
     
     // Protocol NowPlayingTemplateObserver
@@ -201,7 +205,11 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.removeObserver (self, name: .playablesGroupExpansionChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesSelectedChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesSelectedLikeDislikeChange, object: nil)
+        
+        CPNowPlayingTemplate.shared.remove (self)
+        didRegisterNowPlayingObserver = false
         }
 }
 
 #endif
+
