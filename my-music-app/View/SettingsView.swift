@@ -17,7 +17,7 @@ struct SettingsView: View {
     @State var settings: PlaylistSettings
     @State var currentGroupByString: String
     @State var currentAudioLocationString: String
-    @State var currentAudioOutputString: String
+    @State var currentSpeakerTypeString: String
     @State var sortShuffleFactor: Double
     @State var audioBoostScale: Float
     @State var audioGroupListening: Bool
@@ -33,7 +33,7 @@ struct SettingsView: View {
         self.settings = settings
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         self.currentAudioLocationString = settings.audioLocationModel.currentAudioLocation.rawValue
-        self.currentAudioOutputString = settings.audioOutputModel.currentAudioOutput.rawValue
+        self.currentSpeakerTypeString = settings.speakerTypeModel.currentSpeakerType.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
         self.audioGroupListening = settings.audioGroupListening
         self.audioBoostScale = settings.audioBoostScale
@@ -71,9 +71,9 @@ struct SettingsView: View {
                                 }
                         }
                     }
-                    AudioOutputPicker (audioOutputModel: settings.audioOutputModel, currentAudioOutputString: $currentAudioOutputString)
-                        .onChange (of: currentAudioOutputString) {
-                            settings.set (currentAudioOutputString: currentAudioOutputString, propagateChange: true)
+                    SpeakerTypePicker (speakerTypeModel: settings.speakerTypeModel, currentSpeakerTypeString: $currentSpeakerTypeString)
+                        .onChange (of: currentSpeakerTypeString) {
+                            settings.set (currentSpeakerTypeString: currentSpeakerTypeString, propagateChange: true)
                         }
                     
                     HStack {
@@ -82,8 +82,8 @@ struct SettingsView: View {
                         AirPlayButton ()
                             .imageScale (.large)
                         Button ("Detect") {
-                            let audioOutput = AudioOutput.detect ()
-                            self.currentAudioOutputString = audioOutput.rawValue
+                            let speakerType = SpeakerType.detect ()
+                            self.currentSpeakerTypeString = speakerType.rawValue
                         }
                         .buttonStyle(.bordered)
                     }
