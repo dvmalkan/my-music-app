@@ -20,7 +20,6 @@ struct SettingsView: View {
     @State var currentSpeakerTypeString: String
     @State var sortShuffleFactor: Double
     @State var audioBoostScale: Float
-    @State var audioGroupListening: Bool
     @State var prioritizeLikeDislike: Bool
     @State var prioritizePlayHistory: Bool
     @State var loadAppleMusic: Bool
@@ -35,7 +34,6 @@ struct SettingsView: View {
         self.currentAudioLocationString = settings.audioLocationModel.currentAudioLocation.rawValue
         self.currentSpeakerTypeString = settings.speakerTypeModel.currentSpeakerType.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
-        self.audioGroupListening = settings.audioGroupListening
         self.audioBoostScale = settings.audioBoostScale
         self.prioritizeLikeDislike = settings.prioritizeLikeDislike
         self.prioritizePlayHistory = settings.prioritizePlayHistory
@@ -55,11 +53,6 @@ struct SettingsView: View {
                                 settings.set (currentAudioLocationString: currentAudioLocationString, propagateChange: true)
                             }
                         
-                        Toggle ("Listening in a Group", isOn: $audioGroupListening)
-                            .onChange (of: audioGroupListening) {
-                                settings.set (audioGroupListening: audioGroupListening)
-                            }
-
                         HStack {
                             Text("Audio Boost")
                             Slider(value: $audioBoostScale, in: 1...10, step: 1) {
