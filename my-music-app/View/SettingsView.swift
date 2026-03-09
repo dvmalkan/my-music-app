@@ -19,7 +19,9 @@ struct SettingsView: View {
     @State var currentAudioLocationString: String
     @State var currentSpeakerTypeString: String
     @State var sortShuffleFactor: Double
-    @State var audioBoostScale: Float
+    @State var eqBassBoost: Float
+    @State var eqVocalBoost: Float
+    @State var eqTrebleBoost: Float
     @State var prioritizeLikeDislike: Bool
     @State var prioritizePlayHistory: Bool
     @State var loadAppleMusic: Bool
@@ -34,7 +36,9 @@ struct SettingsView: View {
         self.currentAudioLocationString = settings.audioLocationModel.currentAudioLocation.rawValue
         self.currentSpeakerTypeString = settings.speakerTypeModel.currentSpeakerType.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
-        self.audioBoostScale = settings.audioBoostScale
+        self.eqBassBoost = settings.eqBoosts.bass
+        self.eqVocalBoost = settings.eqBoosts.vocal
+        self.eqTrebleBoost = settings.eqBoosts.treble
         self.prioritizeLikeDislike = settings.prioritizeLikeDislike
         self.prioritizePlayHistory = settings.prioritizePlayHistory
         self.loadAppleMusic = settings.loadAppleMusic
@@ -52,33 +56,60 @@ struct SettingsView: View {
                             .onChange (of: currentAudioLocationString) {
                                 settings.set (currentAudioLocationString: currentAudioLocationString, propagateChange: true)
                             }
+                    }
                         
+                    VStack {
                         HStack {
-                            Text("Audio Boost")
-                            Slider(value: $audioBoostScale, in: 1...10, step: 1) {
+                            Text("Bass Boost")
+                            Slider (value: $eqBassBoost, in: -1.0...1.0, step: 0.1) {
                             }
                             minimumValueLabel: { Text ("") }
-                            maximumValueLabel: { Text ("\(audioBoostLabel)") }
-                                .onChange (of: audioBoostScale) {
-                                    settings.set (audioBoostScale: audioBoostScale, propagateChange: true)
+                            maximumValueLabel: { Text (formatBoost (eqBassBoost)) }
+                                .onChange (of: eqBassBoost) {
+                                    settings.set (eqBassBoost: eqBassBoost, propagateChange: true)
+                                }
+                        }
+                        HStack {
+                            Text("Vocal Boost")
+                            Slider(value: $eqVocalBoost, in: -1.0...1.0, step: 0.1) {
+                            }
+                            minimumValueLabel: { Text ("") }
+                            maximumValueLabel: { Text (formatBoost (eqVocalBoost)) }
+                                .onChange (of: eqVocalBoost) {
+                                    settings.set (eqVocalBoost: eqVocalBoost, propagateChange: true)
+                                }
+                        }
+                        HStack {
+                            Text("Treble Boost")
+                            Slider(value: $eqTrebleBoost, in: -1.0...1.0, step: 0.1) {
+                            }
+                            minimumValueLabel: { Text ("") }
+                            maximumValueLabel: { Text (formatBoost (eqTrebleBoost)) }
+                                .onChange (of: eqTrebleBoost) {
+                                    settings.set (eqTrebleBoost: eqTrebleBoost, propagateChange: true)
                                 }
                         }
                     }
-                    SpeakerTypePicker (speakerTypeModel: settings.speakerTypeModel, currentSpeakerTypeString: $currentSpeakerTypeString)
-                        .onChange (of: currentSpeakerTypeString) {
-                            settings.set (currentSpeakerTypeString: currentSpeakerTypeString, propagateChange: true)
-                        }
                     
-                    HStack {
-                        Text ("AirPlay")
-                        Spacer ()
-                        AirPlayButton ()
-                            .imageScale (.large)
-                        Button ("Detect") {
-                            let speakerType = SpeakerType.detect ()
-                            self.currentSpeakerTypeString = speakerType.rawValue
+                    VStack {
+                        SpeakerTypePicker (speakerTypeModel: settings.speakerTypeModel, currentSpeakerTypeString: $currentSpeakerTypeString)
+                            .onChange (of: currentSpeakerTypeString) {
+                                settings.set (currentSpeakerTypeString: currentSpeakerTypeString, propagateChange: true)
+                            }
+                    }
+                    
+                    VStack {
+                        HStack {
+                            Text ("AirPlay")
+                            Spacer ()
+                            AirPlayButton ()
+                                .imageScale (.large)
+                            Button ("Detect") {
+                                let speakerType = SpeakerType.detect ()
+                                self.currentSpeakerTypeString = speakerType.rawValue
+                            }
+                            .buttonStyle(.bordered)
                         }
-                        .buttonStyle(.bordered)
                     }
                 } header: {
                     Text ("Audio")
@@ -92,7 +123,9 @@ struct SettingsView: View {
                             .onChange (of: currentGroupByString) {
                                 settings.set (currentGroupByString: currentGroupByString, propagateChange: true)
                             }
-                        
+                    }
+                    
+                    VStack {
                         Toggle ("Play History Ordering", isOn: $prioritizePlayHistory)
                             .onChange (of: prioritizePlayHistory) {
                                 settings.set (prioritizePlayHistory: prioritizePlayHistory)
@@ -101,7 +134,9 @@ struct SettingsView: View {
                             .onChange (of: prioritizeLikeDislike) {
                                 settings.set (prioritizeLikeDislike: prioritizeLikeDislike)
                             }
-
+                    }
+                    
+                    VStack {
                         HStack {
                             Text ("Shuffle")
                             Slider (value: $sortShuffleFactor, in: 0...1, step: 0.33) {
@@ -193,7 +228,9 @@ struct SettingsView: View {
         return "High"
     }
     
-    private var audioBoostLabel: String { "\(Int(audioBoostScale))x" }
+    private func formatBoost (_ boost: Float) -> String {
+        String (format: "%.1f", boost)
+    }
 }
 #Preview {
     let settings = PlaylistSettings.shared ()
