@@ -49,7 +49,9 @@ class AudioInterruptHandler {
         if !listening {
             settings.logInfo ("Listening to interrupts")
             let audioSession = AVAudioSession.sharedInstance ()
-            NotificationCenter.default.addObserver (self, selector: #selector (audioInterrupt), name: AVAudioSession.interruptionNotification, object: audioSession)
+            NotificationCenter.default.addObserver (self, selector: #selector (handleAudioInterrupt), name: AVAudioSession.interruptionNotification, object: audioSession)
+            NotificationCenter.default.addObserver (self, selector: #selector(handleAudioRouteChange), name: AVAudioSession.routeChangeNotification, object: AVAudioSession.sharedInstance()
+            )
             listening = true
         }
     }
@@ -79,7 +81,7 @@ class AudioInterruptHandler {
         stopListeningToInterrupts ()
     }
 
-    @MainActor @objc func audioInterrupt (notification: NSNotification) {
+    @objc private func handleAudioInterrupt (notification: NSNotification) {
         if notification.name == AVAudioSession.interruptionNotification {
             guard let info = notification.userInfo else { return }
             
@@ -100,6 +102,47 @@ class AudioInterruptHandler {
                     settings.logInfo ("Unhandled interruption \(type)")
                 }
             }
+        }
+    }
+    
+    @objc private func handleAudioRouteChange (notification: Notification) {
+
+        guard let userInfo = notification.userInfo,
+              let reasonValue = userInfo[AVAudioSessionRouteChangeReasonKey] as? UInt,
+              let reason = AVAudioSession.RouteChangeReason(rawValue: reasonValue)
+        else { return }
+
+        switch reason {
+
+        // A new device became available (e.g. headphones have been plugged in) .
+        case .newDeviceAvailable:
+            AppLog.info ("AirPlay: New Device Available")
+            self.playablesManager.pause (userInitiated: false)
+
+        // The old device became unavailable (e.g. headphones have been unplugged).
+        case .oldDeviceUnavailable:
+            AppLog.info ("AirPlay: Old Device Unavailable")
+            self.playablesManager.pause (userInitiated: false)
+
+        // The route has been overridden (e.g. category is AVAudioSessionCategoryPlayAndRecord and
+        // the output has been changed from the receiver, which is the default, to the speaker).
+        case .override:
+            AppLog.info ("AirPlay: Route Override")
+            self.playablesManager.pause (userInitiated: false)
+
+        // Indicates that the set of input and/our output ports has not changed, but some aspect of
+        // their configuration has changed.  For example, a port's selected data source has changed.
+        // (Introduced in iOS 7.0, watchOS 2.0, tvOS 9.0).
+        case .routeConfigurationChange:
+            AppLog.info ("AirPlay: Route configuration change")
+            self.playablesManager.pause (userInitiated: false)
+            
+        case .categoryChange:
+            AppLog.info ("AirPlay: Category change")
+            self.playablesManager.pause (userInitiated: false)
+
+        default:
+            break
         }
     }
 }
