@@ -7,32 +7,48 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "36CE2CF6-49E4-4575-BAEC-637771DFDE28"
-            shouldBeEnabled = "No"
+            uuid = "17BD6D6B-1AEF-45E6-87F8-C4F4E48100E6"
+            shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "../Playlist/Sources/Playlist/DynamicPlaylist.swift"
+            filePath = "../Playlist/Sources/Playlist/AVAudioEnginePlayerManager.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "79"
-            endingLineNumber = "79"
-            landmarkName = "updatePlayables()"
+            startingLineNumber = "291"
+            endingLineNumber = "291"
+            landmarkName = "setupEngine()"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "67E9DFE7-F133-4229-A24B-FD36F0FFE333"
+            uuid = "6E5312E0-40A0-4BB1-A6C0-928A94A76AB3"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "../Playlist/Sources/Playlist/DynamicPlaylist.swift"
+            filePath = "../Playlist/Sources/Playlist/AVAudioEnginePlayerManager.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "93"
-            endingLineNumber = "93"
-            landmarkName = "updateMatchProperties()"
+            startingLineNumber = "315"
+            endingLineNumber = "315"
+            landmarkName = "stopPlayerNode()"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "C10E11DF-F793-42C1-A2A1-26601C722558"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "../Playlist/Sources/Playlist/AVAudioEnginePlayerManager.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "321"
+            endingLineNumber = "321"
+            landmarkName = "completionHandler()"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
