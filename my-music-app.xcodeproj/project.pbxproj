@@ -110,7 +110,7 @@
 		CF8CA8C52F41FF1800181FDE /* दो दोस्तों को आज मिलना है.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "दो दोस्तों को आज मिलना है.mp3"; sourceTree = "<group>"; };
 		CF90BEE52F4EECB30045F208 /* AudioLocationPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioLocationPicker.swift; sourceTree = "<group>"; };
 		CFA383E22C8C07C80083C62C /* PlayableSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableSlider.swift; sourceTree = "<group>"; };
-		CFB96AC12C86AA7C003CBAED /* yoplay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = yoplay.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CFB96AC12C86AA7C003CBAED /* YoPlay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YoPlay.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = my_music_appApp.swift; sourceTree = "<group>"; };
 		CFB96AC62C86AA7C003CBAED /* PlaylistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistView.swift; sourceTree = "<group>"; };
 		CFB96AC82C86AA7E003CBAED /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -177,7 +177,7 @@
 		CFB96AC22C86AA7C003CBAED /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				CFB96AC12C86AA7C003CBAED /* yoplay.app */,
+				CFB96AC12C86AA7C003CBAED /* YoPlay.app */,
 				CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */,
 			);
 			name = Products;
@@ -257,9 +257,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		CFB96AC02C86AA7C003CBAED /* yoplay */ = {
+		CFB96AC02C86AA7C003CBAED /* YoPlay */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "yoplay" */;
+			buildConfigurationList = CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "YoPlay" */;
 			buildPhases = (
 				CFB96ABD2C86AA7C003CBAED /* Sources */,
 				CFE8F0B92CBC8A28001DB2E0 /* Frameworks */,
@@ -275,9 +275,9 @@
 			fileSystemSynchronizedGroups = (
 				CFE863892D159A9F002CB3C3 /* CarPlay */,
 			);
-			name = yoplay;
+			name = YoPlay;
 			productName = "my-music-app";
-			productReference = CFB96AC12C86AA7C003CBAED /* yoplay.app */;
+			productReference = CFB96AC12C86AA7C003CBAED /* YoPlay.app */;
 			productType = "com.apple.product-type.application";
 		};
 		CFF6C1FC2C9F65B400EE9C2B /* my-music-appTests */ = {
@@ -343,7 +343,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				CFB96AC02C86AA7C003CBAED /* yoplay */,
+				CFB96AC02C86AA7C003CBAED /* YoPlay */,
 				CFF6C1FC2C9F65B400EE9C2B /* my-music-appTests */,
 			);
 		};
@@ -437,7 +437,7 @@
 		};
 		CFF6C2022C9F65B400EE9C2B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = CFB96AC02C86AA7C003CBAED /* yoplay */;
+			target = CFB96AC02C86AA7C003CBAED /* YoPlay */;
 			targetProxy = CFF6C2012C9F65B400EE9C2B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -581,7 +581,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "my-music-app/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = yoplay;
+				INFOPLIST_KEY_CFBundleDisplayName = YoPlay;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Play downloaded music";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -626,7 +626,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "my-music-app/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = yoplay;
+				INFOPLIST_KEY_CFBundleDisplayName = YoPlay;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Play downloaded music";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -700,7 +700,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "yoplay" */ = {
+		CFB96ACF2C86AA7E003CBAED /* Build configuration list for PBXNativeTarget "YoPlay" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				CFB96AD02C86AA7E003CBAED /* Debug */,
