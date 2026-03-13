@@ -112,9 +112,9 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text ("Audio")
+                    Text ("Audio for non-DRM songs")
                 } footer: {
-                    Text ("Adjust Audio based on User's Location, Speaker Type, etc.")
+                    Text ("Adjust Audio for non-DRM songs based on User's Location, Speaker Type, etc.")
                 }
 
                 Section {

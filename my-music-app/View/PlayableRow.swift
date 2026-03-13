@@ -33,15 +33,36 @@ struct PlayableRow: View {
     }
 
     private func getFirstLine () -> String {
+        let baseLine = "\(listPlayable.playable.name)\(getDRMLabel (listPlayable))\(getIsLikedLabel (listPlayable))"
         guard let secondaryValue = listPlayable.groupByPropertySecondaryValue else {
-            // let playCount = listPlayable.playable.playableItem.getProperty(property: .PlayCount) ?? "0"
-            // let sortPriority = listPlayable.shuffledSortPriority
-            // return "\(listPlayable.playable.name) (\(sortPriority)-\(playCount))"
-            return "\(listPlayable.playable.name)"
+            return baseLine
         }
-        return "\(secondaryValue). \(listPlayable.playable.name)"
+        return "\(secondaryValue). \(baseLine)"
     }
     
+    private func getDRMLabel (_ listPlayable: ListPlayable) -> String {
+        let url = listPlayable.playable.playableItem.url
+        if url == nil {
+            return " 🔒"
+        }
+        return ""
+        }
+    
+    private func getIsLikedLabel (_ listPlayable: ListPlayable) -> String {
+        if let isLikedValue = listPlayable.playable.playableItem.getProperty (property: .Like), let isLiked = isLikedValue.bool {
+            if isLiked {
+                return " 👍"
+            }
+        }
+        if let isDislikedValue = listPlayable.playable.playableItem.getProperty (property: .Dislike), let isDisliked = isDislikedValue.bool {
+            if isDisliked {
+                return " 👎"
+            }
+        }
+            
+        return ""
+    }
+
     private func getSecondLine () -> String {
         let playableItem = listPlayable.playable.playableItem
         guard let propValue = playableItem.getProperty (property: self.groupBy == .Artist ? .Album : .Artist) else {
