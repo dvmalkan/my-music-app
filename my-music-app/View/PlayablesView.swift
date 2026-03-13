@@ -174,7 +174,7 @@ struct PlayablesView: View {
                         GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: playablesManager.groupBy, filterText: playablesManager.filterText)
                             .selectionDisabled ()
                             .listRowBackground (getGroupRowColor ())
-                     }
+                    }
                     if groupIsExpanded (listPlayable: listPlayable) {
                         PlayableRow (
                             playablesManager: playablesManager,
@@ -183,7 +183,7 @@ struct PlayablesView: View {
                             showInPlaylist: showInPlaylist ())
                         .id (listPlayable.id)
                     }
-                 } // List
+                } // List
                 .listStyle (.plain)
                 .onChange (of: playablesManager.selectedListPlayable) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
@@ -203,136 +203,124 @@ struct PlayablesView: View {
                 .onChange (of: sortOrder) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
                     scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
-
+                    
                 }
                 .onChange (of: playablesManager.filterText) {
                     NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
                 }
             } // ScrollViewReader
             
-            HStack {
-                /*
-                Button (action: {   // Sort Button
-                    sortOrder = sortOrder.getNext ()
-                    playablesManager.set (sortOrder: sortOrder, propagateChange: true)
-                }) {
-                    Image (systemName: sortOrder.getDisplayImageName ())
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
-                .padding (.leading)
-                 */
-                Button (action: {   // Like Button
-                    playablesManager.toggleSelectedLike (propagateChange: true)
-                }) {
-                    let imageName = playablesManager.isSelectedLikedImageName ()
-                    Image (systemName: imageName)
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                        .padding (.leading)
-                }
-                
-                Button (action: {   // Dislike Button
-                    playablesManager.toggleSelectedDislike (propagateChange: true)
-                }) {
-                    let imageName = playablesManager.isSelectedDislikedImageName ()
-                    Image (systemName: imageName)
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
-
-                Spacer ()
-                
-                /*
-                Button (action: {   // Repeat Button
-                    playablesManager.toggleRepeat (propagateChange: true)
-                }) {
-                    Image (systemName: getRepeatImageName ())
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
-                 */
-                Button (action: {   // Play Previous Button
-                    playablesManager.playPrevious ()
-                }) {
-                    Image (systemName: "backward.circle.fill")
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
-                
-                Button (action: {   // Pause or Play Selection Button
-                    if playablesManager.isPlaying {
-                        playablesManager.pause ()
-                    } else {
-                        playSelection (fromStart: false)
+            VStack {    // Lower lines
+                HStack {    // Line 1
+                    Button (action: {   // Like Button
+                        playablesManager.toggleSelectedLike (propagateChange: true)
+                    }) {
+                        let imageName = playablesManager.isSelectedLikedImageName ()
+                        Image (systemName: imageName)
+                            .resizable ()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                            .padding (.leading)
                     }
-                }) {
-                    Image (systemName: playablesManager.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .resizable()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
-                
-                Button (action: {   // Play Next Button
-                    playablesManager.playNext ()
-                }) {
-                    Image (systemName: "forward.circle.fill")
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
-                
-                Spacer ()
-                
-                Button (action: {   // Play Previous Group Button
-                    playablesManager.playPreviousGroup ()
-                }) {
-                    Image (systemName: "arrowshape.turn.up.backward")
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
-                .disabled (!hasGroups ())
+                    Button (action: {   // Dislike Button
+                        playablesManager.toggleSelectedDislike (propagateChange: true)
+                    }) {
+                        let imageName = playablesManager.isSelectedDislikedImageName ()
+                        Image (systemName: imageName)
+                            .resizable ()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                    }
+                    
+                    Spacer ()
+                    
+                    Button (action: {   // Play Previous Button
+                        playablesManager.playPrevious ()
+                    }) {
+                        Image (systemName: "backward.circle.fill")
+                            .resizable ()
+                            .frame (width: buttonIconSize * 1.2, height: buttonIconSize * 1.2)
+                    }
+                    
+                    Button (action: {   // Pause or Play Selection Button
+                        if playablesManager.isPlaying {
+                            playablesManager.pause ()
+                        } else {
+                            playSelection (fromStart: false)
+                        }
+                    }) {
+                        Image (systemName: playablesManager.isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                            .resizable()
+                            .frame (width: buttonIconSize * 1.2, height: buttonIconSize * 1.2)
+                    }
+                    
+                    Button (action: {   // Play Next Button
+                        playablesManager.playNext ()
+                    }) {
+                        Image (systemName: "forward.circle.fill")
+                            .resizable ()
+                            .frame (width: buttonIconSize * 1.2, height: buttonIconSize * 1.2)
+                    }
+                    
+                    Spacer ()
+                    
+                    Button (action: {   // Play Previous Group Button
+                        playablesManager.playPreviousGroup ()
+                    }) {
+                        Image (systemName: "arrowshape.turn.up.backward")
+                            .resizable ()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                    }
+                    .disabled (!hasGroups ())
+                    
+                    Button (action: {   // Play Next Group Button
+                        playablesManager.playNextGroup ()
+                    }) {
+                        Image (systemName: "arrowshape.turn.up.forward")
+                            .resizable ()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                            .padding (.trailing)
+                    }
+                    .disabled (!hasGroups ())
+                }   // HStack Line 1
+                    
+                HStack { // Line 2
+                    Button (action: {   // Collapse all Groups Button
+                        playablesManager.expandOrCollapseAllGroups (expand: false, propagateChange: true)
+                    }) {
+                        Image (systemName: "chevron.up.circle")
+                            .resizable ()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                            .padding (.leading)
+                    }
+                    .disabled (!hasGroups ())
+                    
+                    Spacer ()
+                    
+                    if let selectedListPlayable = playablesManager.selectedListPlayable {
+                        Text ("\(selectedListPlayable.playable.name)")
+                            .padding (.leading)
+                    } else {
+                        Text ("\(getTotalCount ()) songs, Time = \(getTotalDuration ())")
+                            .padding (.leading)
+                    }
+                    
+                    Spacer ()
+                    
+                    Button (action: {   // Expand all Groups Button
+                        playablesManager.expandOrCollapseAllGroups (expand: true, propagateChange: true)
+                    }) {
+                        Image (systemName: "chevron.down.circle")
+                            .resizable ()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                            .padding (.trailing)
+                    }
+                    .disabled (!hasGroups ())
+                } // HStack Line 2
 
-                Button (action: {   // Play Next Group Button
-                    playablesManager.playNextGroup ()
-                }) {
-                    Image (systemName: "arrowshape.turn.up.forward")
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                }
-                .disabled (!hasGroups ())
-                .padding (.trailing)
-            } // HStack
+            }   // HStack lower lines
             
 #if os(iOS)
             PlayableProgressBar (playablesManager: playablesManager, selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
 #endif
-            HStack {
-                Spacer ()
-                if let selectedListPlayable = playablesManager.selectedListPlayable {
-                    Text ("\(selectedListPlayable.playable.name)")
-                        .padding (.leading)
-                } else {
-                    Text ("\(getTotalCount ()) songs, Time = \(getTotalDuration ())")
-                        .padding (.leading)
-                }
-                Spacer ()
-                Button (action: {   // Expand all Groups Button
-                    playablesManager.expandOrCollapseAllGroups (expand: true, propagateChange: true)
-                }) {
-                    Image (systemName: "chevron.down.2")
-                        .resizable ()
-                        .frame (width: buttonIconSize / 1.5, height: buttonIconSize / 1.5)
-                }
-                .disabled (!hasGroups ())
-                Button (action: {   // Collapse all Groups Button
-                    playablesManager.expandOrCollapseAllGroups (expand: false, propagateChange: true)
-                }) {
-                    Image (systemName: "chevron.up.2")
-                        .resizable ()
-                        .frame (width: buttonIconSize / 1.5, height: buttonIconSize / 1.5)
-                }
-                .disabled (!hasGroups ())
-                .padding (.trailing)
-            }
         } // VStack
         .onDisappear {
             if inEditMode {
@@ -349,13 +337,6 @@ struct PlayablesView: View {
         }
 
         playablesManager.play (fromStart: fromStart)
-            
-        /*
-        if getCurrentTime () == 0 {
-            let speechSynthesizerHandler = SpeechSynthesizerHandler ()
-            speechSynthesizerHandler.speakInIndianEnglish (text: "Now Playing \(selection.name)")
-        }
-         */
     }
     
     func getCurrentTime () -> TimeInterval {
