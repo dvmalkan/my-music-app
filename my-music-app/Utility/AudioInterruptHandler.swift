@@ -47,7 +47,7 @@ class AudioInterruptHandler {
 
     private func listenToInterrupts () {
         if !listening {
-            settings.logInfo ("Listening to interrupts")
+            AppLog.info ("Listening to interrupts")
             let audioSession = AVAudioSession.sharedInstance ()
             NotificationCenter.default.addObserver (self, selector: #selector (handleAudioInterrupt), name: AVAudioSession.interruptionNotification, object: audioSession)
             NotificationCenter.default.addObserver (self, selector: #selector(handleAudioRouteChange), name: AVAudioSession.routeChangeNotification, object: AVAudioSession.sharedInstance()
@@ -58,7 +58,7 @@ class AudioInterruptHandler {
     
     private func stopListeningToInterrupts () {
         if listening {
-            settings.logInfo ("Stop listening to interrupts")
+            AppLog.info ("Stop listening to interrupts")
             NotificationCenter.default.removeObserver (self, name: AVAudioSession.interruptionNotification, object: nil)
             listening = false
         }
@@ -91,15 +91,15 @@ class AudioInterruptHandler {
             if let type = AVAudioSession.InterruptionType (rawValue: intValue) {
                 switch type {
                 case .began:
-                    settings.logInfo ("Interrupt begin")
+                    AppLog.info ("Interrupt begin")
                     self.playablesManager.pause (userInitiated: false)
                 case .ended:
-                    settings.logInfo ("Interrupt end")
+                    AppLog.info ("Interrupt end")
                     // This does not always work. Returns status 560557684. See link below to understand the error code.
                     // https://learn.microsoft.com/en-us/dotnet/api/avfoundation.avaudiosessionerrorcode?view=xamarin-ios-sdk-12
                     self.playablesManager.play (fromStart: false, userInitiated: false)
                 @unknown default:
-                    settings.logInfo ("Unhandled interruption \(type)")
+                    AppLog.info ("Unhandled interruption \(type)")
                 }
             }
         }

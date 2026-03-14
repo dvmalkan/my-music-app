@@ -8,6 +8,7 @@
 import UIKit
 import SwiftUI
 
+// ShareSheet is used by Log Diagnostics function to share out the log file.
 struct ShareSheet: UIViewControllerRepresentable {
 
     let url: URL

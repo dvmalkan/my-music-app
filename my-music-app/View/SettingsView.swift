@@ -185,11 +185,11 @@ struct SettingsView: View {
                         Toggle ("Enable Diagnostics Logs", isOn: $logDiagnostics)
                             .onChange (of: logDiagnostics) {
                                 settings.set (logDiagnostics: logDiagnostics)
-                                hasLogFile = settings.persistentLog.logFileExists ()
+                                hasLogFile = AppLog.persistentLogFileExists ()
                             }
                         HStack {
                             Button ("Share Diagnostics", systemImage: "square.and.arrow.up") {
-                                let url = settings.persistentLog.fileURL
+                                let url = AppFilesAndFolders.shared.logFileURL
                                 persistentLogURL = IdentifiableURL (url: url)
                             }
                             .buttonStyle(.bordered)
@@ -199,12 +199,12 @@ struct SettingsView: View {
                             }
 
                             Button ("Clear", systemImage: "trash", role: .destructive) {
-                                settings.persistentLog.clearLogFile ()
-                                hasLogFile = settings.persistentLog.logFileExists ()
+                                AppLog.clearPersistentLogFile ()
+                                hasLogFile = AppLog.persistentLogFileExists ()
                             }
                             .buttonStyle(.bordered)
                             }
-                        .disabled(!hasLogFile)
+                        .disabled (!hasLogFile)
                         .opacity (hasLogFile ? 1.0 : 0.4)
                     }
                 }
@@ -217,7 +217,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            .onAppear { hasLogFile = settings.persistentLog.logFileExists () }
+            .onAppear { hasLogFile = AppLog.persistentLogFileExists () }
         }
     }
     

@@ -24,10 +24,10 @@ struct my_music_appApp: App {
             let status = try await MusicSubscription.current
             switch status.canPlayCatalogContent {
             case true:
-                settings.logInfo ("User has Apple Music subscription")
+                AppLog.info ("User has Apple Music subscription")
                 return true
             default:
-                settings.logInfo ("No subscription")
+                AppLog.info ("No subscription")
                 return false
             }
         }
@@ -54,22 +54,22 @@ struct my_music_appApp: App {
                 }
                 guard let playlist = playlist else { continue }
                 
-                settings.logInfo ("Apple Music Playlist: \(name)")
+                AppLog.info ("Apple Music Playlist: \(name)")
                 let allPlaylist = playlistManager.allPlaylist
                 for item in mediaPlaylist.items {
                     if let itemName = item.title {
                         if let playable = allPlaylist.getPlayableFor (playableName: itemName) {
-                            settings.logInfo (" - found playable for - ItemName: \(itemName)")
+                            AppLog.info (" - found playable for - ItemName: \(itemName)")
                             playlist.addPlayable (playable: playable)
                             }
                         else {
-                            settings.logInfo (" - no playable for - ItemName: \(itemName)")
+                            AppLog.info (" - no playable for - ItemName: \(itemName)")
                         }
                     }
                 }
             }
             catch {
-                settings.logError ("Error creating Apple Music playlist.. \(name): \(error)")
+                AppLog.error ("Error creating Apple Music playlist.. \(name): \(error)")
             }
         }
     }
@@ -80,8 +80,12 @@ struct my_music_appApp: App {
         let settings = PlaylistSettings.sharedInit ()
         checkDeviceType (settings: settings)
         
-        let dbURL = try! FileManager.default.url (for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
-            .appendingPathComponent("yoplay.sqlite")
+        // Use migrate function only when the location of sqlite DB moves.
+        // If it needs to be used after a public (or beta) release, then associate with app version to setup paths appropriately.
+        // migrateDatabaseLocationIfNeeded ()
+        
+        let dbURL = AppFilesAndFolders.shared.sqliteDBURL
+        print ("dbURL = \(dbURL)")
         
         let playlistDb = PlaylistDb.initShared (dbURL: dbURL)
         
@@ -105,6 +109,10 @@ struct my_music_appApp: App {
 #if os (iOS)
         AudioInterruptHandler.sharedInit (playablesManager: playablesManager, settings: settings)
 #endif
+        
+        let logURL = AppFilesAndFolders.shared.logFileURL
+        let persistentLog = PersistentLog (fileURL: logURL)
+        AppLog.shared.set (persistentLog: persistentLog)
         
         initialized = true
     }
@@ -134,7 +142,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     // This method is called when the application finishes launching
     func application (_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
-        AppLog.info ("In AppDelegate")
         do {
             // Following setCategory is required only for AVAudioPlayer, doesn't seem to matter for AVPlayer.
             // TBD: For some reason .allowAirPlay fails .. need to look into later. Returns error code -50. See link below for explanation.
@@ -181,25 +188,26 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // This method is called whenever a user shares an audio file from another app to this app.
     func application (_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
         // Call the method to copy the shared file to the app's Documents directory
-        copyFileToDocuments(url: url)
+        importAudioFile (url: url)
         return true
     }
 
     
-    private func copyFileToDocuments (url: URL) {
-        let documentsDirectory = FileManager.default.urls (for: .documentDirectory, in: .userDomainMask).first!
-        let destinationURL = documentsDirectory.appendingPathComponent (url.lastPathComponent)
+    private func importAudioFile (url: URL) {
+        let fileManager = FileManager.default
+        let audioFolderURL = AppFilesAndFolders.shared.audioFolderURL
+        let destinationURL = audioFolderURL.appendingPathComponent (url.lastPathComponent)
 
         do {
             // Remove existing file if it exists
-            try FileManager.default.removeItem (at: destinationURL)
+            try fileManager.removeItem (at: destinationURL)
         } catch {
             print ("No existing file found or error removing existing file.")
         }
 
         // Copy the file to the Documents directory
         do {
-            try FileManager.default.copyItem (at: url, to: destinationURL)
+            try fileManager.copyItem (at: url, to: destinationURL)
             print ("Audio file successfully copied to \(destinationURL)")
         } catch {
             print ("Error copying file: \(error.localizedDescription)")
@@ -232,13 +240,13 @@ private func checkDeviceType (settings: PlaylistSettings) {
 #elseif os(iOS)
     let deviceType = UIDevice.current.userInterfaceIdiom
     if deviceType == .phone {
-        settings.logInfo ("Running on iPhone")
+        AppLog.info ("Running on iPhone")
     } else if deviceType == .pad {
-        settings.logInfo ("Running on iPad")
+        AppLog.info ("Running on iPad")
     }
 #elseif os(macOS)
-    settings.logInfo ("Running on macOS (MacBook or other macOS device)")
+    AppLog.info ("Running on macOS (MacBook or other macOS device)")
 #else
-    settings.logInfo ("Unknown platform")
+    AppLog.info ("Unknown platform")
 #endif
 }

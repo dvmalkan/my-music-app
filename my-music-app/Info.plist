@@ -19,6 +19,9 @@
 			</array>
 		</dict>
 	</dict>
+	<key>UIFileSharingEnabled</key>
+<false/>
+
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 <false/>
 	<key>CFBundleDocumentTypes</key>

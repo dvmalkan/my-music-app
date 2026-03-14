@@ -12,11 +12,11 @@ import MyUtilLib
 
 func getAllPlaylist (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) -> StaticPlaylist {
 #if targetEnvironment(simulator)
-    settings?.logInfo ("Simulator Resource Bundle")
+    AppLog.info ("Simulator Resource Bundle")
     let path = Bundle.main.resourcePath
     let playlist = loadFromPath (path: path!, playlistDb: playlistDb)
 #elseif os(iOS)
-    settings?.logInfo ("iOS User Library")
+    AppLog.info ("iOS User Library")
     let playlist = loadFromUserLibraryAndDocumentsPath (playlistDb: playlistDb, settings: settings)
 #elseif os(macOS)
     settings?.logInfo ("MacOS Library")
@@ -142,10 +142,11 @@ private func loadFromPath (pathURL: URL, playlistDb: PlaylistDb?) -> [Playable] 
 private func loadFromUserLibraryAndDocumentsPath (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) -> StaticPlaylist {
     let mediaPlayables = loadFromUserLibrary (playlistDb: playlistDb, settings: settings)
     
-    let documentsURL = FileManager.default.urls (for: .documentDirectory, in: .userDomainMask).first!
-    print("Documents Directory: \(documentsURL)")
-    
-    let documentPlayables = loadFromPath (pathURL: documentsURL, playlistDb: playlistDb)
+    let fileManager = FileManager.default
+    let documentsURL = fileManager.urls (for: .documentDirectory, in: .userDomainMask).first!
+    let audioURL = documentsURL.appendingPathComponent ("Audio")
+
+    let documentPlayables = loadFromPath (pathURL: audioURL, playlistDb: playlistDb)
     
     let playables = mediaPlayables + documentPlayables
     
