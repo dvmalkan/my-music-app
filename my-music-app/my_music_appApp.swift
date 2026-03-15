@@ -185,34 +185,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
     }
     
+    
+    func application (_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        return UISceneConfiguration (name: "Default Configuration", sessionRole: connectingSceneSession.role)
+    }
+    
+    /*
     // This method is called whenever a user shares an audio file from another app to this app.
     func application (_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
         // Call the method to copy the shared file to the app's Documents directory
+        
         importAudioFile (url: url)
         return true
     }
-
+     */
     
-    private func importAudioFile (url: URL) {
-        let fileManager = FileManager.default
-        let audioFolderURL = AppFilesAndFolders.shared.audioFolderURL
-        let destinationURL = audioFolderURL.appendingPathComponent (url.lastPathComponent)
-
-        do {
-            // Remove existing file if it exists
-            try fileManager.removeItem (at: destinationURL)
-        } catch {
-            print ("No existing file found or error removing existing file.")
-        }
-
-        // Copy the file to the Documents directory
-        do {
-            try fileManager.copyItem (at: url, to: destinationURL)
-            print ("Audio file successfully copied to \(destinationURL)")
-        } catch {
-            print ("Error copying file: \(error.localizedDescription)")
-        }
-    }
     
     private func requestMusicAuthorization () async {
         let status = await MusicAuthorization.request()

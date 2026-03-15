@@ -142,11 +142,9 @@ private func loadFromPath (pathURL: URL, playlistDb: PlaylistDb?) -> [Playable] 
 private func loadFromUserLibraryAndDocumentsPath (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) -> StaticPlaylist {
     let mediaPlayables = loadFromUserLibrary (playlistDb: playlistDb, settings: settings)
     
-    let fileManager = FileManager.default
-    let documentsURL = fileManager.urls (for: .documentDirectory, in: .userDomainMask).first!
-    let audioURL = documentsURL.appendingPathComponent ("Audio")
+    let audioFolderURL = AppFilesAndFolders.shared.audioFolderURL
 
-    let documentPlayables = loadFromPath (pathURL: audioURL, playlistDb: playlistDb)
+    let documentPlayables = loadFromPath (pathURL: audioFolderURL, playlistDb: playlistDb)
     
     let playables = mediaPlayables + documentPlayables
     

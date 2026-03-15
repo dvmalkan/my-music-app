@@ -9,6 +9,19 @@ import Foundation
 
 // AppFilesAndFolders class provides a set of folder and file URLs that are created and managed by the App.
 // Access to the URLs should go through this one central place to efficiently manage access and any future changes, should they be required.
+// App Sandbox
+//  ├─ Documents/
+//  │   └─ Audio/
+//  │        track files
+//  │
+//  ├─ Library/
+//  │   ├─ Application Support/
+//  │   │      yoplay.sqlite
+//  │   │
+//  │   └─ Caches/
+//  │
+//  └─ tmp/
+//
 final class AppFilesAndFolders {
     
     static let shared = AppFilesAndFolders ()
@@ -137,5 +150,54 @@ func moveSQLiteGroup (from oldURL: URL, to newURL: URL) throws {
             
             try fm.moveItem (at: file, to: dest)
         }
+    }
+}
+
+func migrateAudioFilesToAudioFolder () {
+
+    let fm = FileManager.default
+
+    let documents = fm.urls (for: .documentDirectory, in: .userDomainMask)[0]
+    let audioFolder = documents.appendingPathComponent("Audio", isDirectory: true)
+
+    // Create Audio folder if needed
+    try? fm.createDirectory(at: audioFolder, withIntermediateDirectories: true)
+
+    // Common audio extensions
+    let audioExtensions: Set<String> = [
+        "mp3", "m4a", "aac", "wav", "aif", "aiff", "flac", "caf", "alac"
+    ]
+
+    do {
+
+        let files = try fm.contentsOfDirectory(
+            at: documents,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles]
+        )
+
+        for file in files {
+
+            // Skip directories
+            var isDir: ObjCBool = false
+            if fm.fileExists(atPath: file.path, isDirectory: &isDir), isDir.boolValue {
+                continue
+            }
+
+            let ext = file.pathExtension.lowercased()
+
+            if audioExtensions.contains(ext) {
+
+                let dest = audioFolder.appendingPathComponent(file.lastPathComponent)
+
+                // Avoid overwrite
+                if !fm.fileExists(atPath: dest.path) {
+                    try fm.moveItem(at: file, to: dest)
+                }
+            }
+        }
+
+    } catch {
+        print("Migration failed:", error)
     }
 }
