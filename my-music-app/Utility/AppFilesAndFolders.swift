@@ -54,7 +54,7 @@ final class AppFilesAndFolders {
     // MARK: - App Specific Directories
     
     lazy var audioFolderURL: URL = {
-        documentFolderURL.appendingPathComponent ("Audio", isDirectory: true)
+        applicationSupportFolderURL.appendingPathComponent ("Audio", isDirectory: true)
     }()
     
     lazy var databaseFolderURL: URL = {
