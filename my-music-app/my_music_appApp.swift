@@ -74,18 +74,28 @@ struct my_music_appApp: App {
         }
     }
     
+    private static func createAppFolders () {
+        
+        let fileManager = FileManager.default
+        let appFilesAndFolders = AppFilesAndFolders.shared
+        try? fileManager.createDirectory (at: appFilesAndFolders.audioFolderURL, withIntermediateDirectories: true)
+        try? fileManager.createDirectory (at: appFilesAndFolders.databaseFolderURL, withIntermediateDirectories: true)
+    }
+    
     static func initialize () {
         if initialized { return }
 
         let settings = PlaylistSettings.sharedInit ()
         checkDeviceType (settings: settings)
         
+        createAppFolders ()
+        
         // Use migrate function only when the location of sqlite DB moves.
         // If it needs to be used after a public (or beta) release, then associate with app version to setup paths appropriately.
         // migrateDatabaseLocationIfNeeded ()
         
         let dbURL = AppFilesAndFolders.shared.sqliteDBURL
-        print ("dbURL = \(dbURL)")
+        AppLog.info ("dbURL = \(dbURL)")
         
         let playlistDb = PlaylistDb.initShared (dbURL: dbURL)
         

@@ -417,7 +417,7 @@ struct PlayablesView: View {
         guard let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist else {
             return
         }
-        dynamicPlaylist.setFilterExpression (filterExpression: playablesManager.filterText)
+        dynamicPlaylist.set (filterExpression: playablesManager.filterText)
         inEditMode = false
     }
     

@@ -139,8 +139,8 @@ func moveSQLiteGroup (from oldURL: URL, to newURL: URL) throws {
     
     let files = [
         oldURL,
-        oldURL.appendingPathExtension("-wal"),
-        oldURL.appendingPathExtension("-shm")
+        oldURL.appendingPathExtension ("-wal"),
+        oldURL.appendingPathExtension ("-shm")
     ]
     
     for file in files {
@@ -160,10 +160,10 @@ func migrateAudioFilesToAudioFolder () {
     let fm = FileManager.default
 
     let documents = fm.urls (for: .documentDirectory, in: .userDomainMask)[0]
-    let audioFolder = documents.appendingPathComponent("Audio", isDirectory: true)
+    let audioFolder = documents.appendingPathComponent ("Audio", isDirectory: true)
 
     // Create Audio folder if needed
-    try? fm.createDirectory(at: audioFolder, withIntermediateDirectories: true)
+    try? fm.createDirectory (at: audioFolder, withIntermediateDirectories: true)
 
     do {
 
