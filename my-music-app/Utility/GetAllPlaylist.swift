@@ -104,7 +104,6 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
 @available(macOS 12, *)
 private func loadFromPath (pathURL: URL, playlistDb: PlaylistDb?) -> [Playable] {
     var playables = [Playable] ()
-    let suffixList = ["mp3", "m4a", "wav", "aac"]
     
     do {
         let fileManager = FileManager.default
@@ -115,7 +114,7 @@ private func loadFromPath (pathURL: URL, playlistDb: PlaylistDb?) -> [Playable] 
                 do {
                     let fileAttributes = try fileURL.resourceValues (forKeys:[.isRegularFileKey])
                     if fileAttributes.isRegularFile! {
-                        for suffix in suffixList {
+                        for suffix in SUPPORTED_AUDIO_EXTENSIONS {
                             if (fileString.hasSuffix (suffix)) {
                                 let name = fileURL.deletingPathExtension ().lastPathComponent // This preserves Unicode
                                                                            
