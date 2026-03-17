@@ -6,6 +6,7 @@
 //
 import UIKit
 import MyUtilLib
+import Playlist
 
 // This delegate is currently used when sharing an audio file to the app.
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -13,26 +14,36 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     
     func scene (_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        
-        for context in URLContexts {
-            let url = context.url
-            AppLog.info ("Received shared file: \(url)")
-            importAudioFile (url: context.url)
-        }
+        importAllURLs (urlContexts: URLContexts)
     }
     
     // This delegate function is called on cold launch
     func scene (_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        
-        for context in connectionOptions.urlContexts {
+        importAllURLs (urlContexts: connectionOptions.urlContexts)
+    }
+
+    private func importAllURLs (urlContexts: Set<UIOpenURLContext>) {
+        var importedAnyFile = false
+        for context in urlContexts {
             let url = context.url
             AppLog.info ("Received shared file: \(url)")
-            importAudioFile (url: context.url)
+            if importURL (url: context.url) {
+                importedAnyFile = true
+            }
+        }
+        
+        if importedAnyFile {
+            let playlistManager = PlaylistManager.shared ()
+            if let sharedPlaylist = playlistManager.sharedPlaylist {
+                sharedPlaylist.refresh (propagateChange: true)
+            }
         }
     }
-}
     
-private func importAudioFile (url: URL) {
+} // SceneDelegate
+    
+// Return true if import is successful, else false
+private func importURL (url: URL) -> Bool {
     let fileManager = FileManager.default
     let audioFolderURL = AppFilesAndFolders.shared.audioFolderURL
     let destinationURL = audioFolderURL.appendingPathComponent (url.lastPathComponent)
@@ -57,7 +68,9 @@ private func importAudioFile (url: URL) {
         }
         
         AppLog.info ("Audio file successfully acquired by \(destinationURL)")
+        return true
     } catch {
         AppLog.error ("Error accepting file: \(error.localizedDescription)")
+        return false
     }
 }

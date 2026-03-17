@@ -195,10 +195,6 @@ struct PlayablesView: View {
                     if !selectedListPlayable.isVisible {
                         scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
                     }
-                    
-                    // settings.logInfo ("Selection Id = \(playablesManager.selectedListPlayable?.id)")
-                    // let filterMessage = selection!.filterMessage ?? ""
-                    // settings.logInfo ("Filter Message = \(filterMessage)")
                 }
                 .onChange (of: sortOrder) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
