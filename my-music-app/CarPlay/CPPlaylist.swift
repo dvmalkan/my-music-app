@@ -24,7 +24,7 @@ class CPPlaylist {
         self.playablesManager = playablesManager
         
         cpListTemplate = CPListTemplate (title: "Playlists", sections: [])
-        cpListTemplate.tabImage = DynamicPlaylist.getDynamicUIImage ()
+        cpListTemplate.tabImage = DynamicPlaylist.getDefaultUIImage ()
         updateDebouncer = Debouncer (timeInterval: 1.0)
     }
     

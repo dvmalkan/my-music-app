@@ -30,7 +30,7 @@ struct PlaylistView: View {
                         inSavePlaylist = true
                         newPlaylistFocused = true
                     }) {
-                        StaticPlaylist.getImage ()
+                        StaticPlaylist.getDefaultImage ()
                             .resizable()
                             .frame (width: buttonIconSize, height: buttonIconSize)
                         Text ("New Handpicked Playlist")

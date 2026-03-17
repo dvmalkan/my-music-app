@@ -27,7 +27,7 @@ func getPlaylistPath (playlist: Playlist) -> String {
         return playlistName
     }
     let parentPlaylistName = parentPlaylist.name
-        if parentPlaylistName == ALL_USER_PLAYLIST_NAME {
+        if parentPlaylistName == ALL_PLAYLIST_NAME {
             return playlistName
         }
             

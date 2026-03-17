@@ -103,7 +103,7 @@ struct PlayablesView: View {
                         creatingDynamicPlaylist = true
                         newDynamicPlaylistTextfieldFocused = true
                     }) {
-                        DynamicPlaylist.getDynamicImage ()
+                        DynamicPlaylist.getDefaultImage ()
                             .resizable()
                             .frame (width: buttonIconSize, height: buttonIconSize)
                     }

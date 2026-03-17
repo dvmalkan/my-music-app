@@ -10,21 +10,21 @@ import MediaPlayer
 import Playlist
 import MyUtilLib
 
-func getAllPlaylist (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) -> StaticPlaylist {
+func getAllPlaylist (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) -> Playlist {
 #if targetEnvironment(simulator)
     AppLog.info ("Simulator Resource Bundle")
-    let path = Bundle.main.resourcePath
-    let playlist = loadFromPath (path: path!, playlistDb: playlistDb)
+    let folder = Bundle.main.resourcePath
+    let playlist = loadFromGivenFolder1 (folder: folder!, playlistDb: playlistDb)
 #elseif os(iOS)
     AppLog.info ("iOS User Library")
     let playlist = loadFromUserLibraryAndDocumentsPath (playlistDb: playlistDb, settings: settings)
 #elseif os(macOS)
     settings?.logInfo ("MacOS Library")
-    let path = Bundle.main.resourcePath
-    let playlist = loadFromPath (path: path, playlistDb: playlistDb!)
+    let folder = Bundle.main.resourcePath
+    let playlist = loadFromGivenFolder (folder: folder, playlistDb: playlistDb!)
 #endif
     
-    playlist.set (persistentID: ALL_USER_PLAYLIST_ID)
+    playlist.set (persistentID: ALL_PLAYLIST_ID)
     playlist.set (imageName: "music.note.list")
     return playlist
 }
@@ -100,63 +100,41 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
     return playables
 }
 
-@available(iOS 15.0, *)
-@available(macOS 12, *)
-private func loadFromPath (pathURL: URL, playlistDb: PlaylistDb?) -> [Playable] {
-    var playables = [Playable] ()
-    
-    do {
-        let fileManager = FileManager.default
-        if let enumerator = fileManager.enumerator (at: pathURL,
-            includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles, .skipsPackageDescendants]) {
-            for case let fileURL as URL in enumerator {
-                let fileString = fileURL.absoluteString
-                do {
-                    let fileAttributes = try fileURL.resourceValues (forKeys:[.isRegularFileKey])
-                    if fileAttributes.isRegularFile! {
-                        for suffix in SUPPORTED_AUDIO_EXTENSIONS {
-                            if (fileString.hasSuffix (suffix)) {
-                                let name = fileURL.deletingPathExtension ().lastPathComponent // This preserves Unicode
-                                                                           
-                                let playableItem = FileURLPlayableItem (name:name, fileURL: fileURL, playlistDb: playlistDb)
-                                // let playableItem = MediaControllerPlayableItem (name:name, playlistDb: playlistDb)
-                                let playable = Playable (playableItem: playableItem)
-                                playables.append (playable)
-                                
-                                // item with one suffix in suffixList found. Break out of the suffix loop. Go to next item
-                                break
-                            }
-                        }
-                    }
-                } catch {
-                    print (error, fileURL)
-                }
-            }
-        }
+private func loadFromUserLibraryAndDocumentsPath (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) -> CompoundPlaylist {
+    let libraryPlayables = loadFromUserLibrary (playlistDb: playlistDb, settings: settings)
+    let libraryPlaylist = try! StaticPlaylist (name: ALL_LIBRARY_PLAYLIST_NAME, description: ALL_LIBRARY_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false, playables: libraryPlayables)
+
+    let allPlaylist = try! CompoundPlaylist (name: ALL_PLAYLIST_NAME, description: ALL_PLAYLIST_DESCRIPTION)
+    allPlaylist.add (childPlaylist: libraryPlaylist)
+
+    if let playlistDb {
+        let folderURL = AppFilesAndFolders.shared.audioFolderURL
+        let folderPlaylist = try! FolderPlaylist (url: folderURL, playlistDb: playlistDb, name: ALL_SHARED_PLAYLIST_NAME, description: ALL_SHARED_PLAYLIST_DESCRIPTION)
+        
+        allPlaylist.add (childPlaylist: folderPlaylist)
     }
-    
-    return playables
-}
-
-private func loadFromUserLibraryAndDocumentsPath (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) -> StaticPlaylist {
-    let mediaPlayables = loadFromUserLibrary (playlistDb: playlistDb, settings: settings)
-    
-    let audioFolderURL = AppFilesAndFolders.shared.audioFolderURL
-
-    let documentPlayables = loadFromPath (pathURL: audioFolderURL, playlistDb: playlistDb)
-    
-    let playables = mediaPlayables + documentPlayables
-    
-    return try! StaticPlaylist (name: ALL_USER_PLAYLIST_NAME, description: ALL_USER_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false, playables: playables)
+        
+    return allPlaylist
 }
 
 @available(iOS 15.0, *)
 @available(macOS 12, *)
-private func loadFromPath (path: String, playlistDb: PlaylistDb? = nil) -> StaticPlaylist {
-    let pathURL = URL (fileURLWithPath: path)
-    let playables = loadFromPath (pathURL: pathURL, playlistDb: playlistDb)
+private func loadFromGivenFolder (folder: String, playlistDb: PlaylistDb? = nil) -> StaticPlaylist {
+    let folderURL = URL (fileURLWithPath: folder)
+    let playables = FolderPlaylist.loadFromURL (folderURL: folderURL, playlistDb: playlistDb)
     
     let allPlaylist = try! StaticPlaylist (name: ALL_EMBEDDED_PLAYLIST_NAME, description: ALL_EMBEDDED_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false, playables: playables)
+    return allPlaylist
+}
+
+private func loadFromGivenFolder1 (folder: String, playlistDb: PlaylistDb? = nil) -> CompoundPlaylist {
+    let folderURL = URL (fileURLWithPath: folder)
+    let playables = FolderPlaylist.loadFromURL (folderURL: folderURL, playlistDb: playlistDb)
+    let staticPlaylist = try! StaticPlaylist (name: ALL_EMBEDDED_PLAYLIST_NAME, description: ALL_EMBEDDED_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false, playables: playables)
+    
+    let allPlaylist = try! CompoundPlaylist (name: ALL_PLAYLIST_NAME, description: ALL_PLAYLIST_DESCRIPTION)
+    allPlaylist.add (childPlaylist: staticPlaylist)
+
     return allPlaylist
 }
 
