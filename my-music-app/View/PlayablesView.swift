@@ -403,7 +403,7 @@ struct PlayablesView: View {
                 alertMessage = value
                 showAlert = true
             default:
-                alertMessage =  "Smart Playlist Create Failed: Unknown error"
+                alertMessage =  "Smart Playlist Create Failed: \(error)"
                 showAlert = true
             }
         }
