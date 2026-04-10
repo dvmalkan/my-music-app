@@ -19,6 +19,7 @@ struct my_music_appApp: App {
 #endif
     public private(set) static var initialized = false
     
+    // checkAppleMusicSubscription needs an internet connection to determine if user has a subscription
     private static func checkAppleMusicSubscription (settings: PlaylistSettings) async -> Bool {
         do {
             let status = try await MusicSubscription.current
@@ -27,20 +28,22 @@ struct my_music_appApp: App {
                 AppLog.info ("User has Apple Music subscription")
                 return true
             default:
-                AppLog.info ("No subscription")
+                AppLog.info ("User does not have Apple Music subscription")
                 return false
             }
         }
         catch {
+            AppLog.info ("Cannot determine if User has Apple Music Subscription, assuming no subscription")
             return false
         }
     }
 
+    // To load the apple-music playlists, assume that all playables have already been loaded
     private static func loadAppleMusicPlaylists (playlistManager: PlaylistManager, settings: PlaylistSettings) {
         let query = MPMediaQuery.playlists ()
         let mediaPlaylists = query.collections as? [MPMediaPlaylist] ?? []
         for mediaPlaylist in mediaPlaylists {
-            let name = mediaPlaylist.name ?? "Unnamed Apple Playlist"
+            let playlistName = mediaPlaylist.name ?? "Unnamed Apple Playlist"
             let mediaID = mediaPlaylist.persistentID
             let key = "\(mediaID)"
             
@@ -48,28 +51,27 @@ struct my_music_appApp: App {
                 // First check if the AppleMusicPlaylist is already loaded from the Db
                 var playlist = playlistManager.getAppleMusicPlaylist (key: key)
                 if playlist != nil {
-                    try playlist!.setName (newName: name, propagateChange: false)
+                    try playlist!.setName (newName: playlistName, propagateChange: false)
                 } else {
-                    playlist = try playlistManager.createAppleMusicPlaylist (key: key, name: name)
+                    playlist = try playlistManager.createAppleMusicPlaylist (key: key, name: playlistName)
                 }
                 guard let playlist = playlist else { continue }
                 
-                AppLog.info ("Apple Music Playlist: \(name)")
                 let allPlaylist = playlistManager.allPlaylist
                 for item in mediaPlaylist.items {
                     if let itemName = item.title {
                         if let playable = allPlaylist.getPlayableFor (playableName: itemName) {
-                            AppLog.info (" - found playable for - ItemName: \(itemName)")
+                            AppLog.info ("Apple Playlist: \(playlistName) - found playable for - \(itemName)")
                             playlist.addPlayable (playable: playable)
                             }
                         else {
-                            AppLog.info (" - no playable for - ItemName: \(itemName)")
+                            AppLog.info ("Apple Playlist: \(playlistName) - no playable for - \(itemName)")
                         }
                     }
                 }
             }
             catch {
-                AppLog.error ("Error creating Apple Music playlist.. \(name): \(error)")
+                AppLog.error ("Error creating Apple Music playlist.. \(playlistName): \(error)")
             }
         }
     }
@@ -108,13 +110,13 @@ struct my_music_appApp: App {
             let hasAppleMusicSubscription = await checkAppleMusicSubscription (settings: settings)
             settings.set (hasAppleMusicSubscription: hasAppleMusicSubscription)
             
-            if settings.hasAppleMusicSubscription && settings.loadAppleMusic {
+            if hasAppleMusicSubscription && settings.loadAppleMusic {
                 loadAppleMusicPlaylists (playlistManager: playlistManager, settings: settings)
             }
         }
         
         let nowPlayableCommandHandler = NowPlayableCommandHandler.sharedInit (playablesManager: playablesManager)
-        nowPlayableCommandHandler.setupMediaPlayerNoticationView ()
+        nowPlayableCommandHandler.setupRemoteCommandCenter ()
         
 #if os (iOS)
         AudioInterruptHandler.sharedInit (playablesManager: playablesManager, settings: settings)

@@ -109,7 +109,7 @@ class AudioInterruptHandler {
 
         guard let userInfo = notification.userInfo,
               let reasonValue = userInfo[AVAudioSessionRouteChangeReasonKey] as? UInt,
-              let reason = AVAudioSession.RouteChangeReason(rawValue: reasonValue)
+              let reason = AVAudioSession.RouteChangeReason (rawValue: reasonValue)
         else { return }
 
         switch reason {
@@ -117,29 +117,34 @@ class AudioInterruptHandler {
         // A new device became available (e.g. headphones have been plugged in) .
         case .newDeviceAvailable:
             AppLog.info ("AirPlay: New Device Available")
+            // If a newDevice is made available, then we pause the current playing, since NowPlaying goes into pause mode.
             self.playablesManager.pause (userInitiated: false)
 
         // The old device became unavailable (e.g. headphones have been unplugged).
         case .oldDeviceUnavailable:
             AppLog.info ("AirPlay: Old Device Unavailable")
+            // A pause call is not absolutely necessary, since the interrupt handler above also pauses the playablesManager.
+            // But we call pause regardless, just for safety.
             self.playablesManager.pause (userInitiated: false)
 
         // The route has been overridden (e.g. category is AVAudioSessionCategoryPlayAndRecord and
         // the output has been changed from the receiver, which is the default, to the speaker).
         case .override:
             AppLog.info ("AirPlay: Route Override")
-            self.playablesManager.pause (userInitiated: false)
+            // Not sure what to do here.
 
         // Indicates that the set of input and/our output ports has not changed, but some aspect of
         // their configuration has changed.  For example, a port's selected data source has changed.
         // (Introduced in iOS 7.0, watchOS 2.0, tvOS 9.0).
         case .routeConfigurationChange:
             AppLog.info ("AirPlay: Route configuration change")
-            self.playablesManager.pause (userInitiated: false)
+            // Not sure what to do here.
             
+        // The audio category has changed (e.g. AVAudioSessionCategoryPlayback has been changed to
+        // AVAudioSessionCategoryPlayAndRecord).
         case .categoryChange:
             AppLog.info ("AirPlay: Category change")
-            self.playablesManager.pause (userInitiated: false)
+            // Not sure what to do here.
 
         default:
             break

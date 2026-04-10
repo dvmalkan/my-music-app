@@ -7,6 +7,7 @@
 import Foundation
 import MediaPlayer
 import Playlist
+import MyUtilLib
 
 class NowPlayableCommandHandler {
     nonisolated(unsafe) private static var sharedInstance: NowPlayableCommandHandler?
@@ -15,6 +16,10 @@ class NowPlayableCommandHandler {
     
     private init (playablesManager: PlayablesManager) {
         self.playablesManager = playablesManager
+    }
+    
+    deinit {
+        AppLog.info ("Deinit of NowPlayableHandler called .. a potential problem, except when the App ends")
     }
     
     @discardableResult
@@ -26,101 +31,124 @@ class NowPlayableCommandHandler {
         return sharedInstance!
     }
 
-    func setupMediaPlayerNoticationView () {
+    func setupRemoteCommandCenter () {
         let commandCenter = MPRemoteCommandCenter.shared ()
         
-        commandCenter.playCommand.addTarget { [unowned self] event in
-            return handlePlayCommand (event)
+        commandCenter.playCommand.addTarget { [weak self] event in
+            guard let self = self else { return .commandFailed }
+            return self.handlePlayCommand (event)
         }
-        commandCenter.pauseCommand.addTarget { [unowned self] event in
-            return handlePauseCommand (event)
+        commandCenter.pauseCommand.addTarget { [weak self] event in
+            guard let self = self else { return .commandFailed }
+            return self.handlePauseCommand (event)
         }
-        commandCenter.previousTrackCommand.addTarget { [unowned self] event in
-            return handlePreviousTrackCommand (event)
+        commandCenter.previousTrackCommand.addTarget { [weak self] event in
+            guard let self = self else { return .commandFailed }
+            return self.handlePreviousTrackCommand (event)
         }
         
-        commandCenter.nextTrackCommand.addTarget { [unowned self] event in
-            return handleNextTrackCommand (event)
+        commandCenter.nextTrackCommand.addTarget { [weak self] event in
+            guard let self = self else { return .commandFailed }
+            return self.handleNextTrackCommand (event)
         }
 
-        commandCenter.togglePlayPauseCommand.addTarget { [unowned self] event in
-            return handlePlayPauseCommand (event)
+        commandCenter.togglePlayPauseCommand.addTarget { [weak self] event in
+            guard let self = self else { return .commandFailed }
+            return self.handlePlayPauseCommand (event)
         }
         
         commandCenter.changeShuffleModeCommand.currentShuffleType = MPShuffleType.items
-        commandCenter.changeShuffleModeCommand.addTarget { [unowned self] event in
-            return handleShuffleModeCommand (event)
+        commandCenter.changeShuffleModeCommand.addTarget { [weak self] event in
+            guard let self = self else { return .commandFailed }
+            return self.handleShuffleModeCommand (event)
         }
         
-        commandCenter.changeRepeatModeCommand.addTarget { [unowned self] event in
+        commandCenter.changeRepeatModeCommand.addTarget { [weak self] event in
+            guard let self = self else { return .commandFailed }
             return handleRepeatModeCommand (event)
         }
         
-        commandCenter.changePlaybackPositionCommand.addTarget { [unowned self] event in
+        commandCenter.changePlaybackPositionCommand.addTarget { [weak self] event in
+            guard let self = self else { return .commandFailed }
             return handlePlaybackPositionCommand (event)
         }
 
 #if os (iOS)
         // Enable receiving remote control events (for CarPlay and Lock Screen)
-        UIApplication.shared.beginReceivingRemoteControlEvents()
+        UIApplication.shared.beginReceivingRemoteControlEvents ()
 #endif
     }
     
     private func handlePlayCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+        DispatchQueue.main.async {
         self.playablesManager.play (fromStart: false)
         self.playablesManager.updateNowPlayingInfo ()
+        }
         return .success
     }
     
     @objc func handlePauseCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        self.playablesManager.pause ()
-        self.playablesManager.updateNowPlayingInfo ()
+        DispatchQueue.main.async {
+            self.playablesManager.pause ()
+            self.playablesManager.updateNowPlayingInfo ()
+        }
         return .success
     }
     
     @objc func handlePreviousTrackCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        self.playablesManager.playPrevious ()
+        DispatchQueue.main.async {
+            self.playablesManager.playPrevious ()
+        }
         return .success
     }
     
     @objc func handleNextTrackCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        self.playablesManager.playNext ()
+        DispatchQueue.main.async {
+            self.playablesManager.playNext ()
+        }
         return .success
     }
     
     @objc func handlePlayPauseCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        if self.playablesManager.isPlaying {
-            self.playablesManager.pause ()
-        } else {
-            self.playablesManager.play (fromStart: false)
+        DispatchQueue.main.async {
+            if self.playablesManager.isPlaying {
+                self.playablesManager.pause ()
+            } else {
+                self.playablesManager.play (fromStart: false)
+            }
+            self.playablesManager.updateNowPlayingInfo ()
         }
-        self.playablesManager.updateNowPlayingInfo ()
         return .success
     }
     
     @objc func handleShuffleModeCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        var sortOrder = self.playablesManager.sortOrder
-        
-        if sortOrder == .Shuffle {
-            sortOrder = .Recommended
-        } else {
-            sortOrder = .Shuffle
+        DispatchQueue.main.async {
+            var sortOrder = self.playablesManager.sortOrder
+            
+            if sortOrder == .Shuffle {
+                sortOrder = .Recommended
+            } else {
+                sortOrder = .Shuffle
+            }
+            self.playablesManager.set (sortOrder: sortOrder, propagateChange: true)
         }
-        self.playablesManager.set (sortOrder: sortOrder, propagateChange: true)
         return .success
     }
     
     @objc func handleRepeatModeCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        self.playablesManager.toggleRepeat (propagateChange: true)
+        DispatchQueue.main.async {
+            self.playablesManager.toggleRepeat (propagateChange: true)
+        }
         return .success
     }
     
     @objc func handlePlaybackPositionCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
         // Get the requested playback position from the event
-        if let playbackPosition = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime {
+        guard let playbackPosition = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime else { return .commandFailed }
+        
+        DispatchQueue.main.async {
             self.playablesManager.playAt (atTime: playbackPosition)
-            return .success
         }
-        return .commandFailed
+        return .success
     }
 }

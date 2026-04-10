@@ -49,54 +49,61 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
     let songs = MPMediaQuery.songs ()
     // A collection of MPMediaItem instances (https://developer.apple.com/documentation/mediaplayer/mpmediaitem)
     let items = songs.items
-    var uniqueNames = Set<String> ()
     
-    if let items {
-        AppLog.info ("Got \(items.count) songs")
+    guard let items else  { return playables }
+
+    AppLog.info ("Got \(items.count) songs")
         
-        var numDuplicates = 0
-        for item in items {
-            let mediaType = item.mediaType
-            if (mediaType != MPMediaType.music) { // Can use anyAudio too .. for later when we support podcasts, etc.
+    var uniqueNames = Set<String> ()
+    var numDuplicates = 0
+    for item in items {
+        if item.isCloudItem {
+            // If a cloud item, it means that the item hasn't been downloaded.
+            // For now we do not support streaming, even though it should just work
+            continue
+        }
+        
+        let mediaType = item.mediaType
+        if (mediaType != MPMediaType.music) {
+            // Can use anyAudio too .. for now we do not support podcasts, etc.
+            continue
+        }
+        
+        if var name = item.title {
+            if !loadDuplicatePlayables && uniqueNames.contains (name) {
+                numDuplicates += 1
                 continue
             }
+            var playableItem: PlayableItem?
             
-            if var name = item.title {
-                if !loadDuplicatePlayables && uniqueNames.contains (name) {
-                    numDuplicates += 1
-                    continue
-                }
-                var playableItem: PlayableItem?
-                
-                // Remove single and double quotes from title. They can potentially create confusion when storing in sqlite db
-                name = name.removeCharacters (from: "'\"")
+            // Remove single and double quotes from title. They can potentially create confusion when storing in sqlite db
+            name = name.removeCharacters (from: "'\"")
 #if os(macOS)
-                playableItem = MediaAudioPlayableItem (name:name, mediaItem: item, playlistDb: playlistDb)
+            playableItem = MediaAudioPlayableItem (name:name, mediaItem: item, playlistDb: playlistDb)
 #else
-                let isDRM = MediaControllerPlayableItem.isDRM (mediaItem: item)
-                if isDRM {
-                    if loadAppleMusic {
-                        playableItem = MediaControllerPlayableItem (name:name, playlistDb: playlistDb, mediaItem: item)
-                    } else {
-                        AppLog.info ("Did not load item with DRM: \(name)")
-                    }
+            let isDRM = MediaControllerPlayableItem.isDRM (mediaItem: item)
+            if isDRM {
+                if loadAppleMusic {
+                    playableItem = MediaControllerPlayableItem (name:name, playlistDb: playlistDb, mediaItem: item)
                 } else {
-                    playableItem = MediaAudioPlayableItem (name:name, mediaItem: item, playlistDb: playlistDb)
+                    AppLog.info ("Did not load item with DRM: \(name)")
                 }
+            } else {
+                playableItem = MediaAudioPlayableItem (name:name, mediaItem: item, playlistDb: playlistDb)
+            }
 #endif
-                if let playableItem {
-                    let playable = Playable (playableItem: playableItem)
-                    playables.append (playable)
-                    uniqueNames.insert (name)
-                }
+            if let playableItem {
+                let playable = Playable (playableItem: playableItem)
+                playables.append (playable)
+                uniqueNames.insert (name)
             }
         }
+    } // for items
         
-        if !loadDuplicatePlayables {
-            AppLog.info ("Got \(numDuplicates) duplicate songs")
-        }
+    if !loadDuplicatePlayables {
+        AppLog.info ("Got \(numDuplicates) duplicate songs")
     }
-
+    
     return playables
 }
 

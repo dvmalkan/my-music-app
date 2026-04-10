@@ -60,7 +60,8 @@ class CPPlayables {
             property = .Artist
         }
         let propValue = listPlayable.playable.playableItem.getProperty (property: property)
-        let item = CPListItem (text: listPlayable.playable.name, detailText: propValue, image: listPlayable.playable.playableItem.getUIImage ())
+        let image = listPlayable.playable.playableItem.getUIImage ()?.withRenderingMode (.alwaysTemplate)
+        let item = CPListItem (text: listPlayable.playable.name, detailText: propValue, image: image)
         item.handler = { selectableItem, completion in
             self.playablesManager.selectedListPlayable = listPlayable
             if !listPlayable.playable.isPlaying () {

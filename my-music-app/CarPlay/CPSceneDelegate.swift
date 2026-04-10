@@ -41,7 +41,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         self.lastPlayablesFilterText = ""
         
         // If my_music_appApp has already been initialized before CarPlay scene delegate is created, we need to update the cpPlayables Template
-        // so that it shows play-next list correctly. for this we need to call updateListTemplate on cpPlayables.
+        // so that it shows play-next list correctly. For this we need to call updateListTemplate on cpPlayables.
         // If we do not do this, the play-next list appears null for the current selected Playlist.
         if isInitialized {
             self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
@@ -49,9 +49,14 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         }
   }
     
+    deinit {
+        self.deinitialize ()
+    }
+    
     func setPrimaryRootTemplate () {
         guard let interfaceController = self.interfaceController else { return }
         
+        // Set tabBarTemplate if the songsListTemplate also needs to be added
         // let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
         let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate])
         interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
@@ -61,12 +66,10 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         self.interfaceController = interfaceController
         
         self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
-        // self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
-        setPrimaryRootTemplate ()
-        
-        // let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
-        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate])
-        interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
+        setPrimaryRootTemplate () // Registers the tab bar
+        if playablesManager.selectedListPlayable != nil {
+            interfaceController.pushTemplate (CPNowPlayingTemplate.shared, animated: false, completion: nil)
+        }
         
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistAdd), name: .playlistAdd, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistDelete), name: .playlistDelete, object: nil)
@@ -84,14 +87,6 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     }
     
     private func updateNowPlayingButtons () {
-        /*
-         let repeatButton = CPNowPlayingRepeatButton () {_ in
-         settings.logInfo ("Repeat Handler")
-         }
-         let shuffleButton = CPNowPlayingShuffleButton () {_ in
-         settings.logInfo ("Shuffle Handler")
-         }
-         */
         let isLikedImageName = self.playablesManager.isSelectedLikedImageName ()
         let likeImage = UIImage (systemName: isLikedImageName)
         let likeButton = CPNowPlayingImageButton (image: likeImage!) { _ in
@@ -192,7 +187,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         self.updateNowPlayingButtons ()
     }
 
-    func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didDisconnect interfaceController: CPInterfaceController, from window: CPWindow) {
+    func deinitialize () {
         self.interfaceController = nil
         
         NotificationCenter.default.removeObserver (self, name: .playlistAdd, object: nil)
@@ -209,7 +204,11 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         CPNowPlayingTemplate.shared.remove (self)
         didRegisterNowPlayingObserver = false
         }
-}
+
+    func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didDisconnect interfaceController: CPInterfaceController, from window: CPWindow) {
+        self.deinitialize ()
+        }
+} // CPSceneDelegate
 
 #endif
 

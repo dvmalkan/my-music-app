@@ -49,7 +49,8 @@ class CPPlaylist {
         
         var items = [CPListItem] ()
         for playlist in playlists {
-            let item = CPListItem (text: playlist.name, detailText: playlist.description, image: playlist.getUIImage ())
+            let image = playlist.getUIImage ()?.withRenderingMode (.alwaysTemplate)
+            let item = CPListItem (text: playlist.name, detailText: playlist.description, image: image)
             item.handler = { selectableItem, completion in
                 self.playlistManager.set (selectedId: playlist.id, propagateChange: true)
                 self.playSelection (fromStart: true)
