@@ -41,12 +41,12 @@ struct PlayableRow: View {
     }
     
     private func getDRMLabel (_ listPlayable: ListPlayable) -> String {
-        let url = listPlayable.playable.playableItem.url
-        if url == nil {
+        if listPlayable.playable.playableItem as? MediaControllerPlayableItem != nil {
             return " 🔒"
+        } else {
+            return ""
         }
-        return ""
-        }
+    }
     
     private func getIsLikedLabel (_ listPlayable: ListPlayable) -> String {
         if let isLikedValue = listPlayable.playable.playableItem.getProperty (property: .Like), let isLiked = isLikedValue.bool {
