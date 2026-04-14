@@ -25,7 +25,7 @@ class CPPlaylist {
         
         cpListTemplate = CPListTemplate (title: "Playlists", sections: [])
         cpListTemplate.tabImage = DynamicPlaylist.getDefaultUIImage ()
-        updateDebouncer = Debouncer (timeInterval: 1.0)
+        updateDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
     }
     
     func updateListTemplate (filterText: String) {
@@ -65,3 +65,4 @@ class CPPlaylist {
 }
 
 #endif
+

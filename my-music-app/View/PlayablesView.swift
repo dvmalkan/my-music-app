@@ -40,7 +40,7 @@ struct PlayablesView: View {
         
         self._switchToPlaylistView = switchToPlaylistView
 
-        self.updateFilterTextDebouncer = Debouncer (timeInterval: 1.0)
+        self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
     }
     
     var body: some View {

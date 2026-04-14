@@ -28,7 +28,7 @@ class CPPlayables {
         
         upNextListTemplate = CPListTemplate (title: "Up Next", sections: [])
         
-        updateDebouncer = Debouncer (timeInterval: 0.5)
+        updateDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
         
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistSelectedChange), name: .playlistSelectedChange, object: nil)
     }
