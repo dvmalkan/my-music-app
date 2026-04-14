@@ -48,8 +48,6 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             VStack {
-                Text ("Settings")
-                    .font (.title)
                 List {
                     Section {
                         VStack (alignment: .leading) {
