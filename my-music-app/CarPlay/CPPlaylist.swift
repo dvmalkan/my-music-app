@@ -11,10 +11,12 @@ import SwiftUI
 import Playlist
 import CarPlay
 import MyUtilLib
+import UIKit
 
 class CPPlaylist {
-    var playlistManager: PlaylistManager
-    var playablesManager: PlayablesManager
+    private let playlistManager: PlaylistManager
+    private let playablesManager: PlayablesManager
+    private let imageCache: ImageCache
         
     public private(set) var cpListTemplate: CPListTemplate
     private let updateDebouncer: Debouncer
@@ -22,6 +24,7 @@ class CPPlaylist {
     init (playlistManager: PlaylistManager, playablesManager: PlayablesManager) {
         self.playlistManager = playlistManager
         self.playablesManager = playablesManager
+        self.imageCache = ImageCache ()
         
         cpListTemplate = CPListTemplate (title: "Playlists", sections: [])
         cpListTemplate.tabImage = DynamicPlaylist.getDefaultUIImage ()
@@ -49,8 +52,16 @@ class CPPlaylist {
         
         var items = [CPListItem] ()
         for playlist in playlists {
-            let image = playlist.getUIImage ()?.withRenderingMode (.alwaysTemplate)
-            let item = CPListItem (text: playlist.name, detailText: playlist.description, image: image)
+            let key = playlist.imageName
+            var cachedImage = imageCache.image (for: key)
+            if cachedImage == nil {
+                if let playlistImage = playlist.getUIImage ()?.scaledDown (maxDimension: 80).withRenderingMode (.alwaysTemplate) {
+                    cachedImage = playlistImage
+                    imageCache.set (playlistImage, for: key)
+                }
+            }
+
+            let item = CPListItem (text: playlist.name, detailText: playlist.description, image: cachedImage)
             item.handler = { selectableItem, completion in
                 self.playlistManager.set (selectedId: playlist.id, propagateChange: true)
                 self.playSelection (fromStart: true)
