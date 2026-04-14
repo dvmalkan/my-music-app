@@ -45,7 +45,7 @@ struct PlayablesView: View {
     
     var body: some View {
         // let _ = Self._printChanges ()
-        VStack {
+        VStack {    // Overall VStatck
             HStack {
                 Button (action: { // Playlist
                     self.switchToPlaylistView = true
@@ -312,12 +312,24 @@ struct PlayablesView: View {
                     .disabled (!hasGroups ())
                 } // HStack Line 2
 
-            }   // HStack lower lines
-            
 #if os(iOS)
-            PlayableProgressBar (playablesManager: playablesManager, selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
+                PlayableProgressBar (playablesManager: playablesManager, selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
 #endif
-        } // VStack
+            }   // VStack lower lines
+            .padding(.horizontal, 1)
+            .padding(.top, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.secondary.opacity(0.12))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(Color.secondary.opacity(0.25), lineWidth: 1)
+            )
+            .padding(.horizontal, 1)
+            .padding(.bottom, 4)
+            
+        } // VStack Overall
         .onDisappear {
             if inEditMode {
                 inEditMode.toggle ()
@@ -469,3 +481,4 @@ public extension Notification.Name {
     let playablesManager = PlayablesManager.shared ()
     PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView)
 }
+
