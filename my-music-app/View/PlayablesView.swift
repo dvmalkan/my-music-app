@@ -160,8 +160,10 @@ struct PlayablesView: View {
                     }
                     .padding (.trailing)
                     Button (action: {   // Cancel
-                        creatingDynamicPlaylist = false
-                        newDynamicPlaylistTextfieldFocused = false
+                        withAnimation (.easeOut) {
+                            creatingDynamicPlaylist = false
+                            newDynamicPlaylistTextfieldFocused = false
+                        }
                     }) {
                         Image (systemName: "xmark")
                             .resizable ()
@@ -185,18 +187,23 @@ struct PlayablesView: View {
                             groupBy: playablesManager.groupBy,
                             showInPlaylist: showInPlaylist ())
                         .id (listPlayable)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                 } // List
                 .listStyle (.plain)
                 .onChange (of: playablesManager.selectedListPlayable) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
-                    playablesManager.updateForSelectedChange (propagateChange: true)
+                    withAnimation (.easeInOut) {
+                        playablesManager.updateForSelectedChange (propagateChange: true)
+                    }
                     
                     if !selectedListPlayable.playable.isPlaying () {
                         playSelection (fromStart: true)
                     }
                     if !selectedListPlayable.isVisible {
-                        scrollviewReader.scrollTo (selectedListPlayable, anchor: .center)
+                        withAnimation (.easeInOut) {
+                            scrollviewReader.scrollTo (selectedListPlayable, anchor: .center)
+                        }
                     }
                 }
                 .onAppear  {
@@ -218,6 +225,8 @@ struct PlayablesView: View {
                         Image (systemName: imageName)
                             .resizable ()
                             .frame (width: buttonIconSize, height: buttonIconSize)
+                            .scaleEffect (imageName.contains (".fill") ? 1.1 : 1.0)
+                            .animation (.spring(response: 0.25, dampingFraction: 0.7), value: imageName)
                             .padding (.leading)
                     }
                     Button (action: {   // Dislike Button
@@ -227,6 +236,8 @@ struct PlayablesView: View {
                         Image (systemName: imageName)
                             .resizable ()
                             .frame (width: buttonIconSize, height: buttonIconSize)
+                            .scaleEffect (imageName.contains (".fill") ? 1.1 : 1.0)
+                            .animation (.spring(response: 0.25, dampingFraction: 0.7), value: imageName)
                     }
                     
                     Spacer ()
@@ -249,6 +260,7 @@ struct PlayablesView: View {
                         Image (systemName: playablesManager.isPlaying ? "pause.circle.fill" : "play.circle.fill")
                             .resizable()
                             .frame (width: buttonIconSize * 1.2, height: buttonIconSize * 1.2)
+                            .animation(.spring (response: 0.25, dampingFraction: 0.8), value: playablesManager.isPlaying)
                     }
                     
                     Button (action: {   // Play Next Button
@@ -283,7 +295,9 @@ struct PlayablesView: View {
                     
                 HStack { // Line 2
                     Button (action: {   // Collapse all Groups Button
-                        playablesManager.expandOrCollapseAllGroups (expand: false, propagateChange: true)
+                        withAnimation (.easeInOut) {
+                            playablesManager.expandOrCollapseAllGroups (expand: false, propagateChange: true)
+                        }
                     }) {
                         Image (systemName: "chevron.up.circle")
                             .resizable ()
@@ -296,9 +310,12 @@ struct PlayablesView: View {
                     
                     if let selectedListPlayable = playablesManager.selectedListPlayable {
                         Text ("\(selectedListPlayable.playable.name)")
+                            .transition (.opacity)
+                            .id ("selected-\(selectedListPlayable.playable.id)")
                             .padding (.leading)
                     } else {
                         Text ("\(getTotalCount ()) songs, Time = \(getTotalDuration ())")
+                            .transition (.opacity)
                             .padding (.leading)
                     }
                     

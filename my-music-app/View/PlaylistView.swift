@@ -26,7 +26,7 @@ struct PlaylistView: View {
         NavigationStack {
             HStack {
                 Button (action: {   // New Playlist button
-                    withAnimation {
+                    withAnimation (.easeInOut) {
                         inSavePlaylist = true
                         playlistName = ""
                         newPlaylistFocused = true
@@ -46,7 +46,7 @@ struct PlaylistView: View {
                 Toggle (inEditMode ? "Done" : "Edit", isOn: Binding (
                     get: { inEditMode },
                     set: { newValue in
-                        withAnimation {
+                        withAnimation (.easeInOut) {
                             inEditMode = newValue
                         }
                     }
@@ -107,7 +107,7 @@ struct PlaylistView: View {
                     }
                     
                     Button (action: {       // Cancel
-                        withAnimation {
+                        withAnimation (.easeOut) {
                             inSavePlaylist = false
                             newPlaylistFocused = false
                         }
@@ -127,7 +127,7 @@ struct PlaylistView: View {
                 }
                 .listStyle (.plain)
                 .onChange (of: playlistManager.selectedId) {
-                    withAnimation {
+                    withAnimation (.easeInOut) {
                         if inEditMode { return }
                         guard let selectedId = playlistManager.selectedId else {
                             basePlaylist = nil
