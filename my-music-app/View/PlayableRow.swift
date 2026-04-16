@@ -128,6 +128,6 @@ struct PlayableRow: View {
     let playablesManager = PlayablesManager.shared ()
     let allPlaylist = getAllPlaylist ()
     let playable = allPlaylist.getPlayables ()![0]
-    let listPlayable = ListPlayable (id: 0, playable: playable)
+    let listPlayable = ListPlayable (positionID: 0, playable: playable)
     PlayableRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: .Automatic, showInPlaylist: true)
 }

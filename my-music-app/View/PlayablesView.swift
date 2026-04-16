@@ -15,8 +15,6 @@ struct PlayablesView: View {
     @ObservedObject private var playablesManager: PlayablesManager
     private let settings: PlaylistSettings
     
-    @State private var sortOrder: PlayableSortOrder = PlayableSortOrder.Recommended
-
     @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
 
@@ -27,7 +25,7 @@ struct PlayablesView: View {
     
     @State private var showAlert = false
     @State private var alertMessage = ""
-    
+
     private let buttonIconSize = 30.0
     private let updateFilterTextDebouncer: Debouncer
 
@@ -181,7 +179,7 @@ struct PlayablesView: View {
                             listPlayable: listPlayable,
                             groupBy: playablesManager.groupBy,
                             showInPlaylist: showInPlaylist ())
-                        .id (listPlayable.id)
+                        .id (listPlayable)
                     }
                 } // List
                 .listStyle (.plain)
@@ -193,16 +191,19 @@ struct PlayablesView: View {
                         playSelection (fromStart: true)
                     }
                     if !selectedListPlayable.isVisible {
-                        scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
+                        scrollviewReader.scrollTo (selectedListPlayable, anchor: .top)
                     }
-                }
-                .onChange (of: sortOrder) {
-                    guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
-                    scrollviewReader.scrollTo (selectedListPlayable.id, anchor: .top)
-                    
                 }
                 .onChange (of: playablesManager.filterText) {
                     NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
+                }
+                .onAppear  {
+                    guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
+                    DispatchQueue.main.async {
+                        if !selectedListPlayable.isVisible {
+                            scrollviewReader.scrollTo (selectedListPlayable, anchor: .center)
+                        }
+                    }
                 }
             } // ScrollViewReader
             
@@ -316,18 +317,18 @@ struct PlayablesView: View {
                 PlayableProgressBar (playablesManager: playablesManager, selection: $playablesManager.selectedListPlayable, isPlaying: $playablesManager.isPlaying)
 #endif
             }   // VStack lower lines
-            .padding(.horizontal, 1)
-            .padding(.top, 4)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .padding (.horizontal, 2)
+            .padding (.top, 4)
+            .background (
+                RoundedRectangle (cornerRadius: 16, style: .continuous)
                     .fill(Color.secondary.opacity(0.12))
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(Color.secondary.opacity(0.25), lineWidth: 1)
+            .overlay (
+                RoundedRectangle (cornerRadius: 16, style: .continuous)
+                    .stroke (Color.secondary.opacity(0.25), lineWidth: 1)
             )
-            .padding(.horizontal, 1)
-            .padding(.bottom, 4)
+            .padding (.horizontal, 2)
+            .padding (.bottom, 4)
             
         } // VStack Overall
         .onDisappear {
@@ -439,7 +440,7 @@ struct PlayablesView: View {
     private func showGroupRow (listPlayable: ListPlayable, groupBy: GroupBy) -> Bool {
         guard let listPlayableGroup = listPlayable.listPlayableGroup else { return false }
         if (groupBy == .Automatic || groupBy == .None) && listPlayable.groupByPropertyValue == nil { return false }
-        return listPlayableGroup.from == listPlayable.id
+        return listPlayableGroup.from == listPlayable.positionID
     }
     
     private func groupIsExpanded (listPlayable: ListPlayable) -> Bool {
