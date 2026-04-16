@@ -27,6 +27,7 @@ struct PlayablesView: View {
     @State private var alertMessage = ""
 
     private let buttonIconSize = 30.0
+    private let smallIconSize = 20.0
     private let updateFilterTextDebouncer: Debouncer
 
     // Check link to understand how @Binding needs to be setup without compilation error.
@@ -43,7 +44,7 @@ struct PlayablesView: View {
     
     var body: some View {
         // let _ = Self._printChanges ()
-        VStack {    // Overall VStatck
+        VStack {    // Overall VStack
             HStack {
                 Button (action: { // Playlist
                     self.switchToPlaylistView = true
@@ -56,7 +57,7 @@ struct PlayablesView: View {
                         .foregroundColor (.primary)
                         .font (.body)
                 }
-                .padding (.leading)
+                
                 Spacer ()
                 
                 if selectedPlaylistCanBeEdited () { // Decide whether to show the Edit toggle button or not.
@@ -64,7 +65,9 @@ struct PlayablesView: View {
                         .padding(.trailing)
                         .toggleStyle (.button)
                         .onChange (of: inEditMode) {
-                            setEditModeData ()
+                            withAnimation (.easeInOut) {
+                                setEditModeData ()
+                            }
                         }
                         .padding (.trailing)
                 }
@@ -124,7 +127,7 @@ struct PlayablesView: View {
                     }) { // Cancel
                         Image (systemName: "xmark")
                             .resizable ()
-                            .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
+                            .frame (width: smallIconSize, height: smallIconSize)
                     }
                     .padding (.trailing)
                 }
@@ -162,7 +165,7 @@ struct PlayablesView: View {
                     }) {
                         Image (systemName: "xmark")
                             .resizable ()
-                            .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
+                            .frame (width: smallIconSize, height: smallIconSize)
                     }
                     .padding (.trailing)
                 }   // end of "if creatingDynamicPlaylist"
@@ -193,11 +196,8 @@ struct PlayablesView: View {
                         playSelection (fromStart: true)
                     }
                     if !selectedListPlayable.isVisible {
-                        scrollviewReader.scrollTo (selectedListPlayable, anchor: .top)
+                        scrollviewReader.scrollTo (selectedListPlayable, anchor: .center)
                     }
-                }
-                .onChange (of: playablesManager.filterText) {
-                    NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
                 }
                 .onAppear  {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
@@ -368,8 +368,11 @@ struct PlayablesView: View {
              duration = duration + playable.getDuration ()
          }
          let formatter = DateComponentsFormatter ()
-         let durationString = formatter.string (from: duration)
-         return durationString!
+        if let durationString = formatter.string (from: duration) {
+            return durationString
+        }
+        
+        return "0"
     }
    
     private func selectedPlaylistCanBeEdited () -> Bool {
@@ -381,9 +384,10 @@ struct PlayablesView: View {
         playablesManager.setInEditMode (inEditMode: inEditMode)
         if playablesManager.basePlaylistIsDynamic () {
             if inEditMode {
-                let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist
-                savedFilterText = playablesManager.filterText
-                playablesManager.filterText = dynamicPlaylist!.filterExpression ?? ""
+                if let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist {
+                    savedFilterText = playablesManager.filterText
+                    playablesManager.filterText = dynamicPlaylist.filterExpression ?? ""
+                }
             } else {
                 playablesManager.filterText = savedFilterText
                 savedFilterText = ""
@@ -467,7 +471,7 @@ struct PlayablesView: View {
         if playablesManager.groupBy == .None { return false }
         
         let isBasePlaylistStatic = playablesManager.basePlaylist as? StaticPlaylist != nil
-        if playablesManager.groupBy == .Automatic && isBasePlaylistStatic && filterText.isEmpty { return false }
+        if playablesManager.groupBy == .Automatic && isBasePlaylistStatic && playablesManager.filterText.isEmpty { return false }
         return true
     }
     
