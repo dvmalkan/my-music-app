@@ -80,6 +80,7 @@ struct PlayablesView: View {
                     .disableAutocorrection (true)
                     .border (.blue, width: 1)
                     .clipShape (RoundedRectangle (cornerRadius: 12))
+                    .clearableText ($filterText)
                     .alert (alertMessage, isPresented: $showAlert) {
                         Button ("OK", role: .none) { }
                     }
@@ -138,6 +139,7 @@ struct PlayablesView: View {
                         .textInputAutocapitalization (.never)
 #endif
                         .disableAutocorrection (true)
+                        .clearableText ($dynamicPlaylistName)
                         .overlay(
                             RoundedRectangle (cornerRadius: 10)
                                 .stroke (Color.cyan, lineWidth: 2)

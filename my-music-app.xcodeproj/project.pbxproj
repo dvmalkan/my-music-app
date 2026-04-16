@@ -13,6 +13,7 @@
 		CF263E142CD9519A00EE0221 /* PlayableProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF263E132CD9518F00EE0221 /* PlayableProgressBar.swift */; };
 		CF2992BE2CAF69E0004868F9 /* GetAllPlaylist.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2992BD2CAF69D8004868F9 /* GetAllPlaylist.swift */; };
 		CF4C1B462F375861000A7E47 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF4C1B452F375858000A7E47 /* ShareSheet.swift */; };
+		CF6220232F916FE500B57D5A /* ClearButtonModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6220222F916FD200B57D5A /* ClearButtonModifier.swift */; };
 		CF64C0382ECD3F390001BC8F /* AirPlayButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF64C0372ECD3F330001BC8F /* AirPlayButton.swift */; };
 		CF64C03A2ED0FB870001BC8F /* FeatureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF64C0392ED0FB810001BC8F /* FeatureManager.swift */; };
 		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
@@ -88,6 +89,7 @@
 		CF263E132CD9518F00EE0221 /* PlayableProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableProgressBar.swift; sourceTree = "<group>"; };
 		CF2992BD2CAF69D8004868F9 /* GetAllPlaylist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetAllPlaylist.swift; sourceTree = "<group>"; };
 		CF4C1B452F375858000A7E47 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
+		CF6220222F916FD200B57D5A /* ClearButtonModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClearButtonModifier.swift; sourceTree = "<group>"; };
 		CF64C0372ECD3F330001BC8F /* AirPlayButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPlayButton.swift; sourceTree = "<group>"; };
 		CF64C0392ED0FB810001BC8F /* FeatureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureManager.swift; sourceTree = "<group>"; };
 		CF7A5E762C8FD7A600897594 /* sample-3.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sample-3.mp3"; sourceTree = "<group>"; };
@@ -168,6 +170,7 @@
 				CF878E0F2CF2BC8F00828450 /* AudioInterruptHandler.swift */,
 				CFA383E22C8C07C80083C62C /* PlayableSlider.swift */,
 				CF2992BD2CAF69D8004868F9 /* GetAllPlaylist.swift */,
+				CF6220222F916FD200B57D5A /* ClearButtonModifier.swift */,
 			);
 			path = Utility;
 			sourceTree = "<group>";
@@ -409,6 +412,7 @@
 				CF263E142CD9519A00EE0221 /* PlayableProgressBar.swift in Sources */,
 				CFB96AD52C86D368003CBAED /* PlaylistRow.swift in Sources */,
 				CF2992BE2CAF69E0004868F9 /* GetAllPlaylist.swift in Sources */,
+				CF6220232F916FE500B57D5A /* ClearButtonModifier.swift in Sources */,
 				CFB96AC72C86AA7C003CBAED /* PlaylistView.swift in Sources */,
 				CFB96ADD2C87B602003CBAED /* PlayablesView.swift in Sources */,
 				CF878E102CF2BC9700828450 /* AudioInterruptHandler.swift in Sources */,

@@ -34,7 +34,7 @@ struct PlaylistView: View {
                 }) {
                     StaticPlaylist.getDefaultImage ()
                         .resizable()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
+                       .frame (width: buttonIconSize, height: buttonIconSize)
                     Text ("New Handpicked Playlist")
                 }
                 .padding (.leading)
@@ -65,6 +65,7 @@ struct PlaylistView: View {
                     .disableAutocorrection (true)
                     .border (.blue, width: 1)
                     .clipShape (RoundedRectangle (cornerRadius: 12))
+                    .clearableText ($playlistManager.filterText)
                     .onChange (of: playlistManager.filterText) {
                         NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
                     }
@@ -84,6 +85,7 @@ struct PlaylistView: View {
                             RoundedRectangle (cornerRadius: 10)
                                 .stroke (Color.cyan, lineWidth: 2)
                         )
+                        .clearableText ($playlistName)
                         .onSubmit {
                             createStaticPlaylist ()
                         }
@@ -173,3 +175,4 @@ public extension Notification.Name {
     let playlistManager = PlaylistManager.shared ()
     PlaylistView (playlistManager: playlistManager, basePlaylist: $basePlaylist)
 }
+
