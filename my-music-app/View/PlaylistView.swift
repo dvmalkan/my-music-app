@@ -1,5 +1,5 @@
 //
-//  ContentView.swift
+//  PlaylistView.swift
 //  my-music-app
 //
 //  Created by Deepak Malkan on 9/2/24.
@@ -19,103 +19,122 @@ struct PlaylistView: View {
     @State private var alertMessage = ""
     @State private var inEditMode: Bool = false
 
-    private let buttonIconSize = 30.0
+    private let buttonIconSize:CGFloat = 30.0
 
     var body: some View {
         
-        VStack {
-            NavigationStack {
-                HStack {
-                    Button (action: {   // New Playlist button
+        NavigationStack {
+            HStack {
+                Button (action: {   // New Playlist button
+                    withAnimation {
                         inSavePlaylist = true
+                        playlistName = ""
                         newPlaylistFocused = true
-                    }) {
-                        StaticPlaylist.getDefaultImage ()
-                            .resizable()
-                            .frame (width: buttonIconSize, height: buttonIconSize)
-                        Text ("New Handpicked Playlist")
                     }
-                    .padding (.leading)
-                    .disabled (inEditMode)
-                    Spacer ()
-                    Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
-                        .toggleStyle (.button)
-                        .padding (.trailing)
-                } // HStack
+                }) {
+                    StaticPlaylist.getDefaultImage ()
+                        .resizable()
+                        .frame (width: buttonIconSize, height: buttonIconSize)
+                    Text ("New Handpicked Playlist")
+                }
+                .padding (.leading)
+                .disabled (inEditMode)
+                .accessibilityLabel ("Create New Playlist")
                 
-                HStack {
+                Spacer ()
+                
+                Toggle (inEditMode ? "Done" : "Edit", isOn: Binding (
+                    get: { inEditMode },
+                    set: { newValue in
+                        withAnimation {
+                            inEditMode = newValue
+                        }
+                    }
+                ))
+                    .toggleStyle (.button)
+                    .padding (.trailing)
+            } // HStack
+            
+            HStack {
+                Spacer ()
+                TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
+                    .padding ()
+#if os(iOS)
+                    .textInputAutocapitalization (.never)
+#endif
+                    .disableAutocorrection (true)
+                    .border (.blue, width: 1)
+                    .clipShape (RoundedRectangle (cornerRadius: 12))
+                    .onChange (of: playlistManager.filterText) {
+                        NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
+                    }
+                Spacer ()
+            } // HStack
+            
+            HStack {
+                if inSavePlaylist {
                     Spacer ()
-                    TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
+                    TextField ("", text:$playlistName, prompt: Text("New playlist name"))
                         .padding ()
 #if os(iOS)
                         .textInputAutocapitalization (.never)
 #endif
                         .disableAutocorrection (true)
-                        .border (.blue, width: 1)
-                        .clipShape (RoundedRectangle (cornerRadius: 12))
-                        .onChange (of: playlistManager.filterText) {
-                            NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
-                        }
-                    Spacer ()
-                } // HStack
-                
-                HStack {
-                    if inSavePlaylist {
-                        Spacer ()
-                        TextField ("", text:$playlistName, prompt: Text("New playlist name"))
-                            .padding ()
-#if os(iOS)
-                            .textInputAutocapitalization (.never)
-#endif
-                            .disableAutocorrection (true)
-                            .overlay(
-                                RoundedRectangle (cornerRadius: 10)
-                                    .stroke (Color.cyan, lineWidth: 2)
-                            )
-                            .onSubmit {
-                                createStaticPlaylist ()
-                            }
-                            .focused($newPlaylistFocused)
-                        Button (action: {   // Save
+                        .overlay(
+                            RoundedRectangle (cornerRadius: 10)
+                                .stroke (Color.cyan, lineWidth: 2)
+                        )
+                        .onSubmit {
                             createStaticPlaylist ()
-                        }) {
-                            Image (systemName: "square.and.arrow.down")
-                                .resizable ()
-                                .frame (width: buttonIconSize, height: buttonIconSize)
                         }
-                        .padding (.trailing)
-                        .alert (alertMessage, isPresented: $showAlert) {
-                            Button ("OK", role: .none) { }
-                        }
-                        Button (action: {       // Cancel
+                        .focused($newPlaylistFocused)
+                    Button (action: {   // Save
+                        createStaticPlaylist ()
+                    }) {
+                        Image (systemName: "square.and.arrow.down")
+                            .resizable ()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                    }
+                    .padding (.trailing)
+                    .disabled (playlistName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityLabel ("Save New Playlist")
+                    .alert (alertMessage, isPresented: $showAlert) {
+                        Button ("OK", role: .none) { }
+                    }
+                    
+                    Button (action: {       // Cancel
+                        withAnimation {
                             inSavePlaylist = false
                             newPlaylistFocused = false
-                        }) {
-                            Image (systemName: "xmark")
-                                .resizable ()
-                                .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
                         }
-                        .padding (.trailing)
+                    }) {
+                        Image (systemName: "xmark")
+                            .resizable ()
+                            .frame (width: buttonIconSize - 10, height: buttonIconSize - 10)
                     }
-                } // HStack
-                List (selection: $playlistManager.selectedId) {
-                    ForEach (playlistManager.getPlaylists (filterText: playlistManager.filterText)) { playlist in
-                        PlaylistRow (playlistManager: playlistManager, playlist: playlist, inEditMode: inEditMode)
-                            .deleteDisabled (playlistManager.canBeDeleted (playlist: playlist))
-                    }
-                    .listStyle (.plain)
-                    .onChange (of: playlistManager.selectedId) {
+                    .padding (.trailing)
+                    .accessibilityLabel ("Cancel creating Playlist")
+                }
+            } // HStack
+            List (selection: $playlistManager.selectedId) {
+                ForEach (playlistManager.getPlaylists (filterText: playlistManager.filterText)) { playlist in
+                    PlaylistRow (playlistManager: playlistManager, playlist: playlist, inEditMode: inEditMode)
+                        .deleteDisabled (playlistManager.canBeDeleted (playlist: playlist))
+                }
+                .listStyle (.plain)
+                .onChange (of: playlistManager.selectedId) {
+                    withAnimation {
                         if inEditMode { return }
                         guard let selectedId = playlistManager.selectedId else {
                             basePlaylist = nil
                             return
                         }
-                        // Set basePlaylist - this change is caught by ContentView to switch to PlayablesView
-                        self.basePlaylist = playlistManager.getPlaylist (id: selectedId)
+                    // Set basePlaylist - this change is caught by ContentView to switch to PlayablesView
+                    self.basePlaylist = playlistManager.getPlaylist (id: selectedId)
                     }
-                } // List
-            } // NavigationStack
-        } // VStack
+                }
+            } // List
+        } // NavigationStack
         .onAppear () {
             playlistManager.selectedId = nil
             inEditMode = false
@@ -124,7 +143,8 @@ struct PlaylistView: View {
     
     private func createStaticPlaylist () {
         do {
-            try playlistManager.createStaticPlaylist (name: playlistName, propagateChange: true)
+            let name = playlistName.trimmingCharacters (in: .whitespacesAndNewlines)
+            try playlistManager.createStaticPlaylist (name: name, propagateChange: true)
             playlistName = ""
             inSavePlaylist = false
             newPlaylistFocused = false
@@ -147,8 +167,6 @@ struct PlaylistView: View {
 public extension Notification.Name {
     static let playlistFilterTextChange = Notification.Name ("playlistFilterTextChange")
 }
-
-
 
 #Preview {
     @Previewable @State var basePlaylist: Playlist?
