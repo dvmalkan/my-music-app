@@ -55,22 +55,24 @@ struct PlaylistView: View {
                     .padding (.trailing)
             } // HStack
             
-            HStack {
-                Spacer ()
-                TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
-                    .padding ()
+            if !inSavePlaylist {
+                HStack {
+                    Spacer ()
+                    TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
+                        .padding ()
 #if os(iOS)
-                    .textInputAutocapitalization (.never)
+                        .textInputAutocapitalization (.never)
 #endif
-                    .disableAutocorrection (true)
-                    .border (.blue, width: 1)
-                    .clipShape (RoundedRectangle (cornerRadius: 12))
-                    .clearableText ($playlistManager.filterText)
-                    .onChange (of: playlistManager.filterText) {
-                        NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
-                    }
-                Spacer ()
-            } // HStack
+                        .disableAutocorrection (true)
+                        .border (.blue, width: 1)
+                        .clipShape (RoundedRectangle (cornerRadius: 12))
+                        .clearableText ($playlistManager.filterText)
+                        .onChange (of: playlistManager.filterText) {
+                            NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
+                        }
+                    Spacer ()
+                } // HStack
+            }
             
             HStack {
                 if inSavePlaylist {
