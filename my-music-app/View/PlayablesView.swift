@@ -359,9 +359,12 @@ struct PlayablesView: View {
     } // Body View
     
     func playSelection (fromStart: Bool) {
-        let listPlayables = playablesManager.getListPlayables (filterText: playablesManager.filterText)
-        if playablesManager.selectedListPlayable == nil && listPlayables.count > 0 {
-            playablesManager.selectedListPlayable = listPlayables[0]
+        
+        if playablesManager.selectedListPlayable == nil {
+            let listPlayables = playablesManager.getListPlayables (filterText: playablesManager.filterText)
+            if listPlayables.count > 0 {
+                playablesManager.selectedListPlayable = listPlayables[0]
+            }
         }
 
         playablesManager.play (fromStart: fromStart)

@@ -87,6 +87,10 @@ struct my_music_appApp: App {
     static func initialize () {
         if initialized { return }
 
+        let logURL = AppFilesAndFolders.shared.logFileURL
+        let persistentLog = PersistentLog (fileURL: logURL)
+        AppLog.shared.set (persistentLog: persistentLog)
+        
         let settings = PlaylistSettings.sharedInit ()
         checkDeviceType (settings: settings)
         
@@ -121,10 +125,6 @@ struct my_music_appApp: App {
 #if os (iOS)
         AudioInterruptHandler.sharedInit (playablesManager: playablesManager, settings: settings)
 #endif
-        
-        let logURL = AppFilesAndFolders.shared.logFileURL
-        let persistentLog = PersistentLog (fileURL: logURL)
-        AppLog.shared.set (persistentLog: persistentLog)
         
         initialized = true
     }
