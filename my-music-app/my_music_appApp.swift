@@ -50,8 +50,8 @@ struct my_music_appApp: App {
             do {
                 // First check if the AppleMusicPlaylist is already loaded from the Db
                 var playlist = playlistManager.getAppleMusicPlaylist (key: key)
-                if playlist != nil {
-                    try playlist!.setName (newName: playlistName, propagateChange: false)
+                if let playlist {
+                    try playlist.setName (newName: playlistName, propagateChange: false)
                 } else {
                     playlist = try playlistManager.createAppleMusicPlaylist (key: key, name: playlistName)
                 }
@@ -116,6 +116,13 @@ struct my_music_appApp: App {
             
             if hasAppleMusicSubscription && settings.loadAppleMusic {
                 loadAppleMusicPlaylists (playlistManager: playlistManager, settings: settings)
+                
+                do {
+                    try playlistManager.clearDeletedAppleMusicPlaylists ()
+                }
+                catch {
+                    AppLog.error("Failed to clear deleted Apple Music playlists: \(error)")
+                }
             }
         }
         
