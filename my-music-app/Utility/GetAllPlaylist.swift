@@ -124,6 +124,7 @@ private func loadFromUserLibraryAndDocumentsPath (playlistDb: PlaylistDb? = nil,
         allPlaylist.add (childPlaylist: folderPlaylist)
     }
         
+    allPlaylist.refreshPlayables ()
     return allPlaylist
 }
 
@@ -145,6 +146,7 @@ private func loadFromGivenFolder1 (folder: String, playlistDb: PlaylistDb? = nil
     let allPlaylist = try! CompoundPlaylist (name: ALL_PLAYLIST_NAME, description: ALL_PLAYLIST_DESCRIPTION)
     allPlaylist.add (childPlaylist: staticPlaylist)
 
+    allPlaylist.refreshPlayables ()
     return allPlaylist
 }
 
