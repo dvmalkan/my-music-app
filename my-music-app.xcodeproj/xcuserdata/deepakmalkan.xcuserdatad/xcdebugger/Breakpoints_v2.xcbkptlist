@@ -7,32 +7,80 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "06C76BE3-F13E-457E-85AE-6F0AE5F3EDA3"
-            shouldBeEnabled = "Yes"
+            uuid = "81591C0E-1C5A-4DAD-91CB-6C4FCB329BE3"
+            shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "../Playlist/Sources/Playlist/PlayablesManager.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "703"
-            endingLineNumber = "703"
-            landmarkName = "updateNowPlayingInfo()"
+            startingLineNumber = "337"
+            endingLineNumber = "337"
+            landmarkName = "getGroupBySecondaryPropertyValue(listPlayable:groupBy:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "6D699E8D-5C2B-4907-93BB-4CA38801F247"
+            uuid = "C6DB0475-7580-4ED2-832C-A6DF9CE92525"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "my-music-app/Utility/GetAllPlaylist.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "70"
+            endingLineNumber = "70"
+            landmarkName = "loadFromUserLibrary(playlistDb:settings:)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "4E425E30-FB6E-4BFF-ABBB-4B32B2E251F0"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "my-music-app/Utility/GetAllPlaylist.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "102"
+            endingLineNumber = "102"
+            landmarkName = "loadFromUserLibrary(playlistDb:settings:)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "4C984C72-70CC-458F-9C83-B15E59F8A703"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "my-music-app/Utility/GetAllPlaylist.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "88"
+            endingLineNumber = "88"
+            landmarkName = "loadFromUserLibrary(playlistDb:settings:)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "A442A7BD-E938-4B8A-A7BD-02F1AD597262"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "../Playlist/Sources/Playlist/AVAudioEnginePlayerManager.swift"
+            filePath = "my-music-app/my_music_appApp.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "464"
-            endingLineNumber = "464"
-            landmarkName = "getCurrentTime()"
+            startingLineNumber = "62"
+            endingLineNumber = "62"
+            landmarkName = "loadAppleMusicPlaylists(playlistManager:settings:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

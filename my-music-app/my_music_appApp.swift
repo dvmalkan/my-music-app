@@ -59,7 +59,7 @@ struct my_music_appApp: App {
                 
                 let allPlaylist = playlistManager.allPlaylist
                 for item in mediaPlaylist.items {
-                    if let itemName = item.title {
+                    if let itemName = Playable.getSimplifiedName (name: item.title) {
                         if let playable = allPlaylist.getPlayableFor (playableName: itemName) {
                             AppLog.info ("Apple Playlist: \(playlistName) - found playable for - \(itemName)")
                             playlist.addPlayable (playable: playable)

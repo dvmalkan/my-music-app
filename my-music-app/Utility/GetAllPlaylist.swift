@@ -64,20 +64,19 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
         }
         
         let mediaType = item.mediaType
-        if (mediaType != MPMediaType.music) {
-            // Can use anyAudio too .. for now we do not support podcasts, etc.
-            continue
-        }
-        
-        if var name = item.title {
+        if var name = Playable.getSimplifiedName (name: item.title) {
+            if (mediaType != MPMediaType.music) {
+                // Can use anyAudio too .. for now we do not support podcasts, etc.
+                AppLog.info ("Did not load item of mediaType: \(mediaType) for \(name)")
+                continue
+            }
+            
             if !loadDuplicatePlayables && uniqueNames.contains (name) {
                 numDuplicates += 1
                 continue
             }
             var playableItem: PlayableItem?
             
-            // Remove single and double quotes from title. They can potentially create confusion when storing in sqlite db
-            name = name.removeCharacters (from: "'\"")
 #if os(macOS)
             playableItem = MediaAudioPlayableItem (name:name, mediaItem: item, playlistDb: playlistDb)
 #else
@@ -96,7 +95,11 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
                 let playable = Playable (playableItem: playableItem)
                 playables.append (playable)
                 uniqueNames.insert (name)
+                AppLog.info ("Inserting unique Playable: \(name)")
             }
+        }
+        else {
+            AppLog.info ("Found item with nil name")
         }
     } // for items
         
