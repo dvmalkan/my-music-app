@@ -52,6 +52,7 @@ class CPPlayables {
             if !listPlayable.playable.isPlaying () {
                 self.playablesManager.selectedListPlayable = listPlayable
                 self.playablesManager.play (fromStart: true)
+                self.playablesManager.updateForSelectedChange (propagateChange: true)
             }
             completion ()
         } // handler
