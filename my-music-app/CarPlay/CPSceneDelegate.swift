@@ -11,6 +11,7 @@
 
 import CarPlay
 import Playlist
+import MyUtilLib
 
 // Scene Delegate for CarPlay
 class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPlayingTemplateObserver {
@@ -74,6 +75,8 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistAdd), name: .playlistAdd, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistDelete), name: .playlistDelete, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistRename), name: .playlistRename, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistSelectedChange), name: .playlistSelectedChange, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistLastPlayTimeChange), name: .playlistLastPlayTimeChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleBasePlaylistChange), name: .basePlaylistChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistFilterTextChange), name: .playlistFilterTextChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesFilterTextChange), name: .playablesFilterTextChange, object: nil)
@@ -137,22 +140,42 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     }
     
     @objc func handlePlaylistAdd (notification: NSNotification) {
+        AppLog.info ("handlePlaylistAdd")
         self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
     }
         
     @objc func handlePlaylistDelete (notification: NSNotification) {
+        AppLog.info ("handlePlaylistDelete")
         self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
     }
         
     @objc func handlePlaylistRename (notification: NSNotification) {
+        AppLog.info ("handlePlaylistRename")
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+    }
+        
+    @objc private func handlePlaylistSelectedChange (notification: NSNotification) {
+        AppLog.info ("handlePlaylistSelectedChanged")
+        guard let selectedId = playlistManager.selectedId else { return }
+        
+        let basePlaylist = playlistManager.getPlaylist (id: selectedId)
+        playablesManager.set (basePlaylist: basePlaylist!, propagateChange: true)
+        
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+    }
+
+    @objc func handlePlaylistLastPlayTimeChange (notification: NSNotification) {
+        AppLog.info ("handlePlaylistLastPlayTimeChange")
         self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
     }
         
     @objc func handleBasePlaylistChange (notification: NSNotification) {
+        AppLog.info ("handleBasePlaylistChange")
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
     }
         
     @objc func handlePlaylistFilterTextChange (notification: NSNotification) {
+        AppLog.info ("handlePlaylistFilterTextChange")
         if playlistManager.filterText != self.lastPlaylistFilterText {
             self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
             self.lastPlaylistFilterText = playlistManager.filterText
@@ -160,6 +183,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     }
         
     @objc func handlePlayablesFilterTextChange (notification: NSNotification) {
+        AppLog.info ("handlePlayablesFilterTextChange")
         if playablesManager.filterText != self.lastPlayablesFilterText {
             self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
             self.lastPlayablesFilterText = playablesManager.filterText
@@ -167,23 +191,28 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     }
     
     @objc func handlePlayablesSortOrderChange (notification: NSNotification) {
+        AppLog.info ("handlePlayablesSortOrderChange")
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
     }
 
     @objc func handlePlayablesGroupExpansionChange (notification: NSNotification) {
+        AppLog.info ("handlePlayablesGroupExpansionChange")
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
     }
     
     @objc func handlePlayablesSelectedChange (notification: NSNotification) {
+        AppLog.info ("handlePlayablesSelectedChange")
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
         self.updateNowPlayingButtons ()
     }
 
     @objc func handlePlayablesSelectedLikeDislikeChange (notification: NSNotification) {
+        AppLog.info ("handlePlayablesSelectedLikeDislikeChange")
         self.updateNowPlayingButtons ()
     }
 
     @objc func handleGroupByChange (notification: NSNotification) {
+        AppLog.info ("handleGroupByChange")
         self.updateNowPlayingButtons ()
     }
 
@@ -193,6 +222,8 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.removeObserver (self, name: .playlistAdd, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playlistDelete, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playlistRename, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playlistSelectedChange, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .playlistLastPlayTimeChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .basePlaylistChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playlistFilterTextChange, object: nil)
         NotificationCenter.default.removeObserver (self, name: .playablesFilterTextChange, object: nil)

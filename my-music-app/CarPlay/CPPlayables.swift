@@ -29,20 +29,6 @@ class CPPlayables {
         upNextListTemplate = CPListTemplate (title: "Up Next", sections: [])
         
         updateDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
-        
-        NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistSelectedChange), name: .playlistSelectedChange, object: nil)
-    }
-    
-    deinit {
-        NotificationCenter.default.removeObserver (self, name: .playlistSelectedChange, object: nil)
-    }
-    
-    @objc private func handlePlaylistSelectedChange (notification: NSNotification) {
-        guard let playlistManager = notification.object as? PlaylistManager else { return }
-        guard let selectedId = playlistManager.selectedId else { return }
-        
-        let basePlaylist = playlistManager.getPlaylist (id: selectedId)
-        playablesManager.set (basePlaylist: basePlaylist!, propagateChange: true)
     }
     
     func updateListTemplate (filterText: String) {
@@ -63,10 +49,9 @@ class CPPlayables {
         let image = listPlayable.playable.playableItem.getUIImage ()?.withRenderingMode (.alwaysTemplate)
         let item = CPListItem (text: listPlayable.playable.name, detailText: propValue, image: image)
         item.handler = { selectableItem, completion in
-            self.playablesManager.selectedListPlayable = listPlayable
             if !listPlayable.playable.isPlaying () {
-                self.playablesManager.play (fromStart: false)
-                self.playablesManager.updateNowPlayingInfo ()
+                self.playablesManager.selectedListPlayable = listPlayable
+                self.playablesManager.play (fromStart: true)
             }
             completion ()
         } // handler
@@ -74,11 +59,11 @@ class CPPlayables {
     }
     
     private func delayedUpdateListTemplate (filterText: String) {
-        let songsListSection = buildSongsListSection (filterText: filterText)
+        // let songsListSection = buildSongsListSection (filterText: filterText)
         let upNextListSection = buildUpNextListSection (filterText: filterText)
 
-        var sections = [CPListSection] ()
-        sections.append (songsListSection)
+        // var sections = [CPListSection] ()
+        // sections.append (songsListSection)
         // songsListTemplate.updateSections (sections)
         upNextListTemplate.updateSections ([upNextListSection])
     }
