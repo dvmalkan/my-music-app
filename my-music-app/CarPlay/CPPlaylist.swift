@@ -38,13 +38,13 @@ class CPPlaylist {
         }
     }
     
-    private func playSelection (fromStart: Bool) {
+    private func playSelection () {
         let listPlayables = playablesManager.getListPlayables (filterText: playablesManager.filterText)
         if listPlayables.count > 0 {
             playablesManager.selectedListPlayable = listPlayables[0]
         }
 
-        playablesManager.play (fromStart: fromStart)
+        playablesManager.play (fromStart: true)
     }
     
     private func updateListTemplateDebounced (filterText: String) {
@@ -62,9 +62,14 @@ class CPPlaylist {
             }
 
             let item = CPListItem (text: playlist.name, detailText: playlist.description, image: cachedImage)
-            item.handler = { selectableItem, completion in
+            item.handler = { [weak self] _, completion in
+                guard let self else {
+                    completion ()
+                    return
+                }
+                
                 self.playlistManager.set (selectedId: playlist.id, propagateChange: true)
-                self.playSelection (fromStart: true)
+                self.playSelection ()
                 completion ()
             }
             items.append(item)

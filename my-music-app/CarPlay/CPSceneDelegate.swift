@@ -27,51 +27,36 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     private var didRegisterNowPlayingObserver = false
 
     override init () {
-        let isInitialized = my_music_appApp.initialized
-        if !isInitialized {
-            my_music_appApp.initialize ()
-        }
+        my_music_appApp.initialize ()
+        
+        AppLog.info ("In CPSceneDelegate.init")
         
         self.playlistManager = PlaylistManager.shared ()
         self.playablesManager = PlayablesManager.shared ()
         self.settings = PlaylistSettings.shared ()
+        
         self.cpPlaylist = CPPlaylist (playlistManager: playlistManager, playablesManager: playablesManager)
         self.cpPlayables = CPPlayables (playablesManager: playablesManager, settings: settings)
         
         self.lastPlaylistFilterText = ""
         self.lastPlayablesFilterText = ""
-        
-        // If my_music_appApp has already been initialized before CarPlay scene delegate is created, we need to update the cpPlayables Template
-        // so that it shows play-next list correctly. For this we need to call updateListTemplate on cpPlayables.
-        // If we do not do this, the play-next list appears null for the current selected Playlist.
-        if isInitialized {
-            self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
-            self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
-        }
   }
     
     deinit {
         self.deinitialize ()
     }
     
-    func setPrimaryRootTemplate () {
-        guard let interfaceController = self.interfaceController else { return }
-        
-        // Set tabBarTemplate if the songsListTemplate also needs to be added
-        // let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
-        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate])
-        interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
-    }
-    
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         self.interfaceController = interfaceController
         
         self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
-        setPrimaryRootTemplate () // Registers the tab bar
-        if playablesManager.selectedListPlayable != nil {
-            interfaceController.pushTemplate (CPNowPlayingTemplate.shared, animated: false, completion: nil)
-        }
-        
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+
+        // Set tabBarTemplate if the songsListTemplate also needs to be added
+        // let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
+        let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate])
+        interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
+
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistAdd), name: .playlistAdd, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistDelete), name: .playlistDelete, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistRename), name: .playlistRename, object: nil)
@@ -85,23 +70,24 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedChange), name: .playablesSelectedChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlayablesSelectedLikeDislikeChange), name: .playablesSelectedLikeDislikeChange, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleGroupByChange), name: .groupByChange, object: nil)
-
-       updateNowPlayingButtons ()
     }
     
-    private func updateNowPlayingButtons () {
+    // Updates the CarPlay NowPlaying Template Buttons. Also Enables UpNext Button
+    private func updateCPNowPlayingTemplateButtons () {
+        AppLog.info ("In updateCPNowPlayingTemplateButtons")
+        
         let isLikedImageName = self.playablesManager.isSelectedLikedImageName ()
         let likeImage = UIImage (systemName: isLikedImageName)
         let likeButton = CPNowPlayingImageButton (image: likeImage!) { _ in
             self.playablesManager.toggleSelectedLike ()
-            self.updateNowPlayingButtons ()
+            self.updateCPNowPlayingTemplateButtons ()
         }
          
         let isDislikedImageName = self.playablesManager.isSelectedDislikedImageName ()
         let dislikeImage = UIImage (systemName: isDislikedImageName)
         let dislikeButton = CPNowPlayingImageButton (image: dislikeImage!) { _ in
             self.playablesManager.toggleSelectedDislike ()
-            self.updateNowPlayingButtons ()
+            self.updateCPNowPlayingTemplateButtons ()
         }
         
         let backwardGroupImage = UIImage (systemName: "arrowshape.turn.up.backward.fill")
@@ -125,10 +111,11 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         cpNowPlayingTemplate.updateNowPlayingButtons (nowPlayingButtons)
         
         // cpNowPlayingTemplate.isAlbumArtistButtonEnabled = true
+        
         cpNowPlayingTemplate.isUpNextButtonEnabled = true
         // cpNowPlayingTemplate.upNextTitle = "Up Next"
         if !didRegisterNowPlayingObserver {
-            cpNowPlayingTemplate.add(self)
+            cpNowPlayingTemplate.add (self)
             didRegisterNowPlayingObserver = true
         }
     }
@@ -172,6 +159,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     @objc func handleBasePlaylistChange (notification: NSNotification) {
         AppLog.info ("handleBasePlaylistChange")
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.updateCPNowPlayingTemplateButtons ()
     }
         
     @objc func handlePlaylistFilterTextChange (notification: NSNotification) {
@@ -203,17 +191,17 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     @objc func handlePlayablesSelectedChange (notification: NSNotification) {
         AppLog.info ("handlePlayablesSelectedChange")
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
-        self.updateNowPlayingButtons ()
+        self.updateCPNowPlayingTemplateButtons ()
     }
 
     @objc func handlePlayablesSelectedLikeDislikeChange (notification: NSNotification) {
         AppLog.info ("handlePlayablesSelectedLikeDislikeChange")
-        self.updateNowPlayingButtons ()
+        self.updateCPNowPlayingTemplateButtons ()
     }
 
     @objc func handleGroupByChange (notification: NSNotification) {
         AppLog.info ("handleGroupByChange")
-        self.updateNowPlayingButtons ()
+        self.updateCPNowPlayingTemplateButtons ()
     }
 
     func deinitialize () {

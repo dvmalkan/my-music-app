@@ -84,13 +84,13 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
             if isDRM {
                 if loadAppleMusic {
                     playableItem = MediaControllerPlayableItem (name:name, itemType: APPLE_MUSIC_ITEM_TYPE, mediaItem: item, playlistDb: playlistDb)
-                    AppLog.info ("Created MediaControllerPlayableItem: \(name)")
+                    // AppLog.info ("Created MediaControllerPlayableItem: \(name)")
                 } else {
                     AppLog.info ("Did not load item with DRM: \(name)")
                 }
             } else {
                 playableItem = MediaAudioPlayableItem (name:name, itemType: USER_ITEM_TYPE, mediaItem: item, playlistDb: playlistDb)
-                AppLog.info ("Created MediaAudioPlayableItem: \(name)")
+                // AppLog.info ("Created MediaAudioPlayableItem: \(name)")
             }
 #endif
             if let playableItem {

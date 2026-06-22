@@ -82,7 +82,6 @@ class NowPlayableCommandHandler {
     private func handlePlayCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
         DispatchQueue.main.async {
         self.playablesManager.play (fromStart: false)
-        self.playablesManager.updateNowPlayingInfo ()
         }
         return .success
     }
@@ -90,7 +89,6 @@ class NowPlayableCommandHandler {
     @objc func handlePauseCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
         DispatchQueue.main.async {
             self.playablesManager.pause ()
-            self.playablesManager.updateNowPlayingInfo ()
         }
         return .success
     }
@@ -116,7 +114,6 @@ class NowPlayableCommandHandler {
             } else {
                 self.playablesManager.play (fromStart: false)
             }
-            self.playablesManager.updateNowPlayingInfo ()
         }
         return .success
     }

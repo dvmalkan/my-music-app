@@ -48,7 +48,12 @@ class CPPlayables {
         let propValue = listPlayable.playable.playableItem.getProperty (property: property)
         let image = listPlayable.playable.playableItem.getUIImage ()?.scaledDown (maxDimension: 80)
         let item = CPListItem (text: listPlayable.playable.name, detailText: propValue, image: image)
-        item.handler = { selectableItem, completion in
+        item.handler = { [weak self] _, completion in
+            guard let self else {
+                completion ()
+                return
+            }
+            
             if !listPlayable.playable.isPlaying () {
                 self.playablesManager.selectedListPlayable = listPlayable
                 self.playablesManager.play (fromStart: true)
