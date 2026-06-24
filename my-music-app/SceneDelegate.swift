@@ -13,8 +13,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     var window: UIWindow?
     
-    func scene (_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        importAllURLs (urlContexts: URLContexts)
+    func scene (_ scene: UIScene, openURLContexts urlContexts: Set<UIOpenURLContext>) {
+        importAllURLs (urlContexts: urlContexts)
     }
     
     // This delegate function is called on cold launch
@@ -23,27 +23,30 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func importAllURLs (urlContexts: Set<UIOpenURLContext>) {
-        var importedAnyFile = false
+        AppLog.info("openURLContexts count: \(urlContexts.count)")
+        urlContexts.forEach { AppLog.info("Context URL: \($0.url)") }
+        
+        var newURLs: [URL] = []
         for context in urlContexts {
             let url = context.url
             AppLog.info ("Received shared file: \(url)")
-            if importURL (url: context.url) {
-                importedAnyFile = true
+            if let newURL =  importURL (url: context.url) {
+                newURLs.append (newURL)
             }
         }
         
-        if importedAnyFile {
+        if newURLs.count > 0 {
             let playlistManager = PlaylistManager.shared ()
             if let sharedPlaylist = playlistManager.sharedPlaylist {
-                sharedPlaylist.refresh (propagateChange: true)
+                sharedPlaylist.refreshOnChange (newURLs: newURLs, propagateChange: true)
             }
         }
     }
-    
 } // SceneDelegate
+
     
-// Return true if import is successful, else false
-private func importURL (url: URL) -> Bool {
+// Return destination URL, if import is successful, else nil
+private func importURL (url: URL) -> URL? {
     let fileManager = FileManager.default
     let audioFolderURL = AppFilesAndFolders.shared.audioFolderURL
     let destinationURL = audioFolderURL.appendingPathComponent (url.lastPathComponent)
@@ -68,9 +71,10 @@ private func importURL (url: URL) -> Bool {
         }
         
         AppLog.info ("Audio file successfully acquired by \(destinationURL)")
-        return true
+        return destinationURL
     } catch {
         AppLog.error ("Error accepting file: \(error.localizedDescription)")
-        return false
+        return nil
     }
 }
+

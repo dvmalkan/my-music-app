@@ -156,7 +156,7 @@ struct SettingsView: View {
                     
                     Section {
                         NavigationLink ("Shared Songs") {
-                            FolderPlaylistView (folderPlaylist: settings.sharedPlaylist)
+                            FolderPlayablesView (folderPlaylist: settings.sharedPlaylist)
                         }
                     } header: {
                         Text ("Shared Songs")
