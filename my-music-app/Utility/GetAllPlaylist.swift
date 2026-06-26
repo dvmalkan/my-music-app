@@ -115,7 +115,7 @@ private func loadFromUserLibraryAndDocumentsPath (playlistDb: PlaylistDb? = nil,
     let libraryPlayables = loadFromUserLibrary (playlistDb: playlistDb, settings: settings)
     let libraryPlaylist = try! StaticPlaylist (name: ALL_LIBRARY_PLAYLIST_NAME, description: ALL_LIBRARY_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false, playables: libraryPlayables)
 
-    let allPlaylist = try! CompoundPlaylist (name: ALL_PLAYLIST_NAME, description: ALL_PLAYLIST_DESCRIPTION)
+    let allPlaylist = try! CompoundPlaylist (name: ALL_PLAYLIST_NAME, description: ALL_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false)
     allPlaylist.add (childPlaylist: libraryPlaylist)
 
     if let playlistDb {
@@ -144,7 +144,7 @@ private func loadFromGivenFolder1 (folder: String, playlistDb: PlaylistDb? = nil
     let playables = FolderPlaylist.loadFromURL (folderURL: folderURL, playlistDb: playlistDb)
     let staticPlaylist = try! StaticPlaylist (name: ALL_EMBEDDED_PLAYLIST_NAME, description: ALL_EMBEDDED_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false, playables: playables)
     
-    let allPlaylist = try! CompoundPlaylist (name: ALL_PLAYLIST_NAME, description: ALL_PLAYLIST_DESCRIPTION)
+    let allPlaylist = try! CompoundPlaylist (name: ALL_PLAYLIST_NAME, description: ALL_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false)
     allPlaylist.add (childPlaylist: staticPlaylist)
 
     allPlaylist.refreshPlayables ()
