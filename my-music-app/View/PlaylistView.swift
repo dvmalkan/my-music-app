@@ -23,7 +23,7 @@ struct PlaylistView: View {
 
     var body: some View {
         
-        NavigationStack {
+        VStack {
             HStack {
                 Button (action: {   // New Playlist button
                     withAnimation (.easeInOut) {
@@ -138,7 +138,7 @@ struct PlaylistView: View {
                     }
                 }
             } // List
-        } // NavigationStack
+        } // VStack
         .onAppear () {
             playlistManager.selectedId = nil
             inEditMode = false

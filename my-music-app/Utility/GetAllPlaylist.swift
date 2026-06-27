@@ -14,7 +14,7 @@ func getAllPlaylist (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? 
 #if targetEnvironment(simulator)
     AppLog.info ("Simulator Resource Bundle")
     let folder = Bundle.main.resourcePath
-    let playlist = loadFromGivenFolder1 (folder: folder!, playlistDb: playlistDb)
+    let playlist = loadFromGivenFolder (folder: folder!, playlistDb: playlistDb)
 #elseif os(iOS)
     AppLog.info ("iOS User Library")
     let playlist = loadFromUserLibraryAndDocumentsPath (playlistDb: playlistDb, settings: settings)
@@ -120,7 +120,7 @@ private func loadFromUserLibraryAndDocumentsPath (playlistDb: PlaylistDb? = nil,
 
     if let playlistDb {
         let folderURL = AppFilesAndFolders.shared.audioFolderURL
-        let folderPlaylist = try! FolderPlaylist (url: folderURL, playlistDb: playlistDb, name: ALL_SHARED_PLAYLIST_NAME, description: ALL_SHARED_PLAYLIST_DESCRIPTION)
+        let folderPlaylist = try! FolderPlaylist (url: folderURL, playlistDb: playlistDb, name: LOCAL_PLAYLIST_NAME, description: LOCAL_PLAYLIST_DESCRIPTION)
         
         allPlaylist.add (childPlaylist: folderPlaylist)
     }
@@ -131,21 +131,22 @@ private func loadFromUserLibraryAndDocumentsPath (playlistDb: PlaylistDb? = nil,
 
 @available(iOS 15.0, *)
 @available(macOS 12, *)
-private func loadFromGivenFolder (folder: String, playlistDb: PlaylistDb? = nil) -> StaticPlaylist {
+/*
+private func loadFromGivenFolderOld (folder: String, playlistDb: PlaylistDb? = nil) -> StaticPlaylist {
     let folderURL = URL (fileURLWithPath: folder)
     let playables = FolderPlaylist.loadFromURL (folderURL: folderURL, playlistDb: playlistDb)
     
     let allPlaylist = try! StaticPlaylist (name: ALL_EMBEDDED_PLAYLIST_NAME, description: ALL_EMBEDDED_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false, playables: playables)
     return allPlaylist
 }
+ */
 
-private func loadFromGivenFolder1 (folder: String, playlistDb: PlaylistDb? = nil) -> CompoundPlaylist {
+private func loadFromGivenFolder (folder: String, playlistDb: PlaylistDb? = nil) -> CompoundPlaylist {
     let folderURL = URL (fileURLWithPath: folder)
-    let playables = FolderPlaylist.loadFromURL (folderURL: folderURL, playlistDb: playlistDb)
-    let staticPlaylist = try! StaticPlaylist (name: ALL_EMBEDDED_PLAYLIST_NAME, description: ALL_EMBEDDED_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false, playables: playables)
-    
+    let folderPlaylist = try! FolderPlaylist (url: folderURL, playlistDb: playlistDb, name: ALL_EMBEDDED_PLAYLIST_NAME, description: ALL_EMBEDDED_PLAYLIST_DESCRIPTION)
+
     let allPlaylist = try! CompoundPlaylist (name: ALL_PLAYLIST_NAME, description: ALL_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false)
-    allPlaylist.add (childPlaylist: staticPlaylist)
+    allPlaylist.add (childPlaylist: folderPlaylist)
 
     allPlaylist.refreshPlayables ()
     return allPlaylist

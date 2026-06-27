@@ -100,7 +100,7 @@ final class AppFilesAndFolders {
 // It was required once when we incorrectly placed the sqlite file in Documents folder. The right location is the
 // 'application support' folder.
 // If the location changes after a public release, we will need to very carefully review the old & new locations.
-func migrateDatabaseLocationIfNeeded () {
+private func migrateDatabaseLocationIfNeeded () {
     
     let fileManager = FileManager.default
     
@@ -133,7 +133,7 @@ func migrateDatabaseLocationIfNeeded () {
     }
 }
     
-func moveSQLiteGroup (from oldURL: URL, to newURL: URL) throws {
+private func moveSQLiteGroup (from oldURL: URL, to newURL: URL) throws {
     
     let fm = FileManager.default
     
@@ -155,7 +155,7 @@ func moveSQLiteGroup (from oldURL: URL, to newURL: URL) throws {
     }
 }
 
-func migrateAudioFilesToAudioFolder () {
+private func migrateAudioFilesToAudioFolder () {
 
     let fm = FileManager.default
 

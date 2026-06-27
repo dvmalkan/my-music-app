@@ -1,5 +1,6 @@
 import SwiftUI
 import Playlist
+import MyUtilLib
 
 // Present all Playables of specified FolderPlaylist in a list view.
 struct FolderPlayablesView: View {
@@ -7,23 +8,50 @@ struct FolderPlayablesView: View {
     @State private var folderPlayables: [Playable] = []
     @State private var selectedPlayable: Playable?
     @State private var newURLs: [URL]?
+    @State private var showingImporter = false
 
     var body: some View {
-        List (selection: $selectedPlayable) {
-            ForEach (folderPlayables, id: \.self) { playable in
-                HStack {
-                    FolderPlayableRow (playable: playable, folderPlayablesView: self)
+        VStack {
+            HStack {
+                Spacer ()
+                
+                Button ("Import", systemImage: "square.and.arrow.down") {
+                    showingImporter = true
+                }
+                
+                Spacer ()
+                
+                EditButton ()
+                    .padding (.trailing)
+            } // HStack
+            
+            List (selection: $selectedPlayable) {
+                ForEach (folderPlayables, id: \.self) { playable in
+                    HStack {
+                        FolderPlayableRow (playable: playable, folderPlayablesView: self)
+                    }
+                }
+                .onDelete (perform: delete)
+            }
+            .onAppear { loadAndSort () }
+            .onReceive (NotificationCenter.default.publisher (for: .folderPlaylistChange)) { notification in
+                let folderPlaylistChangeStruct = notification.object as! FolderPlaylistChangeStruct
+                if folderPlaylistChangeStruct.folderPlaylist == self.folderPlaylist  {
+                    loadAndSort (newURLs: folderPlaylistChangeStruct.newURLs)
                 }
             }
-            .onDelete (perform: delete)
         }
-        .navigationTitle (folderPlaylist?.name ?? "No Shared Songs")
-        .toolbar { EditButton () }
-        .onAppear { loadAndSort () }
-        .onReceive (NotificationCenter.default.publisher(for: .folderPlaylistChange)) { notification in
-            let folderPlaylistChangeStruct = notification.object as! FolderPlaylistChangeStruct
-            if folderPlaylistChangeStruct.folderPlaylist == self.folderPlaylist  {
-                loadAndSort (newURLs: folderPlaylistChangeStruct.newURLs)
+        .fileImporter (
+            isPresented: $showingImporter,
+            allowedContentTypes: [.audio],
+            allowsMultipleSelection: true
+        ) { result in
+
+            switch result {
+            case .success(let urls):
+                importAudioFiles (urls)
+            case .failure(let error):
+                AppLog.error ("Import failed:\(error)")
             }
         }
     }
@@ -67,6 +95,26 @@ struct FolderPlayablesView: View {
         }
         folderPlayables.remove (atOffsets: deletedOffsets)
     }
+    
+    private func importAudioFiles (_ urls: [URL]) {
+
+        let destinationFolderURL = AppFilesAndFolders.shared.audioFolderURL
+        var newURLs: [URL] = []
+        for url in urls {
+            
+            if let newURL = FolderPlaylist.importURL (sourceURL: url, destinationFolderURL: destinationFolderURL) {
+                newURLs.append (newURL)
+            }
+        }
+        
+        if newURLs.count > 0 {
+            let playlistManager = PlaylistManager.shared ()
+            if let localPlaylist = playlistManager.localPlaylist {
+                localPlaylist.refreshOnChange (newURLs: newURLs, propagateChange: true)
+            }
+        }
+    }
+    
 } // FolderPlaylistView
 
 #Preview {

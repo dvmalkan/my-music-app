@@ -52,7 +52,7 @@ struct PlayablesView: View {
                     getImage (playlist: playablesManager.basePlaylist)
                         .resizable()
                         .frame (width: buttonIconSize, height: buttonIconSize)
-                        .padding(.leading)
+                        .padding (.leading)
                     Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
                         .foregroundColor (.primary)
                         .font (.body)
@@ -62,7 +62,7 @@ struct PlayablesView: View {
                 
                 if selectedPlaylistCanBeEdited () { // Decide whether to show the Edit toggle button or not.
                     Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
-                        .padding(.trailing)
+                        .padding (.trailing)
                         .toggleStyle (.button)
                         .onChange (of: inEditMode) {
                             withAnimation (.easeInOut) {

@@ -21,40 +21,17 @@ struct ContentView: View {
         self.playlistManager = playlistManager
         self.playablesManager = playablesManager
         self.settings = settings
-
-            /*
-             if settings.autoStart {
-            let playlist = settings.lastPlayed.playlist ?? playlistManager.allPlaylist
-            self.playablesManager.set (basePlaylist: playlist)
-            
-            var lastPlayable = settings.lastPlayed.playable
-            if nil == lastPlayable {
-                let playables = playlist.getPlayables ()
-                if nil != playables {
-                    let count = playables!.count
-                    if count > 0 {
-                        lastPlayable = playables![0]
-                    }
-                }
-            }
-            
-            // Following call forces an update of ListPlayables
-            self.playablesManager.getListPlayables (filterText: "")
-            self.playablesManager.setSelectedListPlayable (playable: lastPlayable!)
-            self.playablesManager.play (fromStart: true)
-             */
-
-            self.tabSelection = 2
+        self.tabSelection = 2
     }
     
     var body: some View {
         TabView (selection: $tabSelection) {
             PlaylistView (playlistManager: playlistManager, basePlaylist: $basePlaylist)
+                .tag (1)
                 .tabItem {
                     DynamicPlaylist.getDefaultImage ()
                     Text ("Playlists")
                 }
-                .tag (1)
                 .onChange (of: basePlaylist) {
                     if let basePlaylist {
                         playablesManager.set (basePlaylist: basePlaylist, propagateChange: true)
@@ -63,18 +40,25 @@ struct ContentView: View {
                 }
             
             PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView)
+                .tag (2)
                 .tabItem {
                     PlayableItem.getDefaultImage ()
                     Text ("Songs")
                 }
-                .tag (2)
                 .onChange (of: switchToPlaylistView) {
                     tabSelection = 1
                     switchToPlaylistView = false
                 }
             
-            SettingsView (settings: settings)
+            FolderPlayablesView (folderPlaylist: playlistManager.localPlaylist)
                 .tag (3)
+                .tabItem {
+                    Text ("Local")
+                    Image (systemName: "folder.badge.gearshape")
+                }
+
+            SettingsView (settings: settings)
+                .tag (4)
                 .tabItem {
                     Text ("Settings")
                     Image (systemName: "gear")
