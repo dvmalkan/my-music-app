@@ -58,15 +58,14 @@ struct my_music_appApp: App {
                 guard let playlist = playlist else { continue }
                 
                 let allPlaylist = playlistManager.allPlaylist
-                for item in mediaPlaylist.items {
-                    if let itemName = Playable.getSimplifiedName (name: item.title) {
-                        if let playable = allPlaylist.getPlayableFor (playableName: itemName) {
-                            // AppLog.info ("Apple Playlist: \(playlistName) - found playable for - \(itemName)")
-                            playlist.addPlayable (playable: playable)
-                            }
-                        else {
-                            // AppLog.info ("Apple Playlist: \(playlistName) - no playable for - \(itemName)")
-                        }
+                for mediaItem in mediaPlaylist.items {
+                    let playableKey = PlayableKey (mediaItem: mediaItem)
+                    if let playable = allPlaylist.getPlayableFor (playableKey: playableKey) {
+                        // AppLog.info ("Apple Playlist: \(playlistName) - found playable for - \(itemName)")
+                        playlist.addPlayable (playable: playable)
+                    }
+                    else {
+                        // AppLog.info ("Apple Playlist: \(playlistName) - no playable for - \(itemName)")
                     }
                 }
             }

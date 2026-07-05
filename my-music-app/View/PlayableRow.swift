@@ -33,7 +33,7 @@ struct PlayableRow: View {
     }
 
     private func getFirstLine () -> String {
-        let baseLine = "\(listPlayable.playable.name)\(getDRMLabel (listPlayable))\(getIsLikedLabel (listPlayable))"
+        let baseLine = "\(listPlayable.playable.playableItem.getTitle ())\(getDRMLabel (listPlayable))\(getIsLikedLabel (listPlayable))"
         guard let secondaryValue = listPlayable.groupByPropertySecondaryValue else {
             return baseLine
         }

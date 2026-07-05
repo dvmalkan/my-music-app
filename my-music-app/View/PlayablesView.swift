@@ -309,7 +309,7 @@ struct PlayablesView: View {
                     Spacer ()
                     
                     if let selectedListPlayable = playablesManager.selectedListPlayable {
-                        Text ("\(selectedListPlayable.playable.name)")
+                        Text (selectedListPlayable.playable.playableItem.getTitle ())
                             .transition (.opacity)
                             .id ("selected-\(selectedListPlayable.playable.id)")
                             .padding (.leading)

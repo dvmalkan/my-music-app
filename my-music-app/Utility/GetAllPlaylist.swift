@@ -46,57 +46,61 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
     
     MPMediaLibrary.requestAuthorization (authorizationHandler)
 
-    let songs = MPMediaQuery.songs ()
+    let mediaSongs = MPMediaQuery.songs ()
     // A collection of MPMediaItem instances (https://developer.apple.com/documentation/mediaplayer/mpmediaitem)
-    let items = songs.items
+    let mediaItems = mediaSongs.items
     
-    guard let items else  { return playables }
+    guard let mediaItems else  { return playables }
 
-    AppLog.info ("Got \(items.count) songs")
+    AppLog.info ("Got \(mediaItems.count) songs")
         
     var uniqueNames = Set<String> ()
     var numDuplicates = 0
-    for item in items {
-        if item.isCloudItem {
+    for mediaItem in mediaItems {
+        if mediaItem.isCloudItem {
             // If a cloud item, it means that the item hasn't been downloaded.
             // For now we do not support streaming, even though it should just work
             continue
         }
         
-        let mediaType = item.mediaType
-        if var name = Playable.getSimplifiedName (name: item.title) {
+        if let title = Playable.getSimplifiedTitle (title: mediaItem.title) {
+            let mediaType = mediaItem.mediaType
             if (mediaType != MPMediaType.music) {
                 // Can use anyAudio too .. for now we do not support podcasts, etc.
-                AppLog.info ("Did not load item of mediaType: \(mediaType) for \(name)")
+                AppLog.info ("Did not load item of mediaType: \(mediaType) for \(title)")
                 continue
             }
             
-            if !loadDuplicatePlayables && uniqueNames.contains (name) {
+            // TBD: Consider to check duplicates based on hash-code
+            if !loadDuplicatePlayables && uniqueNames.contains (title) {
                 numDuplicates += 1
                 continue
             }
             var playableItem: PlayableItem?
             
 #if os(macOS)
-            playableItem = MediaAudioPlayableItem (name:name, mediaItem: item, playlistDb: playlistDb)
+            let playableKey = PlayableKey (primaryID: title, itemType: USER_ITEM_TYPE)
+            playableItem = MediaAudioPlayableItem (playableKey:playableKey, mediaItem: item, playlistDb: playlistDb)
+                
 #else
-            let isDRM = MediaControllerPlayableItem.isDRM (mediaItem: item)
+            let playableKey = PlayableKey (mediaItem: mediaItem)
+            let isDRM = MediaControllerPlayableItem.isDRM (mediaItem: mediaItem)
             if isDRM {
                 if loadAppleMusic {
-                    playableItem = MediaControllerPlayableItem (name:name, itemType: APPLE_MUSIC_ITEM_TYPE, mediaItem: item, playlistDb: playlistDb)
+                    playableItem = MediaControllerPlayableItem (playableKey: playableKey,mediaItem: mediaItem, playlistDb: playlistDb)
                     // AppLog.info ("Created MediaControllerPlayableItem: \(name)")
                 } else {
-                    AppLog.info ("Did not load item with DRM: \(name)")
+                    AppLog.info ("Did not load item with DRM: \(title)")
                 }
             } else {
-                playableItem = MediaAudioPlayableItem (name:name, itemType: USER_ITEM_TYPE, mediaItem: item, playlistDb: playlistDb)
+                playableItem = MediaAudioPlayableItem (playableKey:playableKey, mediaItem: mediaItem, playlistDb: playlistDb)
                 // AppLog.info ("Created MediaAudioPlayableItem: \(name)")
             }
 #endif
             if let playableItem {
                 let playable = Playable (playableItem: playableItem)
                 playables.append (playable)
-                uniqueNames.insert (name)
+                uniqueNames.insert (title)
             }
         }
         else {

@@ -56,9 +56,9 @@ struct FolderPlayablesView: View {
         }
     }
     
-    func getDisplayName (playable: Playable) -> String {
-        guard let fileURL = playable.playableItem.url else { return playable.name }
-        guard let newURLs else { return playable.name }
+    func getDisplayTitle (playable: Playable) -> String {
+        guard let fileURL = playable.playableItem.url else { return playable.playableItem.getTitle () }
+        guard let newURLs else { return playable.playableItem.getTitle () }
         
         let fileName = fileURL.deletingPathExtension ().lastPathComponent
 
@@ -69,7 +69,7 @@ struct FolderPlayablesView: View {
                 prefix = "**new** "
             }
         }
-        return prefix + playable.name
+        return prefix + playable.playableItem.getTitle ()
     }
     
     private func loadAndSort (newURLs: [URL]? = nil) {
@@ -78,8 +78,8 @@ struct FolderPlayablesView: View {
         
         // Sort by name (case-insensitive)
         folderPlayables = playables.sorted { lhs, rhs in
-            let lhsName = getDisplayName (playable: lhs)
-            let rhsName = getDisplayName (playable: rhs)
+            let lhsName = getDisplayTitle (playable: lhs)
+            let rhsName = getDisplayTitle (playable: rhs)
             return lhsName.localizedCaseInsensitiveCompare (rhsName) == .orderedAscending
         }
     }

@@ -20,8 +20,8 @@ struct FolderPlayableRow: View {
     }
     
     private func getFirstLine () -> String {
-        guard let folderPlayablesView else { return playable.name }
-        return folderPlayablesView.getDisplayName (playable: playable)
+        guard let folderPlayablesView else { return playable.playableItem.getTitle () }
+        return folderPlayablesView.getDisplayTitle (playable: playable)
     }
     
     private func getSecondLine () -> String {
