@@ -106,8 +106,25 @@ struct my_music_appApp: App {
         
         let playlistDb = PlaylistDb.initShared (dbURL: dbURL)
         
+        do {
+            try playlistDb.openOrCreate ()
+        }
+        catch {
+            let message = "Failed to open app database: \(error)"
+            AppLog.error (message)
+            fatalError (message)
+        }
+
         let allPlaylist = getAllPlaylist (playlistDb: playlistDb, settings: settings)
-        
+        do {
+            try playlistDb.completeUpgradeToVersion5 (allPlaylist: allPlaylist)
+        }
+        catch {
+            let message = "Failed to upgrade Primary Key for Playables in app database: \(error)"
+            AppLog.error (message)
+            fatalError (message)
+        }
+
         let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
         let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
         
@@ -122,7 +139,8 @@ struct my_music_appApp: App {
                     try playlistManager.clearDeletedAppleMusicPlaylists ()
                 }
                 catch {
-                    AppLog.error("Failed to clear deleted Apple Music playlists: \(error)")
+                    AppLog.error ("Failed to clear deleted Apple Music playlists: \(error)")
+                    // okay to continue and not raise fatal error.
                 }
             }
         }
