@@ -15,7 +15,7 @@ struct FolderPlayablesView: View {
             HStack {
                 Spacer ()
                 
-                Button ("Import", systemImage: "square.and.arrow.down") {
+                Button ("Import Songs", systemImage: "square.and.arrow.down") {
                     showingImporter = true
                 }
                 
