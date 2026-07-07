@@ -61,9 +61,16 @@ struct SettingsView: View {
                             }
                             minimumValueLabel: { Text ("") }
                             maximumValueLabel: { Text (formatBoost (eqBassBoost)) }
-                                .onChange (of: eqBassBoost) {
-                                    settings.set (eqBassBoost: eqBassBoost, propagateChange: true)
-                                }
+                            Button ("Reset", systemImage: "arrow.counterclockwise") {
+                                AppLog.info ("Bass Boost Reset")
+                                eqBassBoost = 0.0
+                            }
+                            .labelStyle (.iconOnly)
+                            .disabled (eqBassBoost == 0.0)
+                            
+                            .onChange (of: eqBassBoost) {
+                                settings.set (eqBassBoost: eqBassBoost, propagateChange: true)
+                            }
                         }
                         HStack {
                             Text("Vocal Boost")
@@ -71,9 +78,16 @@ struct SettingsView: View {
                             }
                             minimumValueLabel: { Text ("") }
                             maximumValueLabel: { Text (formatBoost (eqVocalBoost)) }
-                                .onChange (of: eqVocalBoost) {
-                                    settings.set (eqVocalBoost: eqVocalBoost, propagateChange: true)
-                                }
+                            Button ("Reset", systemImage: "arrow.counterclockwise") {
+                                AppLog.info ("Vocal Boost Reset")
+                                eqVocalBoost = 0.0
+                            }
+                            .labelStyle (.iconOnly)
+                            .disabled (eqVocalBoost == 0.0)
+                            
+                            .onChange (of: eqVocalBoost) {
+                                settings.set (eqVocalBoost: eqVocalBoost, propagateChange: true)
+                            }
                         }
                         HStack {
                             Text("Treble Boost")
@@ -81,18 +95,26 @@ struct SettingsView: View {
                             }
                             minimumValueLabel: { Text ("") }
                             maximumValueLabel: { Text (formatBoost (eqTrebleBoost)) }
-                                .onChange (of: eqTrebleBoost) {
-                                    settings.set (eqTrebleBoost: eqTrebleBoost, propagateChange: true)
-                                }
+                            Button ("Reset", systemImage: "arrow.counterclockwise") {
+                                AppLog.info ("Treble Boost Reset")
+                                eqTrebleBoost = 0.0
+                            }
+                            .labelStyle (.iconOnly)
+                            .disabled (eqTrebleBoost == 0.0)
+                            
+                            .onChange (of: eqTrebleBoost) {
+                                settings.set (eqTrebleBoost: eqTrebleBoost, propagateChange: true)
+                            }
                         }
-                    }
+                    } // VStack
+                    .buttonStyle (.borderless)
                     
                     VStack {
                         SpeakerTypePicker (speakerTypeModel: settings.speakerTypeModel, currentSpeakerTypeString: $currentSpeakerTypeString)
                             .onChange (of: currentSpeakerTypeString) {
                                 settings.set (currentSpeakerTypeString: currentSpeakerTypeString, propagateChange: true)
                             }
-                    }
+                    } // VStack
                     
                     VStack {
                         HStack {
@@ -106,7 +128,7 @@ struct SettingsView: View {
                             }
                             .buttonStyle(.bordered)
                         }
-                    }
+                    } // VStack
                 } header: {
                     Text ("Audio Controls for non-DRM songs")
                 } footer: {
@@ -115,11 +137,11 @@ struct SettingsView: View {
                 
                 Section {
                     VStack {
-                        Toggle ("Play History Ordering", isOn: $prioritizePlayHistory)
+                        Toggle ("Play History", isOn: $prioritizePlayHistory)
                             .onChange (of: prioritizePlayHistory) {
                                 settings.set (prioritizePlayHistory: prioritizePlayHistory)
                             }
-                        Toggle ("Like/Dislike Ordering", isOn: $prioritizeLikeDislike)
+                        Toggle ("Like/Dislike", isOn: $prioritizeLikeDislike)
                             .onChange (of: prioritizeLikeDislike) {
                                 settings.set (prioritizeLikeDislike: prioritizeLikeDislike)
                             }
