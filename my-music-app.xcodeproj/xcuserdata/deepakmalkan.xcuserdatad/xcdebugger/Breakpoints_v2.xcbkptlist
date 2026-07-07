@@ -18,36 +18,6 @@
             endingLineNumber = "105"
             landmarkName = "importAudioFiles(_:)"
             landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "6A289AC1-330F-4626-8652-D0013F677DEF - 1f8235a6ddc5f043"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "YoPlay.FolderPlayablesView.importAudioFiles(Swift.Array&lt;Foundation.URL&gt;) -&gt; ()"
-                  moduleName = "YoPlay.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/deepakmalkan/source/iOS/my-music-app/my-music-app/View/FolderPlayablesView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "105"
-                  endingLineNumber = "105">
-               </Location>
-               <Location
-                  uuid = "6A289AC1-330F-4626-8652-D0013F677DEF - 1f8235a6ddc5f043"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "YoPlay.FolderPlayablesView.importAudioFiles(Swift.Array&lt;Foundation.URL&gt;) -&gt; ()"
-                  moduleName = "YoPlay.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/deepakmalkan/source/iOS/my-music-app/my-music-app/View/FolderPlayablesView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "105"
-                  endingLineNumber = "105">
-               </Location>
-            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy

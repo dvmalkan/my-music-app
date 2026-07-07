@@ -17,6 +17,8 @@ struct PlayablesView: View {
     
     @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
+    
+    @State private var currentGroupByString: String
 
     @State private var creatingDynamicPlaylist = false
     @FocusState private var newDynamicPlaylistTextfieldFocused: Bool
@@ -38,6 +40,8 @@ struct PlayablesView: View {
         self.settings = settings
         
         self._switchToPlaylistView = switchToPlaylistView
+        
+        self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
 
         self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
     }
@@ -45,33 +49,38 @@ struct PlayablesView: View {
     var body: some View {
         // let _ = Self._printChanges ()
         VStack {    // Overall VStack
-            HStack {
-                Button (action: { // Playlist
-                    self.switchToPlaylistView = true
-                }) {
-                    getImage (playlist: playablesManager.basePlaylist)
-                        .resizable()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
-                        .padding (.leading)
-                    Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
-                        .foregroundColor (.primary)
-                        .font (.body)
-                }
-                
-                Spacer ()
-                
-                if selectedPlaylistCanBeEdited () { // Decide whether to show the Edit toggle button or not.
+            ZStack {
+                HStack {
+                    Button (action: { // Playlist
+                        self.switchToPlaylistView = true
+                    }) {
+                        getImage (playlist: playablesManager.basePlaylist)
+                            .resizable()
+                            .frame (width: buttonIconSize, height: buttonIconSize)
+                            .padding (.leading)
+                        Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
+                            .foregroundColor (.primary)
+                            .font (.body)
+                    }
+                    
+                    Spacer ()
+                    
                     Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
                         .padding (.trailing)
                         .toggleStyle (.button)
+                        .disabled (!selectedPlaylistCanBeEdited ())
                         .onChange (of: inEditMode) {
                             withAnimation (.easeInOut) {
                                 setEditModeData ()
                             }
                         }
                         .padding (.trailing)
-                }
-            } // HStack
+                } // HStack
+                GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
+                    .onChange (of: currentGroupByString) {
+                        settings.set (currentGroupByString: currentGroupByString, propagateChange: true)
+                    }
+            } // ZStack
             
             HStack {
                 Spacer ()

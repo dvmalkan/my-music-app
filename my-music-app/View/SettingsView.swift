@@ -15,7 +15,6 @@ struct SettingsView: View {
     }
 
     @State var settings: PlaylistSettings
-    @State var currentGroupByString: String
     @State var currentAudioLocationString: String
     @State var currentSpeakerTypeString: String
     @State var sortShuffleFactor: Double
@@ -32,7 +31,6 @@ struct SettingsView: View {
 
     init (settings: PlaylistSettings) {
         self.settings = settings
-        self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
         self.currentAudioLocationString = settings.audioLocationModel.currentAudioLocation.rawValue
         self.currentSpeakerTypeString = settings.speakerTypeModel.currentSpeakerType.rawValue
         self.sortShuffleFactor = settings.sortShuffleFactor
@@ -116,13 +114,6 @@ struct SettingsView: View {
                 }
                 
                 Section {
-                    VStack (alignment: .leading) {
-                        GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
-                            .onChange (of: currentGroupByString) {
-                                settings.set (currentGroupByString: currentGroupByString, propagateChange: true)
-                            }
-                    }
-                    
                     VStack {
                         Toggle ("Play History Ordering", isOn: $prioritizePlayHistory)
                             .onChange (of: prioritizePlayHistory) {
@@ -148,9 +139,9 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text ("Songs Control")
+                    Text ("Songs Ordering")
                 } footer: {
-                    Text ("Choose how Songs are grouped and ordered.")
+                    Text ("Choose how Songs are ordered.")
                 }
                 
                 if settings.hasAppleMusicSubscription {
