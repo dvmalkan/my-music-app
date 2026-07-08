@@ -1,15 +1,24 @@
 import SwiftUI
 import Playlist
+import SetExpression
 import MyUtilLib
 
 // Present all Playables of specified FolderPlaylist in a list view.
 struct FolderPlayablesView: View {
     let folderPlaylist: FolderPlaylist?     // Is optional in the case when there are no shared songs
+    @State private var textFieldFilterText: String = ""
+    @State private var filterText: String = ""
     @State private var folderPlayables: [Playable] = []
     @State private var selectedPlayable: Playable?
     @State private var newURLs: [URL]?
     @State private var showingImporter = false
+    private let updateFilterTextDebouncer: Debouncer
 
+    init (folderPlaylist: FolderPlaylist?) {
+        self.folderPlaylist = folderPlaylist
+        self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
+    }
+    
     var body: some View {
         VStack {
             HStack {
@@ -23,6 +32,26 @@ struct FolderPlayablesView: View {
                 
                 EditButton ()
                     .padding (.trailing)
+            } // HStack
+            
+            HStack {
+                Spacer ()
+                TextField ("", text:$textFieldFilterText, prompt: Text("Find"))
+                    .padding ()
+#if os(iOS)
+                    .textInputAutocapitalization (.never)
+#endif
+                    .disableAutocorrection (true)
+                    .border (.blue, width: 1)
+                    .clipShape (RoundedRectangle (cornerRadius: 12))
+                    .clearableText ($textFieldFilterText)
+                    .onChange (of: textFieldFilterText) {
+                        updateFilterTextDebouncer.renewInterval ()
+                        updateFilterTextDebouncer.handler = {
+                            self.updateFilterTextDebounced (filterText: textFieldFilterText)
+                        }
+                    }
+                Spacer ()
             } // HStack
             
             List (selection: $selectedPlayable) {
@@ -73,14 +102,24 @@ struct FolderPlayablesView: View {
     }
     
     private func loadAndSort (newURLs: [URL]? = nil) {
-        let playables = folderPlaylist?.getPlayables () ?? []
         self.newURLs = newURLs
         
-        // Sort by name (case-insensitive)
-        folderPlayables = playables.sorted { lhs, rhs in
-            let lhsName = getDisplayTitle (playable: lhs)
-            let rhsName = getDisplayTitle (playable: rhs)
-            return lhsName.localizedCaseInsensitiveCompare (rhsName) == .orderedAscending
+        var playables: [Playable]
+        do {
+            // Create a dynamicPlaylist to apply the filterText
+            let dynamicPlaylist = try DynamicPlaylist (name: "FolderFilterPlaylist", description: "", basePlaylist: folderPlaylist, filterExpression: filterText)
+            
+            playables = dynamicPlaylist.getPlayables () ?? []
+            
+            // Sort by name (case-insensitive)
+            folderPlayables = playables.sorted { lhs, rhs in
+                let lhsName = getDisplayTitle (playable: lhs)
+                let rhsName = getDisplayTitle (playable: rhs)
+                return lhsName.localizedCaseInsensitiveCompare (rhsName) == .orderedAscending
+            }
+        }
+        catch {
+            folderPlayables = []
         }
     }
 
@@ -115,6 +154,12 @@ struct FolderPlayablesView: View {
         }
     }
     
+    private func updateFilterTextDebounced (filterText: String) {
+        self.filterText = filterText
+        loadAndSort ()
+    }
+    
+
 } // FolderPlaylistView
 
 #Preview {

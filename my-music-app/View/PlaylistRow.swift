@@ -61,7 +61,7 @@ struct PlaylistRow : View {
         HStack {
             if !inEditMode || !playlistManager.canBeDeleted (playlist: playlist) {
                 getImage (playlist: playlist)
-                    .resizable()
+                    .resizable ()
                     .frame (width: buttonIconSize, height: buttonIconSize)
             } else {
                 // Simulate Delete button. An Image with .onTapGesture.
