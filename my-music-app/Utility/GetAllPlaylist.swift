@@ -63,7 +63,7 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
             continue
         }
         
-        if let title = Playable.getSimplifiedTitle (title: mediaItem.title) {
+        if let title = mediaItem.title {
             let mediaType = mediaItem.mediaType
             if (mediaType != MPMediaType.music) {
                 // Can use anyAudio too .. for now we do not support podcasts, etc.

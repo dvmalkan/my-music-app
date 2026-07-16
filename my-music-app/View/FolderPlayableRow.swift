@@ -8,26 +8,17 @@ import SwiftUI
 import Playlist
 
 struct FolderPlayableRow: View {
-    private let folderPlayablesView: FolderPlayablesView?
     private let playable: Playable
+    private let firstLine: String
+    private let secondLine: String
 
     private let imageSize = 30.0
     private let imageSizeSmall = 20.0
 
-    init (playable: Playable, folderPlayablesView: FolderPlayablesView? = nil) {
+    init (playable: Playable, firstLine: String, secondLine: String) {
         self.playable = playable
-        self.folderPlayablesView = folderPlayablesView
-    }
-    
-    private func getFirstLine () -> String {
-        guard let folderPlayablesView else { return playable.playableItem.getTitle () }
-        return folderPlayablesView.getDisplayTitle (playable: playable)
-    }
-    
-    private func getSecondLine () -> String {
-        guard let fileURL = playable.playableItem.url else { return "" }
-        let fileName = fileURL.deletingPathExtension ().lastPathComponent
-        return fileName
+        self.firstLine = firstLine
+        self.secondLine = secondLine
     }
     
     var body: some View {
@@ -38,10 +29,10 @@ struct FolderPlayableRow: View {
                 .frame (width: imageSize, height: imageSize)
                 .aspectRatio (contentMode: .fit)
             VStack (alignment: .leading, spacing: 3) {
-                Text (getFirstLine ())
+                Text (firstLine)
                     .foregroundColor (.primary)
                     .font (.body)
-                Text (getSecondLine ())
+                Text (secondLine)
                     .foregroundColor (.secondary)
                     .font (Font.custom ("OpenSans-Bold", size: 15))
             } // VStack
@@ -52,7 +43,10 @@ struct FolderPlayableRow: View {
 #Preview {
     let allPlaylist = getAllPlaylist ()
     let playable = allPlaylist.getPlayables ()![0]
-    FolderPlayableRow (playable: playable)
+    
+    let fileURL = playable.playableItem.url
+    let fileName = fileURL?.deletingPathExtension ().lastPathComponent ?? ""
+    FolderPlayableRow (playable: playable, firstLine: playable.playableItem.getTitle (), secondLine: fileName)
 }
 
 

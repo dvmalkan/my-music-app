@@ -63,10 +63,10 @@ struct ContentView: View {
                     Text ("Settings")
                     Image (systemName: "gear")
                 }
-        }
+        } // TabView
         // .tabViewStyle (.page (indexDisplayMode: .never))
     }
-}
+} // ContentView
 
 #Preview {
     let settings = PlaylistSettings.shared ()

@@ -44,6 +44,7 @@ struct PlaylistRow : View {
     @State private var alertMessage = ""
 
     private let buttonIconSize = 30.0
+    private let smallButtonIconSize = 20.0
 
     init (playlistManager: PlaylistManager, playlist: Playlist, inEditMode: Bool) {
         self.playlistManager = playlistManager
@@ -70,8 +71,8 @@ struct PlaylistRow : View {
                 // https://stackoverflow.com/questions/56561064/swiftui-multiple-buttons-in-a-list-row
                 Image (systemName: "minus.circle.fill")
                     .resizable ()
-                    .frame (width: buttonIconSize, height: buttonIconSize)
-                    .foregroundColor(.red)
+                    .frame (width: smallButtonIconSize, height: smallButtonIconSize)
+                    .foregroundColor (.red)
                     .onTapGesture {
                         confirmDelete = true
                     }

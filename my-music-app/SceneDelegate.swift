@@ -23,28 +23,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func importAllURLs (urlContexts: Set<UIOpenURLContext>) {
-        AppLog.info("openURLContexts count: \(urlContexts.count)")
-        urlContexts.forEach { AppLog.info("Context URL: \($0.url)") }
+        AppLog.info ("openURLContexts count: \(urlContexts.count)")
+        urlContexts.forEach { AppLog.info ("Context URL: \($0.url)") }
         
-        let destinationFolderURL = AppFilesAndFolders.shared.audioFolderURL
+        let playlistManager = PlaylistManager.shared ()
+        guard let localFolderPlaylist = playlistManager.localPlaylist else { return }
         
-        var newURLs: [URL] = []
         for context in urlContexts {
             let sourceURL = context.url
             AppLog.info ("Received shared file: \(sourceURL)")
             
-            if let newURL = FolderPlaylist.importURL (sourceURL: sourceURL, destinationFolderURL: destinationFolderURL) {
-                newURLs.append (newURL)
-            }
-        }
-        
-        if newURLs.count > 0 {
-            let playlistManager = PlaylistManager.shared ()
-            if let localPlaylist = playlistManager.localPlaylist {
-                localPlaylist.refreshOnChange (newURLs: newURLs, propagateChange: true)
-            }
+            localFolderPlaylist.importURL (sourceURL: sourceURL, propagateChange: true)
         }
     }
+    
 } // SceneDelegate
 
 

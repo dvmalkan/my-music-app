@@ -3,20 +3,32 @@ import Playlist
 import SetExpression
 import MyUtilLib
 
+fileprivate enum SortOrder: String, CaseIterable {
+    case name = "Name"
+    case createdDate = "Created Date"
+}
+
 // Present all Playables of specified FolderPlaylist in a list view.
 struct FolderPlayablesView: View {
     let folderPlaylist: FolderPlaylist?     // Is optional in the case when there are no shared songs
     @State private var textFieldFilterText: String = ""
     @State private var filterText: String = ""
     @State private var folderPlayables: [Playable] = []
-    @State private var selectedPlayable: Playable?
-    @State private var newURLs: [URL]?
+    @State private var newURLs: [URL]
     @State private var showingImporter = false
     private let updateFilterTextDebouncer: Debouncer
-
+    
+    @State private var inSelectMode = false
+    @State private var selectedIDs = Set<Playable.ID>() // Used when inSelectMode is true
+    @State private var selectedPlayable: Playable?      // Used when inSelectMode is false
+    
+    @State private var sortOrder: SortOrder = .name
+    @State private var sortAscending: Bool = true
+    
     init (folderPlaylist: FolderPlaylist?) {
         self.folderPlaylist = folderPlaylist
         self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
+        self.newURLs = []
     }
     
     var body: some View {
@@ -27,11 +39,43 @@ struct FolderPlayablesView: View {
                 Button ("Import Songs", systemImage: "square.and.arrow.down") {
                     showingImporter = true
                 }
+                .disabled (inSelectMode)
                 
                 Spacer ()
                 
-                EditButton ()
-                    .padding (.trailing)
+                Toggle (inSelectMode ? "Done" : "Select", isOn: Binding (
+                    get: { inSelectMode },
+                    set: { newValue in
+                        withAnimation (.easeInOut) {
+                            inSelectMode = newValue
+                        }
+                    }
+                ))
+                .toggleStyle (.button)
+                
+                Menu {
+                    Picker ("Sort By", selection: $sortOrder) {
+                        Text ("Name").tag(SortOrder.name)
+                        Text ("Created").tag(SortOrder.createdDate)
+                    }
+                    
+                    Divider()
+                    
+                    Picker ("Order", selection: $sortAscending) {
+                        Text ("Ascending").tag(true)
+                        Text ("Descending").tag(false)
+                    }
+                } label: {
+                    Image (systemName: "arrow.up.arrow.down.circle")
+                        .font (.title2)
+                }
+                .padding (.trailing)
+                .onChange (of: sortOrder) {
+                    filterAndSort ()
+                }
+                .onChange (of: sortAscending) {
+                    filterAndSort ()
+                }
             } // HStack
             
             HStack {
@@ -54,28 +98,78 @@ struct FolderPlayablesView: View {
                 Spacer ()
             } // HStack
             
-            List (selection: $selectedPlayable) {
-                ForEach (folderPlayables, id: \.self) { playable in
+            if inSelectMode {
+                List (folderPlayables) { playable in
                     HStack {
-                        FolderPlayableRow (playable: playable, folderPlayablesView: self)
+                        Button {
+                            toggleSelection (playable.id)
+                        } label: {
+                            Image (systemName: selectedIDs.contains (playable.id) ? "checkmark.circle.fill" : "circle")
+                        }
+                        .buttonStyle (.plain)
+                        
+                        FolderPlayableRow (playable: playable, firstLine: playable.getDisplayTitle (newURLs: self.newURLs), secondLine: playable.getSecondLine (sortOrder: sortOrder))
+                    } // HStack
+                    .contentShape (Rectangle ())
+                    .onTapGesture {
+                        toggleSelection (playable.id)
                     }
                 }
-                .onDelete (perform: delete)
+                .onAppear { filterAndSort () }
             }
-            .onAppear { loadAndSort () }
-            .onReceive (NotificationCenter.default.publisher (for: .folderPlaylistChange)) { notification in
-                let folderPlaylistChangeStruct = notification.object as! FolderPlaylistChangeStruct
-                if folderPlaylistChangeStruct.folderPlaylist == self.folderPlaylist  {
-                    loadAndSort (newURLs: folderPlaylistChangeStruct.newURLs)
+            else {  // Not inSelectMode
+                List (selection: $selectedPlayable) {
+                    ForEach (folderPlayables, id: \.self) { playable in
+                        HStack {
+                            FolderPlayableRow (playable: playable, firstLine: playable.getDisplayTitle (newURLs: self.newURLs), secondLine: playable.getSecondLine (sortOrder: sortOrder))
+                        } // HStack
+                    }
+                    .onDelete (perform: deleteSingle)
+                } // List
+                .onAppear { filterAndSort () }
+                .onReceive (NotificationCenter.default.publisher (for: .folderPlaylistChange)) { notification in
+                    if let folderPlaylistChangeStruct = notification.object as? FolderPlaylistChangeStruct {
+                        if folderPlaylistChangeStruct.folderPlaylist == self.folderPlaylist  {
+                            let newURL = folderPlaylistChangeStruct.newURL
+                            self.newURLs.append (newURL)
+                        }
+                    }
+                    filterAndSort ()
+                } // .onReceive
+            }
+        } // VStack
+        
+        // Prefer safeAreaInset(edge: .bottom) putting the following buttons in a VStack because:
+        //  * The list automatically resizes above the bar,
+        //  * It behaves correctly with the keyboard,
+        //  * It matches Apple's design for bottom toolbars.
+        .safeAreaInset (edge: .bottom) {
+            if inSelectMode {
+                HStack {
+                    
+                    Button("Delete") {
+                        // deleteSelected()
+                    }
+                    .disabled (selectedIDs.isEmpty)
+                    
+                    Spacer()
+                    
+                    Button("Export") {
+                    }
+                    .disabled (selectedIDs.isEmpty)
+                    
+                    Spacer()
                 }
+                .padding ()
+                .background (.bar)
             }
-        }
+        } // SafeAreaInset
         .fileImporter (
             isPresented: $showingImporter,
             allowedContentTypes: [.audio],
             allowsMultipleSelection: true
         ) { result in
-
+            
             switch result {
             case .success(let urls):
                 importAudioFiles (urls)
@@ -85,25 +179,15 @@ struct FolderPlayablesView: View {
         }
     }
     
-    func getDisplayTitle (playable: Playable) -> String {
-        guard let fileURL = playable.playableItem.url else { return playable.playableItem.getTitle () }
-        guard let newURLs else { return playable.playableItem.getTitle () }
-        
-        let fileName = fileURL.deletingPathExtension ().lastPathComponent
-
-        var prefix = ""
-        for newURL in newURLs {
-            let newURLName = newURL.deletingPathExtension ().lastPathComponent
-            if newURLName == fileName {
-                prefix = "**new** "
-            }
+    private func toggleSelection (_ id: Playable.ID) {
+        if selectedIDs.contains(id) {
+            selectedIDs.remove (id)
+        } else {
+            selectedIDs.insert (id)
         }
-        return prefix + playable.playableItem.getTitle ()
     }
     
-    private func loadAndSort (newURLs: [URL]? = nil) {
-        self.newURLs = newURLs
-        
+    private func filterAndSort () {
         var playables: [Playable]
         do {
             // Create a dynamicPlaylist to apply the filterText
@@ -113,54 +197,117 @@ struct FolderPlayablesView: View {
             
             // Sort by name (case-insensitive)
             folderPlayables = playables.sorted { lhs, rhs in
-                let lhsName = getDisplayTitle (playable: lhs)
-                let rhsName = getDisplayTitle (playable: rhs)
-                return lhsName.localizedCaseInsensitiveCompare (rhsName) == .orderedAscending
-            }
+                var lhsString: String?
+                var rhsString: String?
+                switch sortOrder {
+                case .name:
+                    lhsString = lhs.playableItem.getTitle ()
+                    rhsString = rhs.playableItem.getTitle ()
+                case .createdDate:
+                    lhsString = lhs.playableItem.getProperty (property: .CreateTime)
+                    rhsString = rhs.playableItem.getProperty (property: .CreateTime)
+                }
+                var comparisonResult: ComparisonResult
+                if let lhsString {
+                    if let rhsString {
+                        comparisonResult = lhsString.localizedCaseInsensitiveCompare (rhsString)
+                    } else {
+                        comparisonResult = .orderedAscending
+                    }
+                } else {
+                    if rhsString != nil {
+                        comparisonResult = .orderedDescending
+                    } else {
+                        comparisonResult = .orderedSame
+                    }
+                }
+                return sortAscending ? comparisonResult == .orderedAscending : comparisonResult == .orderedDescending
+            } // Completion
         }
         catch {
             folderPlayables = []
         }
     }
 
-    private func delete (at offsets: IndexSet) {
+    // Even though 'offsets' is an IndexSet, we expect to get only one element in the set to delete.
+    // Thus, the name of the function is deleteSingle.
+    private func deleteSingle (at offsets: IndexSet) {
         guard let folderPlaylist else { return }
         var deletedOffsets = IndexSet ()
         for index in offsets {
             let playable = folderPlayables[index]
-            if folderPlaylist.delete (playable: playable) {
+            if folderPlaylist.delete (playableKey: playable.key, propagateChange: true) {
                 deletedOffsets.insert (index)
             }
         }
-        folderPlayables.remove (atOffsets: deletedOffsets)
     }
     
     private func importAudioFiles (_ urls: [URL]) {
 
-        let destinationFolderURL = AppFilesAndFolders.shared.audioFolderURL
-        var newURLs: [URL] = []
-        for url in urls {
-            
-            if let newURL = FolderPlaylist.importURL (sourceURL: url, destinationFolderURL: destinationFolderURL) {
-                newURLs.append (newURL)
-            }
-        }
+        let playlistManager = PlaylistManager.shared ()
+        guard let localFolderPlaylist = playlistManager.localPlaylist else { return }
         
-        if newURLs.count > 0 {
-            let playlistManager = PlaylistManager.shared ()
-            if let localPlaylist = playlistManager.localPlaylist {
-                localPlaylist.refreshOnChange (newURLs: newURLs, propagateChange: true)
-            }
+        for url in urls {
+            localFolderPlaylist.importURL (sourceURL: url, propagateChange: true)
         }
     }
     
     private func updateFilterTextDebounced (filterText: String) {
         self.filterText = filterText
-        loadAndSort ()
+        filterAndSort ()
     }
     
 
 } // FolderPlaylistView
+
+// Extension functions on Playable - used only in context of FolderPlayablesView.
+extension Playable {
+
+    fileprivate func getDisplayTitle (newURLs: [URL]?) -> String {
+        guard let fileURL = self.playableItem.url else { return self.playableItem.getTitle () }
+        guard let newURLs else { return self.playableItem.getTitle () }
+        
+        let fileName = fileURL.deletingPathExtension ().lastPathComponent
+
+        var suffix = ""
+        for newURL in newURLs {
+            let newURLName = newURL.deletingPathExtension ().lastPathComponent
+            if newURLName == fileName {
+                suffix = "✨"
+            }
+        }
+        return self.playableItem.getTitle () + suffix
+    }
+    
+    fileprivate func getSecondLine (sortOrder: SortOrder) -> String {
+        switch sortOrder {
+        case .name:
+            guard let fileURL = self.playableItem.url else { return "" }
+            let fileName = fileURL.deletingPathExtension ().lastPathComponent
+            return fileName
+        case .createdDate:
+            guard let dateProperty = self.playableItem.getProperty (property: .CreateTime) else { return "" }
+            
+            let isoFormatter = ISO8601DateFormatter()
+
+            if let date = isoFormatter.date (from: dateProperty) {
+                let displayString = date.formatted (
+                    .dateTime
+                        .year ()
+                        .month (.abbreviated)
+                        .day ()
+                        .hour ()
+                        .minute ()
+                )
+
+                return displayString
+            }
+            // Return original dateProperty string, if the formatting fails.
+            return dateProperty
+        }
+    }
+    
+} // Playable
 
 #Preview {
     Text("FolderPlaylistView Preview")
