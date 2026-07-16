@@ -131,7 +131,9 @@ struct FolderPlayablesView: View {
                     if let folderPlaylistChangeStruct = notification.object as? FolderPlaylistChangeStruct {
                         if folderPlaylistChangeStruct.folderPlaylist == self.folderPlaylist  {
                             let newURL = folderPlaylistChangeStruct.newURL
-                            self.newURLs.append (newURL)
+                            if !self.newURLs.contains (newURL) {
+                                self.newURLs.append (newURL)
+                            }
                         }
                     }
                     filterAndSort ()
