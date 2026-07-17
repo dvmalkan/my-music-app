@@ -6,11 +6,14 @@ import MyUtilLib
 fileprivate enum SortOrder: String {
     case name = "Name"
     case createdDate = "Created Date"
+}
+
+fileprivate class SaveSettings {
 
     private static let sortOrderKey = "localFolderSortOrder"
     private static let sortAscendingKey = "localFolderSortAscending"
 
-    static var storedSortOrder: SortOrder {
+    static var sortOrder: SortOrder {
         get {
             let raw = UserDefaults.standard.string (forKey: sortOrderKey) ?? SortOrder.name.rawValue
             return SortOrder (rawValue: raw) ?? .name
@@ -20,7 +23,7 @@ fileprivate enum SortOrder: String {
         }
     }
     
-    static var storedSortAscending: Bool {
+    static var sortAscending: Bool {
         get {
             let sortAscending = UserDefaults.standard.bool (forKey: sortAscendingKey)
             return sortAscending
@@ -29,7 +32,7 @@ fileprivate enum SortOrder: String {
             UserDefaults.standard.set (newValue, forKey: sortAscendingKey)
         }
     }
-}
+} // SaveSettings
 
 // Present all Playables of specified FolderPlaylist in a list view.
 struct FolderPlayablesView: View {
@@ -39,8 +42,10 @@ struct FolderPlayablesView: View {
     @State private var folderPlayables: [Playable] = []
     @State private var newURLs: [URL]
     @State private var showingImporter = false
+    @State private var confirmDelete = false
     private let updateFilterTextDebouncer: Debouncer
-    
+    private let filterAndSortDebouncer: Debouncer
+
     @State private var inSelectMode = false
     @State private var selectedIDs = Set<Playable.ID>() // Used when inSelectMode is true
     @State private var selectedPlayable: Playable?      // Used when inSelectMode is false
@@ -51,10 +56,11 @@ struct FolderPlayablesView: View {
     init (folderPlaylist: FolderPlaylist?) {
         self.folderPlaylist = folderPlaylist
         self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
+        self.filterAndSortDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
         self.newURLs = []
         
-        self.sortOrder = SortOrder.storedSortOrder
-        self.sortAscending = SortOrder.storedSortAscending
+        self.sortOrder = SaveSettings.sortOrder
+        self.sortAscending = SaveSettings.sortAscending
     }
     
     var body: some View {
@@ -98,11 +104,11 @@ struct FolderPlayablesView: View {
                 .padding (.trailing)
                 .onChange (of: sortOrder) {
                     filterAndSort ()
-                    SortOrder.storedSortOrder = sortOrder
+                    SaveSettings.sortOrder = sortOrder
                 }
                 .onChange (of: sortAscending) {
                     filterAndSort ()
-                    SortOrder.storedSortAscending = sortAscending
+                    SaveSettings.sortAscending = sortAscending
                 }
             } // HStack
             
@@ -144,6 +150,9 @@ struct FolderPlayablesView: View {
                     }
                 }
                 .onAppear { filterAndSort () }
+                .onReceive (NotificationCenter.default.publisher (for: .folderPlaylistChange)) { notification in
+                    processFolderPlaylistChange (object: notification.object)
+                }
             }
             else {  // Not inSelectMode
                 List (selection: $selectedPlayable) {
@@ -156,19 +165,11 @@ struct FolderPlayablesView: View {
                 } // List
                 .onAppear { filterAndSort () }
                 .onReceive (NotificationCenter.default.publisher (for: .folderPlaylistChange)) { notification in
-                    if let folderPlaylistChangeStruct = notification.object as? FolderPlaylistChangeStruct {
-                        if folderPlaylistChangeStruct.folderPlaylist == self.folderPlaylist  {
-                            let newURL = folderPlaylistChangeStruct.newURL
-                            if !self.newURLs.contains (newURL) {
-                                self.newURLs.append (newURL)
-                            }
-                        }
-                    }
-                    filterAndSort ()
-                } // .onReceive
+                    processFolderPlaylistChange (object: notification.object)
+                }
             }
         } // VStack
-        
+
         // Prefer safeAreaInset(edge: .bottom) putting the following buttons in a VStack because:
         //  * The list automatically resizes above the bar,
         //  * It behaves correctly with the keyboard,
@@ -176,15 +177,19 @@ struct FolderPlayablesView: View {
         .safeAreaInset (edge: .bottom) {
             if inSelectMode {
                 HStack {
-                    
-                    Button("Delete") {
-                        // deleteSelected()
+                    Button ("Delete", systemImage: "trash", role: .destructive) {
+                        confirmDelete = true
                     }
-                    .disabled (selectedIDs.isEmpty)
-                    
+                    .disabled(selectedIDs.isEmpty)
+                    .confirmationDialog ("", isPresented: $confirmDelete ) {
+                        Button ("Delete Selected Songs?") {
+                            deleteSelected ()
+                        }
+                    }
+
                     Spacer()
                     
-                    Button("Export") {
+                    Button ("Export") {
                     }
                     .disabled (selectedIDs.isEmpty)
                     
@@ -192,7 +197,7 @@ struct FolderPlayablesView: View {
                 }
                 .padding ()
                 .background (.bar)
-            }
+            } // HStack
         } // SafeAreaInset
         .fileImporter (
             isPresented: $showingImporter,
@@ -210,10 +215,17 @@ struct FolderPlayablesView: View {
     }
     
     private func toggleSelection (_ id: Playable.ID) {
-        if selectedIDs.contains(id) {
+        if selectedIDs.contains (id) {
             selectedIDs.remove (id)
         } else {
             selectedIDs.insert (id)
+        }
+    }
+    
+    private func scheduleFilterAndSort () {
+        filterAndSortDebouncer.renewInterval ()
+        filterAndSortDebouncer.handler = {
+            self.filterAndSort ()
         }
     }
     
@@ -259,17 +271,29 @@ struct FolderPlayablesView: View {
         }
     }
 
-    // Even though 'offsets' is an IndexSet, we expect to get only one element in the set to delete.
+    // Even though 'offsets' is an IndexSet, we get only one element in the set to delete.
     // Thus, the name of the function is deleteSingle.
     private func deleteSingle (at offsets: IndexSet) {
         guard let folderPlaylist else { return }
-        var deletedOffsets = IndexSet ()
         for index in offsets {
             let playable = folderPlayables[index]
-            if folderPlaylist.delete (playableKey: playable.key, propagateChange: true) {
-                deletedOffsets.insert (index)
+            folderPlaylist.delete (playableKey: playable.key, propagateChange: true)
+        }
+        
+        // Clear selectedPlayable - as it is no longer valid
+        self.selectedPlayable = nil
+    }
+    
+    private func deleteSelected () {
+        guard let folderPlaylist else { return }
+        for id in self.selectedIDs {
+            if let playable = folderPlayables.first (where: { $0.id == id }) {
+                folderPlaylist.delete (playableKey: playable.key, propagateChange: true)
             }
         }
+        
+        // Clear out the selectedIDs - as they are no longer valid
+        self.selectedIDs = []
     }
     
     private func importAudioFiles (_ urls: [URL]) {
@@ -287,6 +311,17 @@ struct FolderPlayablesView: View {
         filterAndSort ()
     }
     
+    private func processFolderPlaylistChange (object: Any?) {
+        if let folderPlaylistChangeStruct = object as? FolderPlaylistChangeStruct {
+            if folderPlaylistChangeStruct.folderPlaylist == self.folderPlaylist  {
+                let newURL = folderPlaylistChangeStruct.newURL
+                if !self.newURLs.contains (newURL) {
+                    self.newURLs.append (newURL)
+                }
+            }
+        }
+        scheduleFilterAndSort ()
+    }
 
 } // FolderPlaylistView
 
