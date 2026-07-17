@@ -3,9 +3,32 @@ import Playlist
 import SetExpression
 import MyUtilLib
 
-fileprivate enum SortOrder: String, CaseIterable {
+fileprivate enum SortOrder: String {
     case name = "Name"
     case createdDate = "Created Date"
+
+    private static let sortOrderKey = "localFolderSortOrder"
+    private static let sortAscendingKey = "localFolderSortAscending"
+
+    static var storedSortOrder: SortOrder {
+        get {
+            let raw = UserDefaults.standard.string (forKey: sortOrderKey) ?? SortOrder.name.rawValue
+            return SortOrder (rawValue: raw) ?? .name
+        }
+        set {
+            UserDefaults.standard.set (newValue.rawValue, forKey: sortOrderKey)
+        }
+    }
+    
+    static var storedSortAscending: Bool {
+        get {
+            let sortAscending = UserDefaults.standard.bool (forKey: sortAscendingKey)
+            return sortAscending
+        }
+        set {
+            UserDefaults.standard.set (newValue, forKey: sortAscendingKey)
+        }
+    }
 }
 
 // Present all Playables of specified FolderPlaylist in a list view.
@@ -22,13 +45,16 @@ struct FolderPlayablesView: View {
     @State private var selectedIDs = Set<Playable.ID>() // Used when inSelectMode is true
     @State private var selectedPlayable: Playable?      // Used when inSelectMode is false
     
-    @State private var sortOrder: SortOrder = .name
-    @State private var sortAscending: Bool = true
+    @State private var sortOrder: SortOrder
+    @State private var sortAscending: Bool
     
     init (folderPlaylist: FolderPlaylist?) {
         self.folderPlaylist = folderPlaylist
         self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
         self.newURLs = []
+        
+        self.sortOrder = SortOrder.storedSortOrder
+        self.sortAscending = SortOrder.storedSortAscending
     }
     
     var body: some View {
@@ -72,9 +98,11 @@ struct FolderPlayablesView: View {
                 .padding (.trailing)
                 .onChange (of: sortOrder) {
                     filterAndSort ()
+                    SortOrder.storedSortOrder = sortOrder
                 }
                 .onChange (of: sortAscending) {
                     filterAndSort ()
+                    SortOrder.storedSortAscending = sortAscending
                 }
             } // HStack
             
