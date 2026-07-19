@@ -82,7 +82,7 @@ struct GroupRow: View {
 
 #Preview {
     let playablesManager = PlayablesManager.shared ()
-    let allPlaylist = getAllPlaylist ()
+    let allPlaylist = try! getAllPlaylist ()
     let playable = allPlaylist.getPlayables ()![0]
     let listPlayable = ListPlayable (positionID: 0, playable: playable)
     GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: GroupBy.Album, filterText: "")

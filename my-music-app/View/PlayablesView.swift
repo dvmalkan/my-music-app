@@ -89,7 +89,7 @@ struct PlayablesView: View {
 #if os(iOS)
                     .textInputAutocapitalization (.never)
 #endif
-                    .disableAutocorrection (true)
+                    .autocorrectionDisabled ()
                     .border (.blue, width: 1)
                     .clipShape (RoundedRectangle (cornerRadius: 12))
                     .clearableText ($filterText)
@@ -349,7 +349,7 @@ struct PlayablesView: View {
             .padding (.top, 4)
             .background (
                 RoundedRectangle (cornerRadius: 16, style: .continuous)
-                    .fill(Color.secondary.opacity(0.12))
+                    .fill (Color.secondary.opacity(0.12))
             )
             .overlay (
                 RoundedRectangle (cornerRadius: 16, style: .continuous)

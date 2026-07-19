@@ -10,26 +10,26 @@ import SwiftUI
 public struct ClearButtonModifier: ViewModifier {
     @Binding var text: String
     
-    public func body(content: Content) -> some View {
-        ZStack(alignment: .trailing) {
+    public func body (content: Content) -> some View {
+        HStack {
             content
             if !text.isEmpty {
                 Button {
                     text = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                        .imageScale(.medium)
-                        .padding(.trailing, 8)
+                    Image (systemName: "xmark.circle.fill")
+                        .foregroundStyle (.secondary)
+                        .imageScale (.medium)
+                        .padding (.trailing, 8)
                 }
-                .accessibilityLabel("Clear text")
+                .accessibilityLabel ("Clear text")
             }
         }
     }
 }
 
 public extension View {
-    func clearableText(_ text: Binding<String>) -> some View {
-        self.modifier(ClearButtonModifier(text: text))
+    func clearableText (_ text: Binding<String>) -> some View {
+        self.modifier (ClearButtonModifier (text: text))
     }
 }

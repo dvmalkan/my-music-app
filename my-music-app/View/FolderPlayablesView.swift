@@ -1,3 +1,9 @@
+//
+//  FolderPlayablesView.swift
+//  my-music-app
+//
+//  Created by Deepak Malkan on 06/24/26.
+//
 import SwiftUI
 import Playlist
 import SetExpression
@@ -41,7 +47,11 @@ struct FolderPlayablesView: View {
     @State private var filterText: String = ""
     @State private var folderPlayables: [Playable] = []
     @State private var newURLs: [URL]
-    @State private var showingImporter = false
+    
+    @State private var showFileImporter = false
+    @State private var showURLImporter = false
+    @State private var importURLString = ""
+    
     @State private var confirmDelete = false
     private let updateFilterTextDebouncer: Debouncer
     private let filterAndSortDebouncer: Debouncer
@@ -68,11 +78,21 @@ struct FolderPlayablesView: View {
             HStack {
                 Spacer ()
                 
-                Button ("Import Songs", systemImage: "square.and.arrow.down") {
-                    showingImporter = true
+                Menu {
+                    Button ("Import from Files") {
+                        showFileImporter = true
+                    }
+                    Button("Import from URL") {
+                        importURLString = ""
+                        showURLImporter = true
+                    }
+                } label: {
+                    Text ("Import Songs")
+                    Image (systemName: "square.and.arrow.down")
+                        .font (.title2)
                 }
                 .disabled (inSelectMode)
-                
+
                 Spacer ()
                 
                 Toggle (inSelectMode ? "Done" : "Select", isOn: Binding (
@@ -199,17 +219,21 @@ struct FolderPlayablesView: View {
                 .background (.bar)
             } // HStack
         } // SafeAreaInset
-        .fileImporter (
-            isPresented: $showingImporter,
-            allowedContentTypes: [.audio],
-            allowsMultipleSelection: true
-        ) { result in
-            
+        .fileImporter (isPresented: $showFileImporter, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
             switch result {
             case .success(let urls):
-                importAudioFiles (urls)
+                Task {
+                    await importAudioFiles (urls: urls)
+                }
             case .failure(let error):
                 AppLog.error ("Import failed:\(error)")
+            }
+        } // .fileImporter
+        .sheet (isPresented: $showURLImporter) {
+            ImportURLView { url in
+                Task {
+                    await importAudioFiles (urls: [url])
+                }
             }
         }
     }
@@ -296,13 +320,13 @@ struct FolderPlayablesView: View {
         self.selectedIDs = []
     }
     
-    private func importAudioFiles (_ urls: [URL]) {
+    private func importAudioFiles (urls: [URL]) async {
 
         let playlistManager = PlaylistManager.shared ()
         guard let localFolderPlaylist = playlistManager.localPlaylist else { return }
         
         for url in urls {
-            localFolderPlaylist.importURL (sourceURL: url, propagateChange: true)
+            await localFolderPlaylist.importAudioFile (sourceURL: url, propagateChange: true)
         }
     }
     
@@ -313,7 +337,7 @@ struct FolderPlayablesView: View {
     
     private func processFolderPlaylistChange (object: Any?) {
         if let folderPlaylistChangeStruct = object as? FolderPlaylistChangeStruct {
-            if folderPlaylistChangeStruct.folderPlaylist == self.folderPlaylist  {
+            if folderPlaylistChangeStruct.folderPlaylistID == self.folderPlaylist?.id  {
                 let newURL = folderPlaylistChangeStruct.newURL
                 if !self.newURLs.contains (newURL) {
                     self.newURLs.append (newURL)
@@ -322,8 +346,9 @@ struct FolderPlayablesView: View {
         }
         scheduleFilterAndSort ()
     }
-
+    
 } // FolderPlaylistView
+
 
 // Extension functions on Playable - used only in context of FolderPlayablesView.
 extension Playable {
@@ -372,7 +397,7 @@ extension Playable {
         }
     }
     
-} // Playable
+} // Playable Extension
 
 #Preview {
     Text("FolderPlaylistView Preview")

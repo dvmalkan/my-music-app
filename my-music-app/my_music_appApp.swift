@@ -85,7 +85,7 @@ struct my_music_appApp: App {
     
     static func initialize () {
         if initialized { return }
-
+        
         let logURL = AppFilesAndFolders.shared.logFileURL
         let persistentLog = PersistentLog (fileURL: logURL)
         AppLog.shared.set (persistentLog: persistentLog)
@@ -108,51 +108,44 @@ struct my_music_appApp: App {
         
         do {
             try playlistDb.openOrCreate ()
-        }
-        catch {
-            let message = "Failed to open app database: \(error)"
-            AppLog.error (message)
-            fatalError (message)
-        }
-
-        let allPlaylist = getAllPlaylist (playlistDb: playlistDb, settings: settings)
-        do {
-            try playlistDb.completeUpgradeToVersion5 (allPlaylist: allPlaylist)
-        }
-        catch {
-            let message = "Failed to upgrade Primary Key for Playables in app database: \(error)"
-            AppLog.error (message)
-            fatalError (message)
-        }
-
-        let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
-        let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
-        
-        Task {
-            let hasAppleMusicSubscription = await checkAppleMusicSubscription (settings: settings)
-            settings.set (hasAppleMusicSubscription: hasAppleMusicSubscription)
             
-            if hasAppleMusicSubscription && settings.loadAppleMusic {
-                loadAppleMusicPlaylists (playlistManager: playlistManager, settings: settings)
+            let allPlaylist = try getAllPlaylist (playlistDb: playlistDb, settings: settings)
+            
+            try playlistDb.completeUpgradeToVersion5 (allPlaylist: allPlaylist)
+            
+            let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
+            let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
+            
+            Task {
+                let hasAppleMusicSubscription = await checkAppleMusicSubscription (settings: settings)
+                settings.set (hasAppleMusicSubscription: hasAppleMusicSubscription)
                 
-                do {
-                    try playlistManager.clearDeletedAppleMusicPlaylists ()
-                }
-                catch {
-                    AppLog.error ("Failed to clear deleted Apple Music playlists: \(error)")
-                    // okay to continue and not raise fatal error.
+                if hasAppleMusicSubscription && settings.loadAppleMusic {
+                    loadAppleMusicPlaylists (playlistManager: playlistManager, settings: settings)
+                    
+                    do {
+                        try playlistManager.clearDeletedAppleMusicPlaylists ()
+                    }
+                    catch {
+                        AppLog.error ("Failed to clear deleted Apple Music playlists: \(error)")
+                        // okay to continue and not raise fatal error.
+                    }
                 }
             }
-        }
-        
-        let nowPlayableCommandHandler = NowPlayableCommandHandler.sharedInit (playablesManager: playablesManager)
-        nowPlayableCommandHandler.setupRemoteCommandCenter ()
-        
+            
+            let nowPlayableCommandHandler = NowPlayableCommandHandler.sharedInit (playablesManager: playablesManager)
+            nowPlayableCommandHandler.setupRemoteCommandCenter ()
+            
 #if os (iOS)
-        AudioInterruptHandler.sharedInit (playablesManager: playablesManager, settings: settings)
+            AudioInterruptHandler.sharedInit (playablesManager: playablesManager, settings: settings)
 #endif
-        
-        initialized = true
+            
+            initialized = true
+        } catch {
+            let message = "Failed to initialize correctly. Error: \(error)"
+            AppLog.error (message)
+            fatalError (message)
+        }
     }
     
     init () {

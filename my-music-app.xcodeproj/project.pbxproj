@@ -41,6 +41,8 @@
 		CF8CA8BB2F40BE3400181FDE /* 90 Against the Clock.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF8CA8AA2F40BE3400181FDE /* 90 Against the Clock.mp3 */; };
 		CF8CA8BC2F40BE3400181FDE /* 90 KIck-off.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF8CA8AB2F40BE3400181FDE /* 90 KIck-off.mp3 */; };
 		CF8CA8C62F41FF1800181FDE /* दो दोस्तों को आज मिलना है.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF8CA8C52F41FF1800181FDE /* दो दोस्तों को आज मिलना है.mp3 */; };
+		CF8E50FF300B1D650025B04D /* ImportURLView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF8E50FE300B1D5D0025B04D /* ImportURLView.swift */; };
+		CF8E5101300BE8360025B04D /* URLExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF8E5100300BE8300025B04D /* URLExtension.swift */; };
 		CF90BEE62F4EECB90045F208 /* AudioLocationPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF90BEE52F4EECB30045F208 /* AudioLocationPicker.swift */; };
 		CFA383E32C8C07C80083C62C /* PlayableSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA383E22C8C07C80083C62C /* PlayableSlider.swift */; };
 		CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */; };
@@ -118,6 +120,8 @@
 		CF8CA8AA2F40BE3400181FDE /* 90 Against the Clock.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "90 Against the Clock.mp3"; sourceTree = "<group>"; };
 		CF8CA8AB2F40BE3400181FDE /* 90 KIck-off.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "90 KIck-off.mp3"; sourceTree = "<group>"; };
 		CF8CA8C52F41FF1800181FDE /* दो दोस्तों को आज मिलना है.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "दो दोस्तों को आज मिलना है.mp3"; sourceTree = "<group>"; };
+		CF8E50FE300B1D5D0025B04D /* ImportURLView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportURLView.swift; sourceTree = "<group>"; };
+		CF8E5100300BE8300025B04D /* URLExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLExtension.swift; sourceTree = "<group>"; };
 		CF90BEE52F4EECB30045F208 /* AudioLocationPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioLocationPicker.swift; sourceTree = "<group>"; };
 		CFA383E22C8C07C80083C62C /* PlayableSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayableSlider.swift; sourceTree = "<group>"; };
 		CFB96AC12C86AA7C003CBAED /* YoPlay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YoPlay.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -173,6 +177,7 @@
 				CFA383E22C8C07C80083C62C /* PlayableSlider.swift */,
 				CF2992BD2CAF69D8004868F9 /* GetAllPlaylist.swift */,
 				CF6220222F916FD200B57D5A /* ClearButtonModifier.swift */,
+				CF8E5100300BE8300025B04D /* URLExtension.swift */,
 			);
 			path = Utility;
 			sourceTree = "<group>";
@@ -237,6 +242,7 @@
 				CFB96ADC2C87B602003CBAED /* PlayablesView.swift */,
 				CF878DF72CE569B000828450 /* SettingsView.swift */,
 				CF2463F62F6957FC00622F5F /* FolderPlayablesView.swift */,
+				CF8E50FE300B1D5D0025B04D /* ImportURLView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -421,9 +427,11 @@
 				CFB96ADD2C87B602003CBAED /* PlayablesView.swift in Sources */,
 				CF878E102CF2BC9700828450 /* AudioInterruptHandler.swift in Sources */,
 				CF878DF42CE4F3E000828450 /* ContentView.swift in Sources */,
+				CF8E50FF300B1D650025B04D /* ImportURLView.swift in Sources */,
 				CF4C1B462F375861000A7E47 /* ShareSheet.swift in Sources */,
 				CF878E0E2CEE405600828450 /* NowPlayableCommandHandler.swift in Sources */,
 				CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */,
+				CF8E5101300BE8360025B04D /* URLExtension.swift in Sources */,
 				CFB96AC52C86AA7C003CBAED /* my_music_appApp.swift in Sources */,
 				CF2463CF2F65058600622F5F /* AppFilesAndFolders.swift in Sources */,
 				CF2463F72F6957FC00622F5F /* FolderPlayablesView.swift in Sources */,

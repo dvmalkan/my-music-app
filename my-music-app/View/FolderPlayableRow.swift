@@ -41,7 +41,7 @@ struct FolderPlayableRow: View {
 }
 
 #Preview {
-    let allPlaylist = getAllPlaylist ()
+    let allPlaylist = try! getAllPlaylist ()
     let playable = allPlaylist.getPlayables ()![0]
     
     let fileURL = playable.playableItem.url

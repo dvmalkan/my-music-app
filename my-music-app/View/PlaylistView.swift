@@ -58,12 +58,12 @@ struct PlaylistView: View {
             if !inSavePlaylist {
                 HStack {
                     Spacer ()
-                    TextField ("", text:$playlistManager.filterText, prompt: Text("Find"))
+                    TextField ("", text:$playlistManager.filterText, prompt: Text ("Find"))
                         .padding ()
 #if os(iOS)
                         .textInputAutocapitalization (.never)
 #endif
-                        .disableAutocorrection (true)
+                        .autocorrectionDisabled ()
                         .border (.blue, width: 1)
                         .clipShape (RoundedRectangle (cornerRadius: 12))
                         .clearableText ($playlistManager.filterText)
@@ -82,7 +82,7 @@ struct PlaylistView: View {
 #if os(iOS)
                         .textInputAutocapitalization (.never)
 #endif
-                        .disableAutocorrection (true)
+                        .autocorrectionDisabled ()
                         .overlay(
                             RoundedRectangle (cornerRadius: 10)
                                 .stroke (Color.cyan, lineWidth: 2)
@@ -91,7 +91,7 @@ struct PlaylistView: View {
                         .onSubmit {
                             createStaticPlaylist ()
                         }
-                        .focused($newPlaylistFocused)
+                        .focused ($newPlaylistFocused)
                     Button (action: {   // Save
                         createStaticPlaylist ()
                     }) {

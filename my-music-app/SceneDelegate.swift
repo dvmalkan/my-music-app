@@ -14,15 +14,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     
     func scene (_ scene: UIScene, openURLContexts urlContexts: Set<UIOpenURLContext>) {
-        importAllURLs (urlContexts: urlContexts)
+        Task {
+            await importAllURLs (urlContexts: urlContexts)
+        }
     }
     
     // This delegate function is called on cold launch
     func scene (_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        importAllURLs (urlContexts: connectionOptions.urlContexts)
+        Task {
+            await importAllURLs (urlContexts: connectionOptions.urlContexts)
+        }
     }
 
-    private func importAllURLs (urlContexts: Set<UIOpenURLContext>) {
+    private func importAllURLs (urlContexts: Set<UIOpenURLContext>) async {
         AppLog.info ("openURLContexts count: \(urlContexts.count)")
         urlContexts.forEach { AppLog.info ("Context URL: \($0.url)") }
         
@@ -33,7 +37,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let sourceURL = context.url
             AppLog.info ("Received shared file: \(sourceURL)")
             
-            localFolderPlaylist.importURL (sourceURL: sourceURL, propagateChange: true)
+            await localFolderPlaylist.importAudioFile (sourceURL: sourceURL, propagateChange: true)
         }
     }
     
