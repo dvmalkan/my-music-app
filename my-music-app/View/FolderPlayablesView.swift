@@ -221,11 +221,11 @@ struct FolderPlayablesView: View {
         } // SafeAreaInset
         .fileImporter (isPresented: $showFileImporter, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
             switch result {
-            case .success(let urls):
+            case .success (let urls):
                 Task {
                     await importAudioFiles (urls: urls)
                 }
-            case .failure(let error):
+            case .failure (let error):
                 AppLog.error ("Import failed:\(error)")
             }
         } // .fileImporter
@@ -323,10 +323,14 @@ struct FolderPlayablesView: View {
     private func importAudioFiles (urls: [URL]) async {
 
         let playlistManager = PlaylistManager.shared ()
-        guard let localFolderPlaylist = playlistManager.localPlaylist else { return }
+        guard let localFolderPlaylist = playlistManager.localFolderPlaylist else { return }
         
         for url in urls {
-            await localFolderPlaylist.importAudioFile (sourceURL: url, propagateChange: true)
+            do {
+                try await localFolderPlaylist.importAudioFile (sourceURL: url, propagateChange: true)
+            } catch {
+                AppLog.error ("Audio file import failed. For url: \(url). Error: \(error)")
+            }
         }
     }
     
@@ -337,10 +341,11 @@ struct FolderPlayablesView: View {
     
     private func processFolderPlaylistChange (object: Any?) {
         if let folderPlaylistChangeStruct = object as? FolderPlaylistChangeStruct {
-            if folderPlaylistChangeStruct.folderPlaylistID == self.folderPlaylist?.id  {
-                let newURL = folderPlaylistChangeStruct.newURL
-                if !self.newURLs.contains (newURL) {
-                    self.newURLs.append (newURL)
+            if folderPlaylistChangeStruct.folderPlaylistID == self.folderPlaylist?.id {
+                if let newURL = folderPlaylistChangeStruct.newURL {
+                    if !self.newURLs.contains (newURL) {
+                        self.newURLs.append (newURL)
+                    }
                 }
             }
         }

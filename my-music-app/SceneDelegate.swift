@@ -31,16 +31,25 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         urlContexts.forEach { AppLog.info ("Context URL: \($0.url)") }
         
         let playlistManager = PlaylistManager.shared ()
-        guard let localFolderPlaylist = playlistManager.localPlaylist else { return }
+        guard let localFolderPlaylist = playlistManager.localFolderPlaylist else { return }
         
         for context in urlContexts {
             let sourceURL = context.url
             AppLog.info ("Received shared file: \(sourceURL)")
             
-            await localFolderPlaylist.importAudioFile (sourceURL: sourceURL, propagateChange: true)
+            do {
+                try await localFolderPlaylist.importAudioFile (sourceURL: sourceURL, propagateChange: true)
+                NotificationCenter.default.post (name: .receivedSharedFile, object: nil)
+            } catch {
+                AppLog.error ("Audio file import failed. For url: \(sourceURL). Error: \(error)")
+            }
         }
     }
     
 } // SceneDelegate
+
+public extension Notification.Name {
+    static let receivedSharedFile = Notification.Name ("receivedSharedFile")
+}
 
 

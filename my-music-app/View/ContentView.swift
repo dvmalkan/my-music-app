@@ -15,7 +15,6 @@ struct ContentView: View {
     
     @State var tabSelection: Int
     @State var basePlaylist: Playlist?
-    @State var switchToPlaylistView: Bool = false
     
     init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings) {
         self.playlistManager = playlistManager
@@ -39,18 +38,14 @@ struct ContentView: View {
                     }
                 }
             
-            PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView)
+            PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
                 .tag (2)
                 .tabItem {
                     PlayableItem.getDefaultImage ()
                     Text ("Songs")
                 }
-                .onChange (of: switchToPlaylistView) {
-                    tabSelection = 1
-                    switchToPlaylistView = false
-                }
             
-            FolderPlayablesView (folderPlaylist: playlistManager.localPlaylist)
+            FolderPlayablesView (folderPlaylist: playlistManager.localFolderPlaylist)
                 .tag (3)
                 .tabItem {
                     Text ("Local")
@@ -65,6 +60,12 @@ struct ContentView: View {
                 }
         } // TabView
         // .tabViewStyle (.page (indexDisplayMode: .never))
+        .onReceive (NotificationCenter.default.publisher (for: .switchToPlaylistView)) { notification in
+            tabSelection = 1
+        }
+        .onReceive (NotificationCenter.default.publisher (for: .receivedSharedFile)) { notification in
+            tabSelection = 3
+        }
     }
 } // ContentView
 

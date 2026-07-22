@@ -10,36 +10,34 @@ import SwiftUI
 import Playlist
 
 struct PlayablesView: View {
-    @Binding var switchToPlaylistView: Bool
-    private let playlistManager: PlaylistManager
     @ObservedObject private var playablesManager: PlayablesManager
+    private let playlistManager: PlaylistManager
     private let settings: PlaylistSettings
+    
+    @FocusState private var newDynamicPlaylistTextfieldFocused: Bool
     
     @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
-    
+
     @State private var currentGroupByString: String
 
     @State private var creatingDynamicPlaylist = false
-    @FocusState private var newDynamicPlaylistTextfieldFocused: Bool
     @State private var dynamicPlaylistName: String = ""
     @State private var inEditMode = false
     
     @State private var showAlert = false
     @State private var alertMessage = ""
+    
+    @State private var localFolderPlaylistChangeCount = 0
 
     private let buttonIconSize = 30.0
     private let smallIconSize = 20.0
     private let updateFilterTextDebouncer: Debouncer
 
-    // Check link to understand how @Binding needs to be setup without compilation error.
-    // https://stackoverflow.com/questions/56973959/swiftui-how-to-implement-a-custom-init-with-binding-variables
-    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings, switchToPlaylistView: Binding<Bool>) {
+    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings) {
         self.playlistManager = playlistManager
         self.playablesManager = playablesManager
         self.settings = settings
-        
-        self._switchToPlaylistView = switchToPlaylistView
         
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
 
@@ -52,7 +50,7 @@ struct PlayablesView: View {
             ZStack {
                 HStack {
                     Button (action: { // Playlist
-                        self.switchToPlaylistView = true
+                        NotificationCenter.default.post (name: .switchToPlaylistView, object: nil)
                     }) {
                         getImage (playlist: playablesManager.basePlaylist)
                             .resizable()
@@ -214,6 +212,10 @@ struct PlayablesView: View {
                             scrollviewReader.scrollTo (selectedListPlayable, anchor: .center)
                         }
                     }
+                }
+                .onChange (of: playablesManager.localFolderPlaylistChangeCount) {
+                    self.localFolderPlaylistChangeCount = playablesManager.localFolderPlaylistChangeCount
+                    
                 }
                 .onAppear  {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
@@ -508,13 +510,13 @@ struct PlayablesView: View {
 
 public extension Notification.Name {
     static let playablesFilterTextChange = Notification.Name ("playablesFilterTextChange")
+    static let switchToPlaylistView = Notification.Name ("switchToPlaylistView")
 }
 
 #Preview {
-    @Previewable @State var switchToPlaylistView = false
     let settings = PlaylistSettings.shared ()
     let playlistManager = PlaylistManager.shared ()
     let playablesManager = PlayablesManager.shared ()
-    PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings, switchToPlaylistView: $switchToPlaylistView)
+    PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
 }
 
