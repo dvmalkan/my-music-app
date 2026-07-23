@@ -51,7 +51,8 @@ struct FolderPlayablesView: View {
     @State private var showFileImporter = false
     @State private var showURLImporter = false
     @State private var importURLString = ""
-    
+    @State private var showExporter = false
+
     @State private var confirmDelete = false
     private let updateFilterTextDebouncer: Debouncer
     private let filterAndSortDebouncer: Debouncer
@@ -200,7 +201,7 @@ struct FolderPlayablesView: View {
                     Button ("Delete", systemImage: "trash", role: .destructive) {
                         confirmDelete = true
                     }
-                    .disabled(selectedIDs.isEmpty)
+                    .disabled (selectedIDs.isEmpty)
                     .confirmationDialog ("", isPresented: $confirmDelete ) {
                         Button ("Delete Selected Songs?") {
                             deleteSelected ()
@@ -210,6 +211,7 @@ struct FolderPlayablesView: View {
                     Spacer()
                     
                     Button ("Export") {
+                        showExporter = true
                     }
                     .disabled (selectedIDs.isEmpty)
                     
@@ -228,7 +230,7 @@ struct FolderPlayablesView: View {
             case .failure (let error):
                 AppLog.error ("Import failed:\(error)")
             }
-        } // .fileImporter
+        } // .fileImporter .. for import
         .sheet (isPresented: $showURLImporter) {
             ImportURLView { url in
                 Task {
@@ -236,7 +238,12 @@ struct FolderPlayablesView: View {
                 }
             }
         }
-    }
+        .sheet (isPresented: $showExporter) {
+            ExportFileView { destinationFolder, exportPolicy in
+                exportAudioFiles (selectedIDs: selectedIDs, destinationFolder: destinationFolder, exportPolicy: exportPolicy)
+            }
+        }
+    } // body
     
     private func toggleSelection (_ id: Playable.ID) {
         if selectedIDs.contains (id) {
@@ -330,6 +337,19 @@ struct FolderPlayablesView: View {
                 try await localFolderPlaylist.importAudioFile (sourceURL: url, propagateChange: true)
             } catch {
                 AppLog.error ("Audio file import failed. For url: \(url). Error: \(error)")
+            }
+        }
+    }
+    
+    private func exportAudioFiles (selectedIDs: Set<Playable.ID>, destinationFolder: URL, exportPolicy: ExportPolicy) {
+        guard let folderPlaylist else { return }
+        for id in self.selectedIDs {
+            if let playable = folderPlayables.first (where: { $0.id == id }) {
+                do {
+                    try folderPlaylist.exportAudioFile (playableKey: playable.key, destinationFolder: destinationFolder, exportPolicy: exportPolicy)
+                } catch {
+                    AppLog.error ("Audio file export failed. For playable: \(playable.key). Error: \(error)")
+                }
             }
         }
     }
