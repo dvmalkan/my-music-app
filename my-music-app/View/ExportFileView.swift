@@ -78,20 +78,6 @@ struct ExportFileView: View {
                 }
             }
         } // NavigationStack
-
-        /*
-        .fileImporter (isPresented: $showFolderPicker, allowedContentTypes: [UTType.folder]) { result in
-            switch result {
-            case .success (let url):
-                exportFolder = url
-            case .failure (let error):
-                let message = "Choose folder failed:\(error)"
-                AppLog.error (message)
-                alertMessage = message
-                showAlert = true
-            }
-        }
-         */
         .sheet (isPresented: $showFolderPicker) {
             FolderPicker (selectedFolder: $exportFolder)
         }
