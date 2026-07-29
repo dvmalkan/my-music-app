@@ -108,13 +108,13 @@ struct ImportURLView: View {
                             
                         case .failed (let message):
                             Label ("URL is invalid", systemImage: "xmark.circle.fill")
-                                .foregroundStyle(.red)
+                                .foregroundStyle (.red)
                             
                             Text (message)
                                 .foregroundStyle (.secondary)
                         case .none:
                             Label ("Check Status not set", systemImage: "xmark.circle.fill")
-                                .foregroundStyle(.red)
+                                .foregroundStyle (.red)
                             
                         } // switch checkStatus
                     } // switch importStatus

@@ -7,6 +7,8 @@
 
 import SwiftUI
 import Playlist
+import UniformTypeIdentifiers
+import MyUtilLib
 
 struct ExportFileView: View {
 
@@ -16,7 +18,9 @@ struct ExportFileView: View {
 
     @State private var exportFolder: URL?
     @State private var exportPolicy: ExportPolicy = ExportPolicy.current
-    @State private var showingFolderPicker = false
+    @State private var showFolderPicker = false
+    @State private var showAlert = false
+    @State private var alertMessage = ""
 
     var body: some View {
         NavigationStack {
@@ -37,7 +41,7 @@ struct ExportFileView: View {
                         Spacer ()
 
                         Button ("Choose…") {
-                            showingFolderPicker = true
+                            showFolderPicker = true
                         }
                     }
                 }
@@ -75,14 +79,19 @@ struct ExportFileView: View {
             }
         } // NavigationStack
 
-        .fileImporter (isPresented: $showingFolderPicker, allowedContentTypes: [.folder]) { result in
-
+        .fileImporter (isPresented: $showFolderPicker, allowedContentTypes: [UTType.folder]) { result in
             switch result {
-            case .success(let url):
+            case .success (let url):
                 exportFolder = url
-            case .failure(let error):
-                print (error)
+            case .failure (let error):
+                let message = "Choose folder failed:\(error)"
+                AppLog.error (message)
+                alertMessage = message
+                showAlert = true
             }
+        }
+        .alert (alertMessage, isPresented: $showAlert) {
+            Button ("OK", role: .none) { }
         }
     } // View
     

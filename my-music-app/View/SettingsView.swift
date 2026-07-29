@@ -163,7 +163,7 @@ struct SettingsView: View {
                 } header: {
                     Text ("Songs Ordering")
                 } footer: {
-                    Text ("Choose how Songs are ordered.")
+                    Text ("Control how Songs are ordered.")
                 }
                 
                 if settings.hasAppleMusicSubscription {

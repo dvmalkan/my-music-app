@@ -64,6 +64,9 @@ struct FolderPlayablesView: View {
     @State private var sortOrder: SortOrder
     @State private var sortAscending: Bool
     
+    @State private var showAlert = false
+    @State private var alertMessage = ""
+    
     init (folderPlaylist: FolderPlaylist?) {
         self.folderPlaylist = folderPlaylist
         self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
@@ -77,6 +80,31 @@ struct FolderPlayablesView: View {
     var body: some View {
         VStack {
             HStack {
+                Menu {
+                    Picker ("Sort By", selection: $sortOrder) {
+                        Text ("Name").tag(SortOrder.name)
+                        Text ("Created").tag(SortOrder.createdDate)
+                    }
+                    
+                    Divider()
+                    
+                    Picker ("Order", selection: $sortAscending) {
+                        Text ("Ascending").tag(true)
+                        Text ("Descending").tag(false)
+                    }
+                } label: {
+                    Image (systemName: "arrow.up.arrow.down.circle")
+                        .font (.title2)
+                }
+                .padding (.leading)
+                .onChange (of: sortOrder) {
+                    filterAndSort ()
+                    SaveSettings.sortOrder = sortOrder
+                }
+                .onChange (of: sortAscending) {
+                    filterAndSort ()
+                    SaveSettings.sortAscending = sortAscending
+                }
                 Spacer ()
                 
                 Menu {
@@ -105,32 +133,8 @@ struct FolderPlayablesView: View {
                     }
                 ))
                 .toggleStyle (.button)
-                
-                Menu {
-                    Picker ("Sort By", selection: $sortOrder) {
-                        Text ("Name").tag(SortOrder.name)
-                        Text ("Created").tag(SortOrder.createdDate)
-                    }
-                    
-                    Divider()
-                    
-                    Picker ("Order", selection: $sortAscending) {
-                        Text ("Ascending").tag(true)
-                        Text ("Descending").tag(false)
-                    }
-                } label: {
-                    Image (systemName: "arrow.up.arrow.down.circle")
-                        .font (.title2)
-                }
                 .padding (.trailing)
-                .onChange (of: sortOrder) {
-                    filterAndSort ()
-                    SaveSettings.sortOrder = sortOrder
-                }
-                .onChange (of: sortAscending) {
-                    filterAndSort ()
-                    SaveSettings.sortAscending = sortAscending
-                }
+
             } // HStack
             
             HStack {
@@ -221,27 +225,60 @@ struct FolderPlayablesView: View {
                 .background (.bar)
             } // HStack
         } // SafeAreaInset
+        /*
         .fileImporter (isPresented: $showFileImporter, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
             switch result {
             case .success (let urls):
                 Task {
-                    await importAudioFiles (urls: urls)
+                    let messages = await importAudioFiles (urls: urls)
+                    let combinedMessage = combineMessages (messages: messages)
+                    if let combinedMessage {
+                        alertMessage = combinedMessage
+                        showAlert = true
+                    }
                 }
             case .failure (let error):
                 AppLog.error ("Import failed:\(error)")
             }
         } // .fileImporter .. for import
+         */
+        .sheet (isPresented: $showFileImporter) {
+            ImportFileView { urls in
+                Task {
+                    let messages = await importAudioFiles (urls: urls)
+                    let combinedMessage = combineMessages (messages: messages)
+                    if let combinedMessage {
+                        alertMessage = combinedMessage
+                        showAlert = true
+                    }
+                }
+
+            }
+        }
         .sheet (isPresented: $showURLImporter) {
             ImportURLView { url in
                 Task {
-                    await importAudioFiles (urls: [url])
+                    let messages = await importAudioFiles (urls: [url])
+                    let combinedMessage = combineMessages (messages: messages)
+                    if let combinedMessage {
+                        alertMessage = combinedMessage
+                        showAlert = true
+                    }
                 }
             }
         }
         .sheet (isPresented: $showExporter) {
             ExportFileView { destinationFolder, exportPolicy in
-                exportAudioFiles (selectedIDs: selectedIDs, destinationFolder: destinationFolder, exportPolicy: exportPolicy)
+                let messages = exportAudioFiles (selectedIDs: selectedIDs, destinationFolder: destinationFolder, exportPolicy: exportPolicy)
+                let combinedMessage = combineMessages (messages: messages)
+                if let combinedMessage {
+                    alertMessage = combinedMessage
+                    showAlert = true
+                }
             }
+        }
+        .alert (alertMessage, isPresented: $showAlert) {
+            Button ("OK", role: .none) { }
         }
     } // body
     
@@ -327,31 +364,43 @@ struct FolderPlayablesView: View {
         self.selectedIDs = []
     }
     
-    private func importAudioFiles (urls: [URL]) async {
+    private func importAudioFiles (urls: [URL]) async -> [String] {
+        var messages: [String] = []
 
         let playlistManager = PlaylistManager.shared ()
-        guard let localFolderPlaylist = playlistManager.localFolderPlaylist else { return }
+        guard let localFolderPlaylist = playlistManager.localFolderPlaylist else { return messages }
         
         for url in urls {
             do {
                 try await localFolderPlaylist.importAudioFile (sourceURL: url, propagateChange: true)
+                messages.append ("Imported: \(url.lastPathComponent)")
             } catch {
-                AppLog.error ("Audio file import failed. For url: \(url). Error: \(error)")
+                let message = "Failed to import: \(url.lastPathComponent). Error: \(error)"
+                AppLog.error (message)
+                messages.append (message)
             }
         }
+        return messages
     }
     
-    private func exportAudioFiles (selectedIDs: Set<Playable.ID>, destinationFolder: URL, exportPolicy: ExportPolicy) {
-        guard let folderPlaylist else { return }
+    private func exportAudioFiles (selectedIDs: Set<Playable.ID>, destinationFolder: URL, exportPolicy: ExportPolicy) -> [String] {
+        var messages: [String] = []
+        
+        guard let folderPlaylist else { return messages }
+        
         for id in self.selectedIDs {
             if let playable = folderPlayables.first (where: { $0.id == id }) {
                 do {
                     try folderPlaylist.exportAudioFile (playableKey: playable.key, destinationFolder: destinationFolder, exportPolicy: exportPolicy)
+                    messages.append ("Exported: \(playable.playableItem.getTitle ())")
                 } catch {
-                    AppLog.error ("Audio file export failed. For playable: \(playable.key). Error: \(error)")
+                    let message = "Failed to export: \(playable.playableItem.getTitle ()). Error:\(error)"
+                    AppLog.error (message)
+                    messages.append (message)
                 }
             }
         }
+        return messages
     }
     
     private func updateFilterTextDebounced (filterText: String) {
@@ -370,6 +419,14 @@ struct FolderPlayablesView: View {
             }
         }
         scheduleFilterAndSort ()
+    }
+    
+    private func combineMessages (messages: [String]) -> String? {
+        var combinedMessage: String = ""
+        for message in messages {
+            combinedMessage = "\(combinedMessage)\(message)\n"
+        }
+        return combinedMessage
     }
     
 } // FolderPlaylistView

@@ -49,7 +49,7 @@ struct ContentView: View {
                 .tag (3)
                 .tabItem {
                     Text ("Local")
-                    Image (systemName: "folder.badge.gearshape")
+                    Image (systemName: "note.text")
                 }
 
             SettingsView (settings: settings)
