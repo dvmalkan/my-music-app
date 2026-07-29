@@ -120,7 +120,6 @@ struct ImportURLView: View {
                     } // switch importStatus
                 } // Section status
             } // Form
-            .background (Color.white)
             .scrollContentBackground (.hidden)
             .navigationTitle ("Import from URL")
             .toolbar {

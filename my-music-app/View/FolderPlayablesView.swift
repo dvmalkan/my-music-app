@@ -225,23 +225,6 @@ struct FolderPlayablesView: View {
                 .background (.bar)
             } // HStack
         } // SafeAreaInset
-        /*
-        .fileImporter (isPresented: $showFileImporter, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
-            switch result {
-            case .success (let urls):
-                Task {
-                    let messages = await importAudioFiles (urls: urls)
-                    let combinedMessage = combineMessages (messages: messages)
-                    if let combinedMessage {
-                        alertMessage = combinedMessage
-                        showAlert = true
-                    }
-                }
-            case .failure (let error):
-                AppLog.error ("Import failed:\(error)")
-            }
-        } // .fileImporter .. for import
-         */
         .sheet (isPresented: $showFileImporter) {
             ImportFileView { urls in
                 Task {
@@ -252,7 +235,6 @@ struct FolderPlayablesView: View {
                         showAlert = true
                     }
                 }
-
             }
         }
         .sheet (isPresented: $showURLImporter) {

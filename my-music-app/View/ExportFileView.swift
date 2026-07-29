@@ -79,6 +79,7 @@ struct ExportFileView: View {
             }
         } // NavigationStack
 
+        /*
         .fileImporter (isPresented: $showFolderPicker, allowedContentTypes: [UTType.folder]) { result in
             switch result {
             case .success (let url):
@@ -89,6 +90,10 @@ struct ExportFileView: View {
                 alertMessage = message
                 showAlert = true
             }
+        }
+         */
+        .sheet (isPresented: $showFolderPicker) {
+            FolderPicker (selectedFolder: $exportFolder)
         }
         .alert (alertMessage, isPresented: $showAlert) {
             Button ("OK", role: .none) { }
