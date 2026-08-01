@@ -53,7 +53,9 @@ struct FolderPlayablesView: View {
     @State private var importURLString = ""
     @State private var showExporter = false
 
-    @State private var confirmDelete = false
+    @State private var confirmDelete = false        // Used when deleting a selected set of playables
+    @State private var showDeleteAlert = false      // Used when deleting using left swipe
+    @State private var playableToDelete: Playable?
     private let updateFilterTextDebouncer: Debouncer
     private let filterAndSortDebouncer: Debouncer
 
@@ -64,7 +66,7 @@ struct FolderPlayablesView: View {
     @State private var sortOrder: SortOrder
     @State private var sortAscending: Bool
     
-    @State private var showAlert = false
+    @State private var showMessageAlert = false
     @State private var alertMessage = ""
     
     init (folderPlaylist: FolderPlaylist?) {
@@ -184,9 +186,30 @@ struct FolderPlayablesView: View {
                     ForEach (folderPlayables, id: \.self) { playable in
                         HStack {
                             FolderPlayableRow (playable: playable, firstLine: playable.getDisplayTitle (newURLs: self.newURLs), secondLine: playable.getSecondLine (sortOrder: sortOrder))
+                                .swipeActions (edge: .leading, allowsFullSwipe: false) { // Swipe Right
+                                    Button {
+                                        // TBD.. preview(playable)
+                                    } label: {
+                                        Label ("Preview", systemImage: "play.fill")
+                                    }
+                                    .tint (.green)
+                                    Button {
+                                        // TBD.. edit(playable)
+                                    } label: {
+                                        Label ("Edit", systemImage: "pencil")
+                                    }
+                                    .tint (.blue)
+                                } // Swipe Right
+                                .swipeActions (edge: .trailing, allowsFullSwipe: true) { // Swipe Left
+                                    Button (role: .destructive) {
+                                        showDeleteAlert = true
+                                        playableToDelete = playable
+                                    } label: {
+                                        Label ("Delete", systemImage: "trash")
+                                    }
+                                } // Swipe Left
                         } // HStack
                     }
-                    .onDelete (perform: deleteSingle)
                 } // List
                 .onAppear { filterAndSort () }
                 .onReceive (NotificationCenter.default.publisher (for: .folderPlaylistChange)) { notification in
@@ -232,7 +255,7 @@ struct FolderPlayablesView: View {
                     let combinedMessage = combineMessages (messages: messages)
                     if let combinedMessage {
                         alertMessage = combinedMessage
-                        showAlert = true
+                        showMessageAlert = true
                     }
                 }
             }
@@ -244,7 +267,7 @@ struct FolderPlayablesView: View {
                     let combinedMessage = combineMessages (messages: messages)
                     if let combinedMessage {
                         alertMessage = combinedMessage
-                        showAlert = true
+                        showMessageAlert = true
                     }
                 }
             }
@@ -255,13 +278,25 @@ struct FolderPlayablesView: View {
                 let combinedMessage = combineMessages (messages: messages)
                 if let combinedMessage {
                     alertMessage = combinedMessage
-                    showAlert = true
+                    showMessageAlert = true
                 }
             }
         }
-        .alert (alertMessage, isPresented: $showAlert) {
+        .alert (alertMessage, isPresented: $showMessageAlert) {
             Button ("OK", role: .none) { }
         }
+        .alert ("Delete Song?", isPresented: $showDeleteAlert, presenting: playableToDelete) { playable in
+            Button ("Delete", role: .destructive) {
+                delete (playable: playable)
+                playableToDelete = nil
+            }
+            Button ("Cancel", role: .cancel) {
+                playableToDelete = nil
+            }
+        } message: { playable in
+            Text ("Are you sure you want to delete: \(playable.playableItem.getTitle ())?")
+        }
+        
     } // body
     
     private func toggleSelection (_ id: Playable.ID) {
@@ -321,17 +356,15 @@ struct FolderPlayablesView: View {
         }
     }
 
-    // Even though 'offsets' is an IndexSet, we get only one element in the set to delete.
-    // Thus, the name of the function is deleteSingle.
-    private func deleteSingle (at offsets: IndexSet) {
+    private func delete (playable: Playable) {
         guard let folderPlaylist else { return }
-        for index in offsets {
-            let playable = folderPlayables[index]
-            folderPlaylist.delete (playableKey: playable.key, propagateChange: true)
-        }
+        
+        folderPlaylist.delete (playableKey: playable.key, propagateChange: true)
         
         // Clear selectedPlayable - as it is no longer valid
-        self.selectedPlayable = nil
+        if self.selectedPlayable == playable {
+            self.selectedPlayable = nil
+        }
     }
     
     private func deleteSelected () {
