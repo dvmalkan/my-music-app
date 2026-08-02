@@ -123,7 +123,8 @@ struct SettingsView: View {
                             AirPlayButton ()
                                 .imageScale (.large)
                             Button ("Detect") {
-                                let speakerType = SpeakerType.detect ()
+                                let userInterfaceIdiom = UIDevice.current.userInterfaceIdiom
+                                let speakerType = SpeakerType.detect (userInterfaceIdiom: userInterfaceIdiom)
                                 self.currentSpeakerTypeString = speakerType.rawValue
                             }
                             .buttonStyle(.bordered)
