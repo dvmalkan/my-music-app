@@ -35,40 +35,48 @@ class NowPlayableCommandHandler {
         let commandCenter = MPRemoteCommandCenter.shared ()
         
         commandCenter.playCommand.addTarget { [weak self] event in
+            if FinishedPlayingNotifier.shared.inPreview { return .commandFailed }
             guard let self = self else { return .commandFailed }
             return self.handlePlayCommand (event)
         }
         commandCenter.pauseCommand.addTarget { [weak self] event in
+            if FinishedPlayingNotifier.shared.inPreview { return .commandFailed }
             guard let self = self else { return .commandFailed }
             return self.handlePauseCommand (event)
         }
         commandCenter.previousTrackCommand.addTarget { [weak self] event in
+            if FinishedPlayingNotifier.shared.inPreview { return .commandFailed }
             guard let self = self else { return .commandFailed }
             return self.handlePreviousTrackCommand (event)
         }
         
         commandCenter.nextTrackCommand.addTarget { [weak self] event in
+            if FinishedPlayingNotifier.shared.inPreview { return .commandFailed }
             guard let self = self else { return .commandFailed }
             return self.handleNextTrackCommand (event)
         }
 
         commandCenter.togglePlayPauseCommand.addTarget { [weak self] event in
+            if FinishedPlayingNotifier.shared.inPreview { return .commandFailed }
             guard let self = self else { return .commandFailed }
             return self.handlePlayPauseCommand (event)
         }
         
         commandCenter.changeShuffleModeCommand.currentShuffleType = MPShuffleType.items
         commandCenter.changeShuffleModeCommand.addTarget { [weak self] event in
+            if FinishedPlayingNotifier.shared.inPreview { return .commandFailed }
             guard let self = self else { return .commandFailed }
             return self.handleShuffleModeCommand (event)
         }
         
         commandCenter.changeRepeatModeCommand.addTarget { [weak self] event in
+            if FinishedPlayingNotifier.shared.inPreview { return .commandFailed }
             guard let self = self else { return .commandFailed }
             return handleRepeatModeCommand (event)
         }
         
         commandCenter.changePlaybackPositionCommand.addTarget { [weak self] event in
+            if FinishedPlayingNotifier.shared.inPreview { return .commandFailed }
             guard let self = self else { return .commandFailed }
             return handlePlaybackPositionCommand (event)
         }
