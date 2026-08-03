@@ -86,7 +86,7 @@ struct ImportURLView: View {
                         }
                     case .checked:
                         switch checkStatus {
-                        case .valid (let audioType, let description):
+                        case .valid (/*let audioType*/ _, let description):
                             Label ("URL is valid", systemImage: "checkmark.circle.fill" )
                                 .foregroundStyle (.green)
                             

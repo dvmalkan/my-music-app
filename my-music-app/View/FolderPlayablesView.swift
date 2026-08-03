@@ -56,6 +56,7 @@ struct FolderPlayablesView: View {
     @State private var confirmDelete = false        // Used when deleting a selected set of playables
     @State private var showDeleteAlert = false      // Used when deleting using left swipe
     @State private var playableToDelete: Playable?
+    
     private let updateFilterTextDebouncer: Debouncer
     private let filterAndSortDebouncer: Debouncer
 
@@ -69,6 +70,9 @@ struct FolderPlayablesView: View {
     @State private var showMessageAlert = false
     @State private var alertMessage = ""
     
+    @State private var showPreviewAlert = false
+    @State private var previewingPlayable: Playable?
+
     init (folderPlaylist: FolderPlaylist?) {
         self.folderPlaylist = folderPlaylist
         self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
@@ -188,7 +192,7 @@ struct FolderPlayablesView: View {
                             FolderPlayableRow (playable: playable, firstLine: playable.getDisplayTitle (newURLs: self.newURLs), secondLine: playable.getSecondLine (sortOrder: sortOrder))
                                 .swipeActions (edge: .leading, allowsFullSwipe: false) { // Swipe Right
                                     Button {
-                                        // TBD.. preview(playable)
+                                        playPreview (playable: playable)
                                     } label: {
                                         Label ("Preview", systemImage: "play.fill")
                                     }
@@ -285,6 +289,13 @@ struct FolderPlayablesView: View {
         .alert (alertMessage, isPresented: $showMessageAlert) {
             Button ("OK", role: .none) { }
         }
+        .alert ("Preview", isPresented: $showPreviewAlert, presenting: previewingPlayable) { playable in
+            Button ("Stop", role: .none) {
+                stopPreview (playable: playable)
+            }
+        } message: { playable in
+            Text ("Previewing: \(playable.playableItem.getTitle ())")
+        }
         .alert ("Delete Song?", isPresented: $showDeleteAlert, presenting: playableToDelete) { playable in
             Button ("Delete", role: .destructive) {
                 delete (playable: playable)
@@ -295,6 +306,14 @@ struct FolderPlayablesView: View {
             }
         } message: { playable in
             Text ("Are you sure you want to delete: \(playable.playableItem.getTitle ())?")
+        }
+        .onAppear {
+            NotificationCenter.default.addObserver (forName: .finishedPreviewPlaying, object: nil, queue: .main) { _ in
+                handleFinishedPreviewPlaying ()
+            }
+        }
+        .onDisappear {
+            NotificationCenter.default.removeObserver (self, name: .finishedPreviewPlaying, object: nil)
         }
         
     } // body
@@ -355,14 +374,35 @@ struct FolderPlayablesView: View {
             folderPlayables = []
         }
     }
+    
+    private func playPreview (playable: Playable) {
+        guard let folderPlaylist else { return }
+        folderPlaylist.playPreview (playable: playable)
+        showPreviewAlert = true
+        previewingPlayable = playable
+        FinishedPlayingNotifier.shared.inPreview = true
+    }
+    
+    private func stopPreview (playable: Playable) {
+        guard let folderPlaylist else { return }
+        folderPlaylist.stopPreview (playable: playable)
+        FinishedPlayingNotifier.shared.inPreview = false
+    }
 
+    private func handleFinishedPreviewPlaying () {
+        if let previewingPlayable {
+            stopPreview (playable: previewingPlayable)
+            showPreviewAlert = false
+        }
+    }
+    
     private func delete (playable: Playable) {
         guard let folderPlaylist else { return }
         
         folderPlaylist.delete (playableKey: playable.key, propagateChange: true)
         
-        // Clear selectedPlayable - as it is no longer valid
         if self.selectedPlayable == playable {
+            // Clear selectedPlayable - as it is no longer valid
             self.selectedPlayable = nil
         }
     }
