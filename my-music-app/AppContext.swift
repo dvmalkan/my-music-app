@@ -11,12 +11,22 @@ import Playlist
 @available(macOS 12.0, *)
 public struct AppContext {
 
-    let playlistManager: PlaylistManager
-    let playablesManager: PlayablesManager
-    let playlistSettings: PlaylistSettings
-    let playlistDb: PlaylistDb
-    let nowPlayableCommandHandler: NowPlayableCommandHandler
+    public let actionManager: ActionManager
+    public let playlistManager: PlaylistManager
+    public let playablesManager: PlayablesManager
+    public let playlistSettings: PlaylistSettings
+    public let playlistDb: PlaylistDb
+    let nowPlayableCommandHandler: NowPlayableCommandHandler    // Not public - cannot be accessed outside the main-app's module
 #if os (iOS)
-    let audioInterruptHandler: AudioInterruptHandler
+    let audioInterruptHandler: AudioInterruptHandler            // Not public - cannot be accessed outside the main-app's module
 #endif
+    
+    public var actionContext: ActionContext {
+        get { ActionContext (
+                actionManager: actionManager,
+                playlistManager: playlistManager,
+                playablesManager: playablesManager,
+                playlistSettings: playlistSettings
+        ) }
+    }
 }

@@ -137,6 +137,8 @@ struct my_music_appApp: App {
             let nowPlayableCommandHandler = NowPlayableCommandHandler (playablesManager: playablesManager)
             nowPlayableCommandHandler.setupRemoteCommandCenter ()
             
+            let actionManager = ActionManager ()
+            
 #if os (iOS)
             let audioInterruptHandler = AudioInterruptHandler (playablesManager: playablesManager, settings: settings)
 #endif
@@ -144,6 +146,7 @@ struct my_music_appApp: App {
             initialized = true
 #if os (iOS)
             appContext = AppContext (
+                            actionManager: actionManager,
                             playlistManager: playlistManager,
                             playablesManager: playablesManager,
                             playlistSettings: settings,

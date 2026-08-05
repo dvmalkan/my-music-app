@@ -43,6 +43,7 @@ fileprivate class SaveSettings {
 // Present all Playables of specified FolderPlaylist in a list view.
 struct FolderPlayablesView: View {
     private let appContext: AppContext
+    private let actionContext: ActionContext
     private let folderPlaylist: FolderPlaylist?     // Is optional in the case when there are no shared songs
     @State private var textFieldFilterText: String = ""
     @State private var filterText: String = ""
@@ -76,6 +77,7 @@ struct FolderPlayablesView: View {
 
     init (appContext: AppContext) {
         self.appContext = appContext
+        self.actionContext = appContext.actionContext
         self.folderPlaylist = appContext.playlistManager.localFolderPlaylist
         self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
         self.filterAndSortDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
@@ -378,17 +380,23 @@ struct FolderPlayablesView: View {
     }
     
     private func playPreview (playable: Playable) {
-        guard let folderPlaylist else { return }
-        folderPlaylist.playPreview (playable: playable)
-        showPreviewAlert = true
-        previewingPlayable = playable
-        FinishedPlayingNotifier.shared.inPreview = true
+        do {
+            let action = PreviewPlayAction (playable: playable)
+            try actionContext.actionManager.perform (action: action, actionContext: actionContext)
+            showPreviewAlert = true
+            previewingPlayable = playable
+        } catch {
+            AppLog.error ("PlayPreview failed. Error: \(error)")
+        }
     }
     
     private func stopPreview (playable: Playable) {
-        guard let folderPlaylist else { return }
-        folderPlaylist.stopPreview (playable: playable)
-        FinishedPlayingNotifier.shared.inPreview = false
+        do {
+            let action = PreviewStopAction (playable: playable)
+            try actionContext.actionManager.perform (action: action, actionContext: actionContext)
+        } catch {
+            AppLog.error ("StopPreview failed. Error: \(error)")
+        }
     }
 
     private func handleFinishedPreviewPlaying () {
