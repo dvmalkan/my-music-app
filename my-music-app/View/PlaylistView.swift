@@ -9,6 +9,7 @@ import SwiftUI
 import Playlist
 
 struct PlaylistView: View {
+    let appContext: AppContext
     @ObservedObject var playlistManager: PlaylistManager
     @Binding var basePlaylist: Playlist?
 
@@ -20,6 +21,12 @@ struct PlaylistView: View {
     @State private var inEditMode: Bool = false
 
     private let buttonIconSize:CGFloat = 30.0
+    
+    init (appContext: AppContext, basePlaylist: Binding<Playlist?>) {
+        self.appContext = appContext
+        self.playlistManager = appContext.playlistManager
+        self._basePlaylist = basePlaylist
+    }
 
     var body: some View {
         
@@ -174,7 +181,8 @@ public extension Notification.Name {
 
 #Preview {
     @Previewable @State var basePlaylist: Playlist?
-    let playlistManager = PlaylistManager.shared ()
-    PlaylistView (playlistManager: playlistManager, basePlaylist: $basePlaylist)
+    if let appContext = my_music_appApp.appContext {
+        PlaylistView (appContext: appContext, basePlaylist: $basePlaylist)
+    }
 }
 

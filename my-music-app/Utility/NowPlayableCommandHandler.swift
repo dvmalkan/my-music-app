@@ -10,11 +10,9 @@ import Playlist
 import MyUtilLib
 
 class NowPlayableCommandHandler {
-    nonisolated(unsafe) private static var sharedInstance: NowPlayableCommandHandler?
-    
     var playablesManager: PlayablesManager
     
-    private init (playablesManager: PlayablesManager) {
+    public init (playablesManager: PlayablesManager) {
         self.playablesManager = playablesManager
     }
     
@@ -22,15 +20,6 @@ class NowPlayableCommandHandler {
         AppLog.info ("Deinit of NowPlayableHandler called .. a potential problem, except when the App ends")
     }
     
-    @discardableResult
-    public static func sharedInit (playablesManager: PlayablesManager) -> NowPlayableCommandHandler {
-        if sharedInstance == nil {
-            sharedInstance = NowPlayableCommandHandler (playablesManager: playablesManager)
-        }
-        
-        return sharedInstance!
-    }
-
     func setupRemoteCommandCenter () {
         let commandCenter = MPRemoteCommandCenter.shared ()
         

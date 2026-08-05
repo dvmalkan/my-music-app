@@ -125,9 +125,11 @@ struct PlayableRow: View {
 }
 
 #Preview {
-    let playablesManager = PlayablesManager.shared ()
-    let allPlaylist = try! getAllPlaylist ()
-    let playable = allPlaylist.getPlayables ()![0]
-    let listPlayable = ListPlayable (positionID: 0, playable: playable)
-    PlayableRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: .Automatic, showInPlaylist: true)
+    if let appContext = my_music_appApp.appContext {
+        let playablesManager = appContext.playablesManager
+        let allPlaylist = try! getAllPlaylist ()
+        let playable = allPlaylist.getPlayables ()![0]
+        let listPlayable = ListPlayable (positionID: 0, playable: playable)
+        PlayableRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: .Automatic, showInPlaylist: true)
+    }
 }

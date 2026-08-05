@@ -27,10 +27,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func importAllURLs (urlContexts: Set<UIOpenURLContext>) async {
+        guard let appContext = my_music_appApp.appContext else { return }
+        
         AppLog.info ("openURLContexts count: \(urlContexts.count)")
         urlContexts.forEach { AppLog.info ("Context URL: \($0.url)") }
         
-        let playlistManager = PlaylistManager.shared ()
+        let playlistManager = appContext.playlistManager
         guard let localFolderPlaylist = playlistManager.localFolderPlaylist else { return }
         
         for context in urlContexts {

@@ -17,7 +17,8 @@ struct my_music_appApp: App {
 #if os (iOS)
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
 #endif
-    public private(set) static var initialized = false
+    private static var initialized = false
+    public private(set) static var appContext: AppContext? = nil
     
     // checkAppleMusicSubscription needs an internet connection to determine if user has a subscription
     private static func checkAppleMusicSubscription (settings: PlaylistSettings) async -> Bool {
@@ -92,7 +93,7 @@ struct my_music_appApp: App {
         
         AppLog.info ("Initializing my_music_appApp")
         
-        let settings = PlaylistSettings.sharedInit ()
+        let settings = PlaylistSettings ()
         checkDeviceType (settings: settings)
         
         createAppFolders ()
@@ -104,7 +105,7 @@ struct my_music_appApp: App {
         let dbURL = AppFilesAndFolders.shared.sqliteDBURL
         AppLog.info ("dbURL = \(dbURL)")
         
-        let playlistDb = PlaylistDb.initShared (dbURL: dbURL)
+        let playlistDb = PlaylistDb (dbURL: dbURL)
         
         do {
             try playlistDb.openOrCreate ()
@@ -113,8 +114,8 @@ struct my_music_appApp: App {
             
             try playlistDb.completeUpgradeToVersion5 (allPlaylist: allPlaylist)
             
-            let playlistManager = PlaylistManager.sharedInit (allPlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
-            let playablesManager = PlayablesManager.sharedInit (allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
+            let playlistManager = PlaylistManager (allPlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
+            let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
             
             Task {
                 let hasAppleMusicSubscription = await checkAppleMusicSubscription (settings: settings)
@@ -133,14 +134,30 @@ struct my_music_appApp: App {
                 }
             }
             
-            let nowPlayableCommandHandler = NowPlayableCommandHandler.sharedInit (playablesManager: playablesManager)
+            let nowPlayableCommandHandler = NowPlayableCommandHandler (playablesManager: playablesManager)
             nowPlayableCommandHandler.setupRemoteCommandCenter ()
             
 #if os (iOS)
-            AudioInterruptHandler.sharedInit (playablesManager: playablesManager, settings: settings)
+            let audioInterruptHandler = AudioInterruptHandler (playablesManager: playablesManager, settings: settings)
 #endif
             
             initialized = true
+#if os (iOS)
+            appContext = AppContext (
+                            playlistManager: playlistManager,
+                            playablesManager: playablesManager,
+                            playlistSettings: settings,
+                            playlistDb: playlistDb,
+                            nowPlayableCommandHandler: nowPlayableCommandHandler,
+                            audioInterruptHandler: audioInterruptHandler)
+#else
+            appContext = AppContext (
+                            playlistManager: playlistManager,
+                            playablesManager: playablesManager,
+                            playlistSettings: settings,
+                            playlistDb: playlistDb,
+                            nowPlayableCommandHandler: nowPlayableCommandHandler)
+#endif
         } catch {
             let message = "Failed to initialize correctly. Error: \(error)"
             AppLog.error (message)
@@ -156,11 +173,7 @@ struct my_music_appApp: App {
     // Setup the Primary Scene
     var body: some Scene {
         WindowGroup {
-            let settings = PlaylistSettings.shared ()
-            let playlistManager = PlaylistManager.shared ()
-            let playablesManager = PlayablesManager.shared ()
-            
-            ContentView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
+            ContentView (appContext: my_music_appApp.appContext!)
         }
     }
 }

@@ -42,7 +42,8 @@ fileprivate class SaveSettings {
 
 // Present all Playables of specified FolderPlaylist in a list view.
 struct FolderPlayablesView: View {
-    let folderPlaylist: FolderPlaylist?     // Is optional in the case when there are no shared songs
+    private let appContext: AppContext
+    private let folderPlaylist: FolderPlaylist?     // Is optional in the case when there are no shared songs
     @State private var textFieldFilterText: String = ""
     @State private var filterText: String = ""
     @State private var folderPlayables: [Playable] = []
@@ -73,8 +74,9 @@ struct FolderPlayablesView: View {
     @State private var showPreviewAlert = false
     @State private var previewingPlayable: Playable?
 
-    init (folderPlaylist: FolderPlaylist?) {
-        self.folderPlaylist = folderPlaylist
+    init (appContext: AppContext) {
+        self.appContext = appContext
+        self.folderPlaylist = appContext.playlistManager.localFolderPlaylist
         self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
         self.filterAndSortDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
         self.newURLs = []
@@ -422,12 +424,11 @@ struct FolderPlayablesView: View {
     private func importAudioFiles (urls: [URL]) async -> [String] {
         var messages: [String] = []
 
-        let playlistManager = PlaylistManager.shared ()
-        guard let localFolderPlaylist = playlistManager.localFolderPlaylist else { return messages }
+        guard let folderPlaylist else { return messages }
         
         for url in urls {
             do {
-                try await localFolderPlaylist.importAudioFile (sourceURL: url, propagateChange: true)
+                try await folderPlaylist.importAudioFile (sourceURL: url, propagateChange: true)
                 messages.append ("Imported: \(url.lastPathComponent)")
             } catch {
                 let message = "Failed to import: \(url.lastPathComponent). Error: \(error)"

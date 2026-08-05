@@ -12,13 +12,11 @@ import Playlist
 import MyUtilLib
 
 class AudioInterruptHandler {
-    nonisolated(unsafe) private static var sharedInstance: AudioInterruptHandler?
-    
     private let playablesManager: PlayablesManager
     private let settings: PlaylistSettings
     private var listening: Bool = false
     
-    private init (playablesManager: PlayablesManager, settings: PlaylistSettings) {
+    public init (playablesManager: PlayablesManager, settings: PlaylistSettings) {
         self.playablesManager = playablesManager
         self.settings = settings
         
@@ -36,15 +34,6 @@ class AudioInterruptHandler {
         NotificationCenter.default.removeObserver (self, name: .mediaPlayer, object: nil)
     }
     
-    @discardableResult
-    public static func sharedInit (playablesManager: PlayablesManager, settings: PlaylistSettings) -> AudioInterruptHandler {
-        if sharedInstance == nil {
-            sharedInstance = AudioInterruptHandler (playablesManager: playablesManager, settings: settings)
-        }
-        
-        return sharedInstance!
-    }
-
     private func listenToInterrupts () {
         if !listening {
             AppLog.info ("Listening to interrupts")

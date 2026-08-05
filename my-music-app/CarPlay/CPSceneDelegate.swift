@@ -28,12 +28,17 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
 
     override init () {
         my_music_appApp.initialize ()
+        guard let appContext = my_music_appApp.appContext else {
+            let message = "Failed to get appContext."
+            AppLog.error (message)
+            fatalError (message)
+        }
         
         AppLog.info ("In CPSceneDelegate.init")
         
-        self.playlistManager = PlaylistManager.shared ()
-        self.playablesManager = PlayablesManager.shared ()
-        self.settings = PlaylistSettings.shared ()
+        self.playlistManager = appContext.playlistManager
+        self.playablesManager = appContext.playablesManager
+        self.settings = appContext.playlistSettings
         
         self.cpPlaylist = CPPlaylist (playlistManager: playlistManager, playablesManager: playablesManager)
         self.cpPlayables = CPPlayables (playablesManager: playablesManager, settings: settings)

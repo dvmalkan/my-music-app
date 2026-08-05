@@ -10,6 +10,7 @@ import SwiftUI
 import Playlist
 
 struct PlayablesView: View {
+    private let appContext: AppContext
     @ObservedObject private var playablesManager: PlayablesManager
     private let playlistManager: PlaylistManager
     private let settings: PlaylistSettings
@@ -34,10 +35,11 @@ struct PlayablesView: View {
     private let smallIconSize = 20.0
     private let updateFilterTextDebouncer: Debouncer
 
-    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings) {
-        self.playlistManager = playlistManager
-        self.playablesManager = playablesManager
-        self.settings = settings
+    init (appContext: AppContext) {
+        self.appContext = appContext
+        self.playlistManager = appContext.playlistManager
+        self.playablesManager = appContext.playablesManager
+        self.settings = appContext.playlistSettings
         
         self.currentGroupByString = settings.groupByModel.currentGroupBy.rawValue
 
@@ -514,9 +516,8 @@ public extension Notification.Name {
 }
 
 #Preview {
-    let settings = PlaylistSettings.shared ()
-    let playlistManager = PlaylistManager.shared ()
-    let playablesManager = PlayablesManager.shared ()
-    PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
+    if let appContext = my_music_appApp.appContext {
+        PlayablesView (appContext: appContext)
+    }
 }
 

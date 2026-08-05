@@ -145,7 +145,9 @@ struct PlaylistRow : View {
 }
 
 #Preview {
-    let playlistManager = PlaylistManager.shared ()
-    let playlists = playlistManager.getPlaylists (filterText: "")
-    PlaylistRow (playlistManager: playlistManager, playlist: playlists[0], inEditMode: false)
+    if let appContext = my_music_appApp.appContext {
+        let playlistManager = appContext.playlistManager
+        let playlists = playlistManager.getPlaylists (filterText: "")
+        PlaylistRow (playlistManager: playlistManager, playlist: playlists[0], inEditMode: false)
+    }
 }

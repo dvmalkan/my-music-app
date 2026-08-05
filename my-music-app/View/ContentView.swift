@@ -9,23 +9,19 @@ import SwiftUI
 import Playlist
 
 struct ContentView: View {
-    var playlistManager: PlaylistManager
-    var playablesManager: PlayablesManager
-    var settings: PlaylistSettings
+    var appContext: AppContext
     
     @State var tabSelection: Int
     @State var basePlaylist: Playlist?
     
-    init (playlistManager: PlaylistManager, playablesManager: PlayablesManager, settings: PlaylistSettings) {
-        self.playlistManager = playlistManager
-        self.playablesManager = playablesManager
-        self.settings = settings
+    init (appContext: AppContext) {
+        self.appContext = appContext
         self.tabSelection = 2
     }
     
     var body: some View {
         TabView (selection: $tabSelection) {
-            PlaylistView (playlistManager: playlistManager, basePlaylist: $basePlaylist)
+            PlaylistView (appContext: appContext, basePlaylist: $basePlaylist)
                 .tag (1)
                 .tabItem {
                     DynamicPlaylist.getDefaultImage ()
@@ -33,26 +29,26 @@ struct ContentView: View {
                 }
                 .onChange (of: basePlaylist) {
                     if let basePlaylist {
-                        playablesManager.set (basePlaylist: basePlaylist, propagateChange: true)
+                        appContext.playablesManager.set (basePlaylist: basePlaylist, propagateChange: true)
                         tabSelection = 2
                     }
                 }
             
-            PlayablesView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
+            PlayablesView (appContext: appContext)
                 .tag (2)
                 .tabItem {
                     PlayableItem.getDefaultImage ()
                     Text ("Songs")
                 }
             
-            FolderPlayablesView (folderPlaylist: playlistManager.localFolderPlaylist)
+            FolderPlayablesView (appContext: appContext)
                 .tag (3)
                 .tabItem {
                     Text ("Local")
                     Image (systemName: "note.text")
                 }
 
-            SettingsView (settings: settings)
+            SettingsView (settings: appContext.playlistSettings)
                 .tag (4)
                 .tabItem {
                     Text ("Settings")
@@ -70,8 +66,7 @@ struct ContentView: View {
 } // ContentView
 
 #Preview {
-    let settings = PlaylistSettings.shared ()
-    let playlistManager = PlaylistManager.shared ()
-    let playablesManager = PlayablesManager.shared ()
-    ContentView (playlistManager: playlistManager, playablesManager: playablesManager, settings: settings)
+    if let appContext = my_music_appApp.appContext {
+        ContentView (appContext: appContext)
+    }
 }
