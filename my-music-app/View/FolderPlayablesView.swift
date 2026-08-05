@@ -407,13 +407,17 @@ struct FolderPlayablesView: View {
     }
     
     private func delete (playable: Playable) {
-        guard let folderPlaylist else { return }
-        
-        folderPlaylist.delete (playableKey: playable.key, propagateChange: true)
-        
-        if self.selectedPlayable == playable {
-            // Clear selectedPlayable - as it is no longer valid
-            self.selectedPlayable = nil
+        do {
+            guard let folderPlaylist else { return }
+            let action = DeletePlayableAction (folderPlaylist: folderPlaylist, playableKey: playable.key)
+            try actionContext.actionManager.perform (action: action, actionContext: actionContext)
+
+            if self.selectedPlayable == playable {
+                // Clear selectedPlayable - as it is no longer valid
+                self.selectedPlayable = nil
+            }
+        } catch {
+            AppLog.error ("Delete playable failed. Error: \(error)")
         }
     }
     
@@ -421,7 +425,12 @@ struct FolderPlayablesView: View {
         guard let folderPlaylist else { return }
         for id in self.selectedIDs {
             if let playable = folderPlayables.first (where: { $0.id == id }) {
-                folderPlaylist.delete (playableKey: playable.key, propagateChange: true)
+                do {
+                    let action = DeletePlayableAction (folderPlaylist: folderPlaylist, playableKey: playable.key)
+                    try actionContext.actionManager.perform (action: action, actionContext: actionContext)
+                } catch {
+                    AppLog.error ("Delete playable failed. Error: \(error)")
+                }
             }
         }
         
