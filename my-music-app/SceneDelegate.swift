@@ -28,6 +28,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     private func importAllURLs (urlContexts: Set<UIOpenURLContext>) async {
         guard let appContext = my_music_appApp.appContext else { return }
+        let actionContext = appContext.actionContext
         
         AppLog.info ("openURLContexts count: \(urlContexts.count)")
         urlContexts.forEach { AppLog.info ("Context URL: \($0.url)") }
@@ -40,10 +41,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             AppLog.info ("Received shared file: \(sourceURL)")
             
             do {
-                try await localFolderPlaylist.importAudioFile (sourceURL: sourceURL, propagateChange: true)
+                let action = ImportAudioFileAction (folderPlaylist: localFolderPlaylist, sourceURL: sourceURL)
+                try await actionContext.actionManager.performAsync (action: action, actionContext: actionContext)
                 NotificationCenter.default.post (name: .receivedSharedFile, object: nil)
             } catch {
-                AppLog.error ("Audio file import failed. For url: \(sourceURL). Error: \(error)")
+                AppLog.error ("Audio file receive failed. For url: \(sourceURL). Error: \(error)")
             }
         }
     }

@@ -445,7 +445,8 @@ struct FolderPlayablesView: View {
         
         for url in urls {
             do {
-                try await folderPlaylist.importAudioFile (sourceURL: url, propagateChange: true)
+                let action = ImportAudioFileAction (folderPlaylist: folderPlaylist, sourceURL: url)
+                try await actionContext.actionManager.performAsync (action: action, actionContext: actionContext)
                 messages.append ("Imported: \(url.lastPathComponent)")
             } catch {
                 let message = "Failed to import: \(url.lastPathComponent). Error: \(error)"
@@ -464,7 +465,8 @@ struct FolderPlayablesView: View {
         for id in self.selectedIDs {
             if let playable = folderPlayables.first (where: { $0.id == id }) {
                 do {
-                    try folderPlaylist.exportAudioFile (playableKey: playable.key, destinationFolder: destinationFolder, exportPolicy: exportPolicy)
+                    let action = ExportAudioFileAction (folderPlaylist: folderPlaylist, playableKey: playable.key, destinationFolder: destinationFolder, exportPolicy: exportPolicy)
+                    try actionContext.actionManager.perform (action: action, actionContext: actionContext)
                     messages.append ("Exported: \(playable.playableItem.getTitle ())")
                 } catch {
                     let message = "Failed to export: \(playable.playableItem.getTitle ()). Error:\(error)"
