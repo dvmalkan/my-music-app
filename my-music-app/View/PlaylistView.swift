@@ -46,7 +46,7 @@ struct PlaylistView: View {
                 }
                 .padding (.leading)
                 .disabled (inEditMode)
-                .accessibilityLabel ("Create New Playlist")
+                .accessibilityLabel ("Create New Handpicked Playlist")
                 
                 Spacer ()
                 
@@ -129,7 +129,7 @@ struct PlaylistView: View {
             } // HStack
             List (selection: $playlistManager.selectedId) {
                 ForEach (playlistManager.getPlaylists (filterText: playlistManager.filterText)) { playlist in
-                    PlaylistRow (playlistManager: playlistManager, playlist: playlist, inEditMode: inEditMode)
+                    PlaylistRow (appContext: appContext, playlist: playlist, inEditMode: inEditMode)
                         .deleteDisabled (playlistManager.canBeDeleted (playlist: playlist))
                 }
                 .listStyle (.plain)
@@ -154,21 +154,18 @@ struct PlaylistView: View {
     
     private func createStaticPlaylist () {
         do {
-            let name = playlistName.trimmingCharacters (in: .whitespacesAndNewlines)
-            try playlistManager.createStaticPlaylist (name: name, propagateChange: true)
+            let action = CreateHandpickedPlaylistAction (playlistName: playlistName)
+            try action.perform (actionContext: appContext.actionContext)
             playlistName = ""
             inSavePlaylist = false
             newPlaylistFocused = false
         } catch {
             switch error {
-            case let ErrorPlaylistCreate.NullName(value):
-                alertMessage = value
-                showAlert = true
-            case let ErrorPlaylistCreate.AlreadyExists(value):
+            case let ErrorPlaylist.CreateError(value):
                 alertMessage = value
                 showAlert = true
             default:
-                alertMessage = "Create Failed: Unknown error"
+                alertMessage = "Create Failed: \(error)"
                 showAlert = true
             }
         }

@@ -300,8 +300,8 @@ struct FolderPlayablesView: View {
         } message: { playable in
             Text ("Previewing: \(playable.playableItem.getTitle ())")
         }
-        .alert ("Delete Song?", isPresented: $showDeleteAlert, presenting: playableToDelete) { playable in
-            Button ("Delete", role: .destructive) {
+        .alert ("Deleting Song..", isPresented: $showDeleteAlert, presenting: playableToDelete) { playable in
+            Button ("Confirm", role: .destructive) {
                 delete (playable: playable)
                 playableToDelete = nil
             }
@@ -309,7 +309,8 @@ struct FolderPlayablesView: View {
                 playableToDelete = nil
             }
         } message: { playable in
-            Text ("Are you sure you want to delete: \(playable.playableItem.getTitle ())?")
+            Text ("\(playable.playableItem.getTitle ())")
+                .font (.title)
         }
         .onAppear {
             NotificationCenter.default.addObserver (forName: .finishedPreviewPlaying, object: nil, queue: .main) { _ in
@@ -340,10 +341,10 @@ struct FolderPlayablesView: View {
     private func filterAndSort () {
         var playables: [Playable]
         do {
-            // Create a dynamicPlaylist to apply the filterText
-            let dynamicPlaylist = try DynamicPlaylist (name: "FolderFilterPlaylist", description: "", basePlaylist: folderPlaylist, filterExpression: filterText)
+            // Create a SmartPlaylist to apply the filterText
+            let smartPlaylist = try SmartPlaylist (name: "FolderFilterPlaylist", description: "", basePlaylist: folderPlaylist, filterExpression: filterText)
             
-            playables = dynamicPlaylist.getPlayables () ?? []
+            playables = smartPlaylist.getPlayables () ?? []
             
             // Sort by name (case-insensitive)
             folderPlayables = playables.sorted { lhs, rhs in

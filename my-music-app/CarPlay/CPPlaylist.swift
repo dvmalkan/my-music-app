@@ -27,7 +27,7 @@ class CPPlaylist {
         self.imageCache = ImageCache ()
         
         cpListTemplate = CPListTemplate (title: "Playlists", sections: [])
-        cpListTemplate.tabImage = DynamicPlaylist.getDefaultUIImage ()
+        cpListTemplate.tabImage = SmartPlaylist.getDefaultUIImage ()
         updateDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
     }
     

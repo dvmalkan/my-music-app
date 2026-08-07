@@ -15,15 +15,15 @@ struct PlayablesView: View {
     private let playlistManager: PlaylistManager
     private let settings: PlaylistSettings
     
-    @FocusState private var newDynamicPlaylistTextfieldFocused: Bool
+    @FocusState private var newSmartPlaylistTextfieldFocused: Bool
     
     @State private var filterText: String = ""
     @State private var savedFilterText: String = ""
 
     @State private var currentGroupByString: String
 
-    @State private var creatingDynamicPlaylist = false
-    @State private var dynamicPlaylistName: String = ""
+    @State private var creatingSmartPlaylist = false
+    @State private var smartPlaylistName: String = ""
     @State private var inEditMode = false
     
     @State private var showAlert = false
@@ -110,27 +110,27 @@ struct PlayablesView: View {
                     }
                 Spacer ()
                 if !inEditMode {
-                    Button (action: { // Create Dynamic Playlist
-                        creatingDynamicPlaylist = true
-                        newDynamicPlaylistTextfieldFocused = true
+                    Button (action: { // Create Smart Playlist
+                        creatingSmartPlaylist = true
+                        newSmartPlaylistTextfieldFocused = true
                     }) {
-                        DynamicPlaylist.getDefaultImage ()
+                        SmartPlaylist.getDefaultImage ()
                             .resizable()
                             .frame (width: buttonIconSize, height: buttonIconSize)
                     }
                     .padding (.trailing)
-                    .disabled (playablesManager.filterText.isEmpty || creatingDynamicPlaylist)
+                    .disabled (playablesManager.filterText.isEmpty || creatingSmartPlaylist)
                 }
-                if inEditMode && playablesManager.basePlaylistIsDynamic () {
+                if inEditMode && playablesManager.basePlaylistIsSmart () {
                     Button (action: {   // Save
-                        saveDynamicPlaylistFilterExpression ()
+                        saveSmartPlaylistFilterExpression ()
                     }) {
                         Image (systemName: "square.and.arrow.down")
                             .resizable ()
                             .frame (width: buttonIconSize, height: buttonIconSize)
                     }
                     .padding (.trailing)
-                    .disabled (isDynamicPlaylistEdited ())
+                    .disabled (isSmartPlaylistEdited ())
                     Button (action: {   // Cancel Edit
                         inEditMode = false
                     }) { // Cancel
@@ -143,25 +143,25 @@ struct PlayablesView: View {
             } // HStack
             
             HStack {
-                if creatingDynamicPlaylist {
+                if creatingSmartPlaylist {
                     Spacer ()
-                    TextField ("", text:$dynamicPlaylistName, prompt: Text("New Smart Playlist Name"))
+                    TextField ("", text:$smartPlaylistName, prompt: Text("New Smart Playlist Name"))
                         .padding ()
 #if os (iOS)
                         .textInputAutocapitalization (.never)
 #endif
                         .disableAutocorrection (true)
-                        .clearableText ($dynamicPlaylistName)
+                        .clearableText ($smartPlaylistName)
                         .overlay(
                             RoundedRectangle (cornerRadius: 10)
                                 .stroke (Color.cyan, lineWidth: 2)
                         )
                         .onSubmit {
-                            createDynamicPlaylist (name: dynamicPlaylistName)
+                            CreateSmartPlaylist (name: smartPlaylistName)
                         }
-                        .focused ($newDynamicPlaylistTextfieldFocused)
+                        .focused ($newSmartPlaylistTextfieldFocused)
                     Button (action: {   // Create/Save
-                        createDynamicPlaylist (name: dynamicPlaylistName)
+                        CreateSmartPlaylist (name: smartPlaylistName)
                     }) {
                         Image (systemName: "square.and.arrow.down")
                             .resizable ()
@@ -170,8 +170,8 @@ struct PlayablesView: View {
                     .padding (.trailing)
                     Button (action: {   // Cancel
                         withAnimation (.easeOut) {
-                            creatingDynamicPlaylist = false
-                            newDynamicPlaylistTextfieldFocused = false
+                            creatingSmartPlaylist = false
+                            newSmartPlaylistTextfieldFocused = false
                         }
                     }) {
                         Image (systemName: "xmark")
@@ -179,7 +179,7 @@ struct PlayablesView: View {
                             .frame (width: smallIconSize, height: smallIconSize)
                     }
                     .padding (.trailing)
-                }   // end of "if creatingDynamicPlaylist"
+                }   // end of "if creatingSmartPlaylist"
             } // HStack
             
             ScrollViewReader { scrollviewReader in
@@ -409,17 +409,17 @@ struct PlayablesView: View {
     }
    
     private func selectedPlaylistCanBeEdited () -> Bool {
-        if creatingDynamicPlaylist { return false }
+        if creatingSmartPlaylist { return false }
         return !playablesManager.basePlaylist.isReadOnly
         }
     
     private func setEditModeData () {
         playablesManager.setInEditMode (inEditMode: inEditMode)
-        if playablesManager.basePlaylistIsDynamic () {
+        if playablesManager.basePlaylistIsSmart () {
             if inEditMode {
-                if let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist {
+                if let smartPlaylist = playablesManager.basePlaylist as? SmartPlaylist {
                     savedFilterText = playablesManager.filterText
-                    playablesManager.filterText = dynamicPlaylist.filterExpression ?? ""
+                    playablesManager.filterText = smartPlaylist.filterExpression ?? ""
                 }
             } else {
                 playablesManager.filterText = savedFilterText
@@ -433,25 +433,20 @@ struct PlayablesView: View {
         return inEditMode && staticPlaylist != nil
     }
 
-    private func createDynamicPlaylist (name: String) {
+    private func CreateSmartPlaylist (name: String) {
         do {
-            try playlistManager.createDynamicPlaylist (
-                name: name,
-                basePlaylist: playablesManager.basePlaylist,
-                filterExpression: playablesManager.filterText, propagateChange: true)
-            alertMessage = "Smart Playlist \(dynamicPlaylistName) created"
+            let action = CreateSmartPlaylistAction (playlistName: name, basePlaylist: playablesManager.basePlaylist, filterExpression: playablesManager.filterText)
+            try action.perform (actionContext: appContext.actionContext)
+            alertMessage = "Smart Playlist \(smartPlaylistName) created"
             showAlert = true
             
-            dynamicPlaylistName = ""
-            creatingDynamicPlaylist = false
-            newDynamicPlaylistTextfieldFocused = false
+            smartPlaylistName = ""
+            creatingSmartPlaylist = false
+            newSmartPlaylistTextfieldFocused = false
             playablesManager.filterText = ""
         } catch {
             switch error {
-            case let ErrorPlaylistCreate.NullName(value):
-                alertMessage = value
-                showAlert = true
-            case let ErrorPlaylistCreate.AlreadyExists(value):
+            case let ErrorPlaylist.CreateError(value):
                 alertMessage = value
                 showAlert = true
             default:
@@ -461,19 +456,19 @@ struct PlayablesView: View {
         }
     }
     
-    private func saveDynamicPlaylistFilterExpression () {
-        guard let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist else {
+    private func saveSmartPlaylistFilterExpression () {
+        guard let smartPlaylist = playablesManager.basePlaylist as? SmartPlaylist else {
             return
         }
-        dynamicPlaylist.set (filterExpression: playablesManager.filterText)
+        smartPlaylist.set (filterExpression: playablesManager.filterText)
         inEditMode = false
     }
     
-    private func isDynamicPlaylistEdited () -> Bool {
-        guard let dynamicPlaylist = playablesManager.basePlaylist as? DynamicPlaylist else {
+    private func isSmartPlaylistEdited () -> Bool {
+        guard let smartPlaylist = playablesManager.basePlaylist as? SmartPlaylist else {
             return false
         }
-        return dynamicPlaylist.filterExpression == playablesManager.filterText
+        return smartPlaylist.filterExpression == playablesManager.filterText
     }
     
     private func showGroupRow (listPlayable: ListPlayable, groupBy: GroupBy) -> Bool {

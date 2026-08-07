@@ -24,7 +24,7 @@ struct ContentView: View {
             PlaylistView (appContext: appContext, basePlaylist: $basePlaylist)
                 .tag (1)
                 .tabItem {
-                    DynamicPlaylist.getDefaultImage ()
+                    SmartPlaylist.getDefaultImage ()
                     Text ("Playlists")
                 }
                 .onChange (of: basePlaylist) {
