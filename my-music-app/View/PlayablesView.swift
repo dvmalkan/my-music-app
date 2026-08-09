@@ -511,8 +511,7 @@ public extension Notification.Name {
 }
 
 #Preview {
-    if let appContext = my_music_appApp.appContext {
-        PlayablesView (appContext: appContext)
-    }
+    let appContext = my_music_appApp.getAppContext ()
+    PlayablesView (appContext: appContext)
 }
 

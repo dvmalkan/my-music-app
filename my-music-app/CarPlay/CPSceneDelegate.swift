@@ -28,11 +28,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
 
     override init () {
         my_music_appApp.initialize ()
-        guard let appContext = my_music_appApp.appContext else {
-            let message = "Failed to get appContext."
-            AppLog.error (message)
-            fatalError (message)
-        }
+        let appContext = my_music_appApp.getAppContext ()
         
         AppLog.info ("In CPSceneDelegate.init")
         

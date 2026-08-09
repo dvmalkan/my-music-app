@@ -57,7 +57,6 @@
 		CFB96ADE2C87C0DF003CBAED /* sample-1.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AD72C87B1DD003CBAED /* sample-1.m4a */; };
 		CFB96ADF2C87C0E5003CBAED /* sample-2.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CFB96AD82C87B1F5003CBAED /* sample-2.m4a */; };
 		CFB96AE52C87E5C1003CBAED /* PlayableRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB96AE42C87E5C1003CBAED /* PlayableRow.swift */; };
-		CFC827B32D1C64DF0021D588 /* Entitlements.plist in Resources */ = {isa = PBXBuildFile; fileRef = CFC827B22D1C64DF0021D588 /* Entitlements.plist */; };
 		CFE8637D2D07A715002CB3C3 /* GroupRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE8637C2D07A710002CB3C3 /* GroupRow.swift */; };
 		CFE8F0BC2CBC8A41001DB2E0 /* Playlist in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BB2CBC8A41001DB2E0 /* Playlist */; };
 		CFE8F0BE2CBC8A48001DB2E0 /* SetExpression in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BD2CBC8A48001DB2E0 /* SetExpression */; };
@@ -147,6 +146,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		CF6DBF153026616700E75553 /* Siri */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Siri; sourceTree = "<group>"; };
 		CFE863892D159A9F002CB3C3 /* CarPlay */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = CarPlay; sourceTree = "<group>"; };
 		CFF6C1FE2C9F65B400EE9C2B /* my-music-appTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "my-music-appTests"; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -212,6 +212,7 @@
 				CF0F18782C975EB000B2558A /* Info.plist */,
 				CFC827B22D1C64DF0021D588 /* Entitlements.plist */,
 				CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */,
+				CF6DBF153026616700E75553 /* Siri */,
 				CF8E51283021AB270025B04D /* AppContext.swift */,
 				CF2463DC2F664A6500622F5F /* SceneDelegate.swift */,
 				CF64C0392ED0FB810001BC8F /* FeatureManager.swift */,
@@ -303,6 +304,7 @@
 				CF6301192CBC56280061788F /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
+				CF6DBF153026616700E75553 /* Siri */,
 				CFE863892D159A9F002CB3C3 /* CarPlay */,
 			);
 			name = YoPlay;
@@ -406,7 +408,6 @@
 				CFB96ADF2C87C0E5003CBAED /* sample-2.m4a in Resources */,
 				CFB96ACC2C86AA7E003CBAED /* Preview Assets.xcassets in Resources */,
 				CFB96AC92C86AA7E003CBAED /* Assets.xcassets in Resources */,
-				CFC827B32D1C64DF0021D588 /* Entitlements.plist in Resources */,
 				CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -612,19 +613,16 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = "my-music-app/Entitlements.plist";
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"my-music-app/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 7FMZ46HYMC;
-				"DEVELOPMENT_TEAM[sdk=macosx*]" = 7FMZ46HYMC;
+				DEVELOPMENT_TEAM = 7FMZ46HYMC;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "my-music-app/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = YoPlay;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = NO;
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Play downloaded music";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -638,8 +636,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.ceredesign.yoplay;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = yoplay;
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = yoplayMac;
 				REGISTER_APP_GROUPS = NO;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SUPPORTS_MACCATALYST = NO;
@@ -657,19 +653,16 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = "my-music-app/Entitlements.plist";
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"my-music-app/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 7FMZ46HYMC;
-				"DEVELOPMENT_TEAM[sdk=macosx*]" = 7FMZ46HYMC;
+				DEVELOPMENT_TEAM = 7FMZ46HYMC;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "my-music-app/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = YoPlay;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = NO;
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Play downloaded music";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -683,8 +676,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.ceredesign.yoplay;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = yoplay;
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = yoplayMac;
 				REGISTER_APP_GROUPS = NO;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SUPPORTS_MACCATALYST = NO;

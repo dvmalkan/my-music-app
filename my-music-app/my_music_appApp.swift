@@ -18,7 +18,9 @@ struct my_music_appApp: App {
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
 #endif
     private static var initialized = false
-    public private(set) static var appContext: AppContext? = nil
+    private static var appContext: AppContext? = nil
+    
+    // private static var initializationTask: Task<Void, Never>?
     
     // checkAppleMusicSubscription needs an internet connection to determine if user has a subscription
     private static func checkAppleMusicSubscription (settings: PlaylistSettings) async -> Bool {
@@ -84,6 +86,24 @@ struct my_music_appApp: App {
         try? fileManager.createDirectory (at: appFilesAndFolders.databaseFolderURL, withIntermediateDirectories: true)
     }
     
+    static func getAppContext () -> AppContext {
+        if appContext == nil {
+            my_music_appApp.initialize ()
+        }
+        
+        /*
+        if let initializationTask {
+            await initializationTask.value
+        }
+         */
+        
+        guard let appContext else {
+            fatalError ("Cannot get Application Context")
+        }
+        
+        return appContext
+    }
+    
     static func initialize () {
         if initialized { return }
         
@@ -117,6 +137,7 @@ struct my_music_appApp: App {
             let playlistManager = PlaylistManager (allPlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
             let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
             
+            /*initializationTask = Task { */
             Task {
                 let hasAppleMusicSubscription = await checkAppleMusicSubscription (settings: settings)
                 settings.set (hasAppleMusicSubscription: hasAppleMusicSubscription)

@@ -245,9 +245,8 @@ struct SettingsView: View {
     }
 }
 #Preview {
-    if let appContext = my_music_appApp.appContext {
-        let settings = appContext.playlistSettings
-        SettingsView (settings: settings)
-    }
+    let appContext = my_music_appApp.getAppContext ()
+    let settings = appContext.playlistSettings
+    SettingsView (settings: settings)
 }
 

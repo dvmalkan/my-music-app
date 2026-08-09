@@ -27,7 +27,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func importAllURLs (urlContexts: Set<UIOpenURLContext>) async {
-        guard let appContext = my_music_appApp.appContext else { return }
+        let appContext = my_music_appApp.getAppContext ()
         let actionContext = appContext.actionContext
         
         AppLog.info ("openURLContexts count: \(urlContexts.count)")

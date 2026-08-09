@@ -178,8 +178,7 @@ public extension Notification.Name {
 
 #Preview {
     @Previewable @State var basePlaylist: Playlist?
-    if let appContext = my_music_appApp.appContext {
-        PlaylistView (appContext: appContext, basePlaylist: $basePlaylist)
-    }
+    let appContext = my_music_appApp.getAppContext ()
+    PlaylistView (appContext: appContext, basePlaylist: $basePlaylist)
 }
 

@@ -66,7 +66,6 @@ struct ContentView: View {
 } // ContentView
 
 #Preview {
-    if let appContext = my_music_appApp.appContext {
-        ContentView (appContext: appContext)
-    }
+    let appContext = my_music_appApp.getAppContext ()
+    ContentView (appContext: appContext)
 }
