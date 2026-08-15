@@ -7,8 +7,8 @@
 
 import Playlist
 
-@available(iOS 17.0, *)
-@available(macOS 12.0, *)
+@available(iOS 16.0, *)
+@available(macOS 13.0, *)
 public struct AppContext {
 
     public let actionManager: ActionManager

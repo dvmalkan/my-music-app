@@ -24,7 +24,7 @@
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
             uuid = "50ABF54C-0E9A-421F-B8F5-95B744CD527E"
-            shouldBeEnabled = "No"
+            shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "my-music-app/Siri/PlaylistIntents.swift"
@@ -34,6 +34,36 @@
             endingLineNumber = "72"
             landmarkName = "perform()"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "50ABF54C-0E9A-421F-B8F5-95B744CD527E - 84c82191e39f45ca"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for YoPlay.PlayPlaylistIntent.perform() async throws -&gt; some"
+                  moduleName = "YoPlay.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/deepakmalkan/source/iOS/my-music-app/my-music-app/Siri/PlaylistIntents.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "72"
+                  endingLineNumber = "72">
+               </Location>
+               <Location
+                  uuid = "50ABF54C-0E9A-421F-B8F5-95B744CD527E - bc972df2b9c699c4"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(2) suspend resume partial function for YoPlay.PlayPlaylistIntent.perform() async throws -&gt; some"
+                  moduleName = "YoPlay.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/deepakmalkan/source/iOS/my-music-app/my-music-app/Siri/PlaylistIntents.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "72"
+                  endingLineNumber = "72">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -81,6 +111,38 @@
             startingLineNumber = "111"
             endingLineNumber = "111"
             landmarkName = "perform(actionContext:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "C1A68F08-F062-4BA8-A5B6-F2FF8544995D"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "../SetExpression/Sources/SetExpression/SetExpressionNLP.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "167"
+            endingLineNumber = "167"
+            landmarkName = "parse(_:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "6C653B27-D97B-40B8-9137-D30C1DC7A757"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "../SetExpression/Sources/SetExpression/SetExpressionProcessor.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "72"
+            endingLineNumber = "72"
+            landmarkName = "init(inputExpression:propertyDefinitions:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
