@@ -39,7 +39,6 @@ private func authorizationHandler (status: MPMediaLibraryAuthorizationStatus) {
 // Get all music items that are stored on the device's user library.
 @available(iOS 15, *)
 private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) -> [Playable] {
-    let loadAppleMusic = settings?.loadAppleMusic ?? false
     let loadDuplicatePlayables = settings?.loadDuplicatePlayables ?? false
     
     var playables = [Playable] ()
@@ -57,11 +56,6 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
     var uniqueNames = Set<String> ()
     var numDuplicates = 0
     for mediaItem in mediaItems {
-        if mediaItem.isCloudItem {
-            // If a cloud item, it means that the item hasn't been downloaded.
-            // For now we do not support streaming, even though it should just work
-            continue
-        }
         
         if let title = mediaItem.title {
             let mediaType = mediaItem.mediaType
@@ -84,17 +78,10 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
                 
 #else
             let playableKey = PlayableKey (mediaItem: mediaItem)
-            let isDRM = MediaControllerPlayableItem.isDRM (mediaItem: mediaItem)
-            if isDRM {
-                if loadAppleMusic {
-                    playableItem = MediaControllerPlayableItem (playableKey: playableKey,mediaItem: mediaItem, playlistDb: playlistDb)
-                    // AppLog.info ("Created MediaControllerPlayableItem: \(name)")
-                } else {
-                    AppLog.info ("Did not load item with DRM: \(title)")
-                }
+            if let url = mediaItem.value (forProperty: MPMediaItemPropertyAssetURL) as? URL {
+                playableItem = MediaAudioPlayableItem (playableKey:playableKey, mediaItem: mediaItem, url: url, playlistDb: playlistDb)
             } else {
-                playableItem = MediaAudioPlayableItem (playableKey:playableKey, mediaItem: mediaItem, playlistDb: playlistDb)
-                // AppLog.info ("Created MediaAudioPlayableItem: \(name)")
+                playableItem = MediaControllerPlayableItem (playableKey: playableKey,mediaItem: mediaItem, playlistDb: playlistDb)
             }
 #endif
             if let playableItem {

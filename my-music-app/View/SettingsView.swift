@@ -169,11 +169,11 @@ struct SettingsView: View {
                 
                 if settings.hasAppleMusicSubscription {
                     Section {
-                        Toggle ("Load Apple Music Songs", isOn: $loadAppleMusic)
+                        Toggle ("Load Apple Music Playlists", isOn: $loadAppleMusic)
                     }
                     footer: {
                         if settings.currentLoadAppleMusic == loadAppleMusic {
-                            Text ("If set, then load Apple Music Songs in Library.")
+                            Text ("If set, then load Apple Music Playlists in Library.")
                         } else {
                             Text ("Change in setting will take effect on next app launch.")
                         }

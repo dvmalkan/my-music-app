@@ -40,12 +40,28 @@ struct my_music_appApp: App {
             return false
         }
     }
+    
+    private static func dumpPlaylist(_ playlist: MPMediaPlaylist) {
+        print("────────────────────────")
+        print("Name:       \(playlist.name ?? "")")
+        print("ID:         \(playlist.persistentID)")
+        print("Count:      \(playlist.count)")
+        print("Attributes: \(playlist.playlistAttributes.rawValue)")
+        print("MediaTypes: \(playlist.mediaTypes.rawValue)")
+        print("Description:\(playlist.description)")
+    }
 
     // To load the apple-music playlists, assume that all playables have already been loaded
     private static func loadAppleMusicPlaylists (playlistManager: PlaylistManager, settings: PlaylistSettings) {
         let query = MPMediaQuery.playlists ()
         let mediaPlaylists = query.collections as? [MPMediaPlaylist] ?? []
         for mediaPlaylist in mediaPlaylists {
+            
+            // dumpPlaylist (mediaPlaylist)
+            
+            // Do not bother with a mediaPlaylist if it's count is zero.
+            if mediaPlaylist.count <= 0 { continue }
+            
             let playlistName = mediaPlaylist.name ?? "Unnamed Apple Playlist"
             let mediaID = mediaPlaylist.persistentID
             let key = "\(mediaID)"
@@ -60,6 +76,7 @@ struct my_music_appApp: App {
                 }
                 guard let playlist = playlist else { continue }
                 
+                // Next seed up its Playables
                 let allPlaylist = playlistManager.allPlaylist
                 for mediaItem in mediaPlaylist.items {
                     let playableKey = PlayableKey (mediaItem: mediaItem)
@@ -71,8 +88,7 @@ struct my_music_appApp: App {
                         // AppLog.info ("Apple Playlist: \(playlistName) - no playable for - \(itemName)")
                     }
                 }
-            }
-            catch {
+            } catch {
                 AppLog.error ("Error creating Apple Music playlist.. \(playlistName): \(error)")
             }
         }
@@ -218,7 +234,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             // OLD try audioSession.setCategory (.playback, mode: .default, options: [.mixWithOthers, .allowAirPlay])
             let audioSession = AVAudioSession.sharedInstance ()
             try audioSession.setCategory (.playback, mode: .default)
-            
+            try audioSession.setActive (true)
+
             Task {
                 await requestMusicAuthorization ()
             }
