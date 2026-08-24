@@ -38,7 +38,7 @@ private func authorizationHandler (status: MPMediaLibraryAuthorizationStatus) {
 
 // Get all music items that are stored on the device's user library.
 @available(iOS 15, *)
-private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) -> [Playable] {
+private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings?) -> [Playable] {
     let loadDuplicatePlayables = settings?.loadDuplicatePlayables ?? false
     
     var playables = [Playable] ()
@@ -102,7 +102,7 @@ private func loadFromUserLibrary (playlistDb: PlaylistDb? = nil, settings: Playl
     return playables
 }
 
-private func loadAllFromUserLibraryAndDocumentsPath (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings? = nil) throws -> CompoundPlaylist {
+private func loadAllFromUserLibraryAndDocumentsPath (playlistDb: PlaylistDb? = nil, settings: PlaylistSettings?) throws -> CompoundPlaylist {
     let libraryPlayables = loadFromUserLibrary (playlistDb: playlistDb, settings: settings)
     let libraryPlaylist = try StaticPlaylist (name: ALL_LIBRARY_PLAYLIST_NAME, description: ALL_LIBRARY_PLAYLIST_DESCRIPTION, isReadOnly: true, canBeRenamed: false, canBeDeleted: false, playables: libraryPlayables)
 

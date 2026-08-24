@@ -50,7 +50,7 @@ struct PlayableProgressBar : View {
     private func getSliderValue () -> Float {
         guard let selection else { return 0.0 }
 
-        let currentTime = selection.playable.getCurrentTime ()
+        let currentTime = selection.playable.getCurrentTime (playContext: playablesManager.playContext)
         let duration = selection.playable.getDuration ()
         
         let value = Float (currentTime) / Float (duration)
@@ -82,10 +82,9 @@ struct PlayableProgressBar : View {
     
     func getCurrentTime () -> TimeInterval {
         guard let selection else { return 0 }
-        return selection.playable.getCurrentTime ()
+        return selection.playable.getCurrentTime (playContext: playablesManager.playContext)
     }
-
-}
+} // PlayableProgressBar
 
 #Preview {
 }

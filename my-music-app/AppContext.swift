@@ -15,6 +15,8 @@ public struct AppContext {
     public let playlistManager: PlaylistManager
     public let playablesManager: PlayablesManager
     public let playlistSettings: PlaylistSettings
+    public let regularAudioEngineManager: AVAudioEngineManager
+    public let previewAudioEngineManager: AVAudioEngineManager
     public let playlistDb: PlaylistDb
     let nowPlayableCommandHandler: NowPlayableCommandHandler    // Not public - cannot be accessed outside the main-app's module
 #if os (iOS)
@@ -26,7 +28,9 @@ public struct AppContext {
                 actionManager: actionManager,
                 playlistManager: playlistManager,
                 playablesManager: playablesManager,
-                playlistSettings: playlistSettings
+                playlistSettings: playlistSettings,
+                regularAudioEngineManager: regularAudioEngineManager,
+                previewAudioEngineManager: previewAudioEngineManager
         ) }
     }
 }

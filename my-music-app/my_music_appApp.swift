@@ -144,14 +144,18 @@ struct my_music_appApp: App {
         let playlistDb = PlaylistDb (dbURL: dbURL)
         
         do {
+            let regularAudioEngineManager = AVAudioEngineManager ()
+            let previewAudioEngineManager = AVAudioEngineManager ()
+            
             try playlistDb.openOrCreate ()
             
             let allPlaylist = try getAllPlaylist (playlistDb: playlistDb, settings: settings)
             
             try playlistDb.completeUpgradeToVersion5 (allPlaylist: allPlaylist)
             
+            let playContext = PlayContext (audioEngineManager: regularAudioEngineManager)
             let playlistManager = PlaylistManager (allPlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
-            let playablesManager = PlayablesManager (allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
+            let playablesManager = PlayablesManager (playContext: playContext, allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
             
             /*initializationTask = Task { */
             Task {
@@ -182,11 +186,14 @@ struct my_music_appApp: App {
             
             initialized = true
 #if os (iOS)
+
             appContext = AppContext (
                             actionManager: actionManager,
                             playlistManager: playlistManager,
                             playablesManager: playablesManager,
                             playlistSettings: settings,
+                            regularAudioEngineManager: regularAudioEngineManager,
+                            previewAudioEngineManager: previewAudioEngineManager,
                             playlistDb: playlistDb,
                             nowPlayableCommandHandler: nowPlayableCommandHandler,
                             audioInterruptHandler: audioInterruptHandler)
@@ -195,6 +202,8 @@ struct my_music_appApp: App {
                             playlistManager: playlistManager,
                             playablesManager: playablesManager,
                             playlistSettings: settings,
+                            regularAudioEngineManager: regularAudioEngineManager,
+                            previewAudioEngineManager: previewAudioEngineManager,
                             playlistDb: playlistDb,
                             nowPlayableCommandHandler: nowPlayableCommandHandler)
 #endif

@@ -206,7 +206,7 @@ struct PlayablesView: View {
                         playablesManager.updateForSelectedChange (propagateChange: true)
                     }
                     
-                    if !selectedListPlayable.playable.isPlaying () {
+                    if !selectedListPlayable.playable.isPlaying (playContext: playablesManager.playContext) {
                         playSelection (fromStart: true)
                     }
                     if !selectedListPlayable.isVisible {
@@ -385,7 +385,7 @@ struct PlayablesView: View {
     
     func getCurrentTime () -> TimeInterval {
         guard let selectedListPlayable = playablesManager.selectedListPlayable else { return 0 }
-        return selectedListPlayable.playable.getCurrentTime ()
+        return selectedListPlayable.playable.getCurrentTime (playContext: playablesManager.playContext)
     }
     
     private func getTotalCount () -> Int {
