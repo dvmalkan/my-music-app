@@ -23,7 +23,7 @@ class AudioInterruptHandler {
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleAVAudioPlayer), name: .avAudioPlayer, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleAVAudioEnginePlayer), name: .avAudioEnginePlayer, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleAVPlayer), name: .avPlayer, object: nil)
-        NotificationCenter.default.addObserver (self, selector: #selector (self.handleMediaPlayer), name: .mediaPlayer, object: nil)
+        NotificationCenter.default.addObserver (self, selector: #selector (self.handleMPMusicPlayer), name: .mpMusicPlayer, object: nil)
     }
     
     deinit {
@@ -31,16 +31,15 @@ class AudioInterruptHandler {
         NotificationCenter.default.removeObserver (self, name: .avAudioPlayer, object: nil)
         NotificationCenter.default.removeObserver (self, name: .avAudioEnginePlayer, object: nil)
         NotificationCenter.default.removeObserver (self, name: .avPlayer, object: nil)
-        NotificationCenter.default.removeObserver (self, name: .mediaPlayer, object: nil)
+        NotificationCenter.default.removeObserver (self, name: .mpMusicPlayer, object: nil)
     }
     
-    private func listenToInterrupts () {
+    private func listenToAudioInterrupts () {
         if !listening {
-            AppLog.info ("Listening to interrupts")
+            AppLog.info ("Listening to audio interrupts")
             let audioSession = AVAudioSession.sharedInstance ()
             NotificationCenter.default.addObserver (self, selector: #selector (handleAudioInterrupt), name: AVAudioSession.interruptionNotification, object: audioSession)
-            NotificationCenter.default.addObserver (self, selector: #selector(handleAudioRouteChange), name: AVAudioSession.routeChangeNotification, object: AVAudioSession.sharedInstance()
-            )
+            NotificationCenter.default.addObserver (self, selector: #selector(handleAudioRouteChange), name: AVAudioSession.routeChangeNotification, object: audioSession)
             listening = true
         }
     }
@@ -49,24 +48,28 @@ class AudioInterruptHandler {
         if listening {
             AppLog.info ("Stop listening to interrupts")
             NotificationCenter.default.removeObserver (self, name: AVAudioSession.interruptionNotification, object: nil)
+            NotificationCenter.default.removeObserver (self, name: AVAudioSession.routeChangeNotification, object: nil)
             listening = false
         }
         
     }
     
     @objc private func handleAVAudioPlayer (notification: NSNotification) {
-        listenToInterrupts ()
+        listenToAudioInterrupts ()
     }
 
     @objc private func handleAVAudioEnginePlayer (notification: NSNotification) {
-        listenToInterrupts ()
+        listenToAudioInterrupts ()
     }
 
     @objc private func handleAVPlayer (notification: NSNotification) {
-        listenToInterrupts ()
+        listenToAudioInterrupts ()
     }
 
-    @objc private func handleMediaPlayer (notification: NSNotification) {
+    // When a MPMusicPlayerController is in play, we don't need to listen to interrupts.
+    // The Controller manages the audio interrupts.
+    // TBD: To determine if the Controller also manages route change interrupts
+    @objc private func handleMPMusicPlayer (notification: NSNotification) {
         stopListeningToInterrupts ()
     }
 
