@@ -78,7 +78,7 @@ class CPPlayables {
         var items = [CPListItem] ()
         
         var count = 0
-        let listPlayables = playablesManager.getListPlayables (filterText: filterText)
+        let listPlayables = playablesManager.getListPlayables (filterExpression: filterText)
         for listPlayable in listPlayables {
             if let listItem = getListItem (listPlayable: listPlayable) {
                 items.append (listItem)
@@ -97,7 +97,7 @@ class CPPlayables {
         var items = [CPListItem] ()
 
         var count = 0
-        let listPlayables = playablesManager.getListPlayables (filterText: filterText)
+        let listPlayables = playablesManager.getListPlayables (filterExpression: filterText)
         
         var foundSelected = false
         // Step1: Skip to selected, and then add from selected to end of list

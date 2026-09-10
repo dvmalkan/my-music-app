@@ -11,17 +11,23 @@ import Playlist
 @available(macOS 13.0, *)
 public struct AppContext {
 
-    public let actionManager: ActionManager
-    public let playlistManager: PlaylistManager
-    public let playablesManager: PlayablesManager
-    public let playlistSettings: PlaylistSettings
-    public let regularAudioEngineManager: AVAudioEngineManager
-    public let previewAudioEngineManager: AVAudioEngineManager
-    public let playlistDb: PlaylistDb
-    let nowPlayableCommandHandler: NowPlayableCommandHandler    // Not public - cannot be accessed outside the main-app's module
-#if os (iOS)
-    let audioInterruptHandler: AudioInterruptHandler            // Not public - cannot be accessed outside the main-app's module
-#endif
+    let actionManager: ActionManager
+    let playlistManager: PlaylistManager
+    let playablesManager: PlayablesManager
+    let playlistSettings: PlaylistSettings
+    let regularAudioEngineManager: AVAudioEngineManager
+    let previewAudioEngineManager: AVAudioEngineManager
+    let playlistDb: PlaylistDb
+    
+    init (actionManager: ActionManager, playlistManager: PlaylistManager, playablesManager: PlayablesManager, playlistSettings: PlaylistSettings, regularAudioEngineManager: AVAudioEngineManager, previewAudioEngineManager: AVAudioEngineManager, playlistDb: PlaylistDb) {
+        self.actionManager = actionManager
+        self.playlistManager = playlistManager
+        self.playablesManager = playablesManager
+        self.playlistSettings = playlistSettings
+        self.regularAudioEngineManager = regularAudioEngineManager
+        self.previewAudioEngineManager = previewAudioEngineManager
+        self.playlistDb = playlistDb
+    }
     
     public var actionContext: ActionContext {
         get { ActionContext (

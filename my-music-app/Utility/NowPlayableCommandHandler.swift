@@ -10,10 +10,16 @@ import Playlist
 import MyUtilLib
 
 class NowPlayableCommandHandler {
-    var playablesManager: PlayablesManager
+    private let appContext: AppContext
+    private let actionContext: ActionContext
+    private let actionManager: ActionManager
     
-    public init (playablesManager: PlayablesManager) {
-        self.playablesManager = playablesManager
+    public init (appContext: AppContext) {
+        self.appContext = appContext
+        self.actionContext = appContext.actionContext
+        self.actionManager = actionContext.actionManager
+        
+        self.setupRemoteCommandCenter ()
     }
     
     deinit {
@@ -51,13 +57,6 @@ class NowPlayableCommandHandler {
             return self.handlePlayPauseCommand (event)
         }
         
-        commandCenter.changeShuffleModeCommand.currentShuffleType = MPShuffleType.items
-        commandCenter.changeShuffleModeCommand.addTarget { [weak self] event in
-            if FinishedPlayingNotifier.shared.inPreview { return .commandFailed }
-            guard let self = self else { return .commandFailed }
-            return self.handleShuffleModeCommand (event)
-        }
-        
         commandCenter.changeRepeatModeCommand.addTarget { [weak self] event in
             if FinishedPlayingNotifier.shared.inPreview { return .commandFailed }
             guard let self = self else { return .commandFailed }
@@ -77,72 +76,96 @@ class NowPlayableCommandHandler {
     }
     
     private func handlePlayCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        DispatchQueue.main.async {
-        self.playablesManager.play (fromStart: false)
+        assert (Thread.isMainThread)
+        do {
+            let action = PlayPlayableAction (fromStart: false, userInitiated: true)
+            try actionManager.perform (action: action, actionContext: actionContext)
+            return .success
+        } catch {
+            AppLog.error ("Now Playing: Play failed. Error: \(error)")
+            return .commandFailed
         }
-        return .success
     }
     
     @objc func handlePauseCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        DispatchQueue.main.async {
-            self.playablesManager.pause ()
+        assert (Thread.isMainThread)
+        do {
+            let action = PausePlayableAction (userInitiated: true)
+            try actionManager.perform (action: action, actionContext: actionContext)
+            return .success
+        } catch {
+            AppLog.error ("Now Playing: Pause failed. Error: \(error)")
+            return .commandFailed
         }
-        return .success
     }
     
     @objc func handlePreviousTrackCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        DispatchQueue.main.async {
-            self.playablesManager.playPrevious ()
+        assert (Thread.isMainThread)
+        do {
+            let action = PlayPreviousPlayableAction ()
+            try actionManager.perform (action: action, actionContext: actionContext)
+            return .success
+        } catch {
+            AppLog.error ("Now Playing: Play Previous failed. Error: \(error)")
+            return .commandFailed
         }
-        return .success
     }
     
     @objc func handleNextTrackCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        DispatchQueue.main.async {
-            self.playablesManager.playNext ()
+        assert (Thread.isMainThread)
+        do {
+            let action = PlayNextPlayableAction ()
+            try actionManager.perform (action: action, actionContext: actionContext)
+            return .success
+        } catch {
+            AppLog.error ("Now Playing: Play Next failed. Error: \(error)")
+            return .commandFailed
         }
-        return .success
     }
     
     @objc func handlePlayPauseCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        DispatchQueue.main.async {
-            if self.playablesManager.isPlaying {
-                self.playablesManager.pause ()
-            } else {
-                self.playablesManager.play (fromStart: false)
-            }
+        assert (Thread.isMainThread)
+        do {
+            let action = PlayPausePlayableAction (userInitiated: true)
+            try actionManager.perform (action: action, actionContext: actionContext)
+            return .success
+        } catch {
+            AppLog.error ("Now Playing: Play/Pause failed. Error: \(error)")
+            return .commandFailed
         }
-        return .success
-    }
-    
-    @objc func handleShuffleModeCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        DispatchQueue.main.async {
-            var sortOrder = self.playablesManager.sortOrder
-            
-            if sortOrder == .Shuffle {
-                sortOrder = .Recommended
-            } else {
-                sortOrder = .Shuffle
-            }
-            self.playablesManager.set (sortOrder: sortOrder, propagateChange: true)
-        }
-        return .success
     }
     
     @objc func handleRepeatModeCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        DispatchQueue.main.async {
-            self.playablesManager.toggleRepeat (propagateChange: true)
+        assert (Thread.isMainThread)
+        do {
+            let action = ToggleRepeatPlayableAction ()
+            try actionManager.perform (action: action, actionContext: actionContext)
+            return .success
+        } catch {
+            AppLog.error ("Now Playing: Toggle Repeat failed. Error: \(error)")
+            return .commandFailed
         }
-        return .success
     }
     
     @objc func handlePlaybackPositionCommand (_ event: MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-        // Get the requested playback position from the event
-        guard let playbackPosition = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime else { return .commandFailed }
-        
-        DispatchQueue.main.async {
-            self.playablesManager.playAt (atTime: playbackPosition)
+        assert (Thread.isMainThread)
+        do {
+            // Get the requested playback position from the event
+            guard let playbackPosition = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime else { return .commandFailed }
+            
+            let action = PlayAtPlayableAction (atTime: playbackPosition)
+            try actionManager.perform (action: action, actionContext: actionContext)
+            return .success
+        } catch {
+            AppLog.error ("Now Playing: Play At failed. Error: \(error)")
+            return .commandFailed
         }
-        return .success
+    }
+    
+    private func debugEvent (event: MPRemoteCommandEvent) {
+        print ("Remote command event:")
+        print ("  command:", event.command)
+        print ("  timestamp:", event.timestamp)
+        print ("  description:", event.description)
     }
 }

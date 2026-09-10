@@ -61,7 +61,7 @@ public struct PlayableSlider: UIViewRepresentable {
         }
     }
 
-    public func makeUIView(context: Context) -> UISlider {
+    public func makeUIView (context: Context) -> UISlider {
         let slider = AccessibleSlider(frame: .zero)
         slider.minimumValue = minimumValue
         slider.maximumValue = maximumValue
@@ -69,21 +69,9 @@ public struct PlayableSlider: UIViewRepresentable {
         slider.maximumTrackTintColor = maximumTrackTintColor
         slider.thumbTintColor = thumbTintColor
 
-        slider.addTarget(
-            context.coordinator,
-            action: #selector(Coordinator.valueChanged(_:)),
-            for: .valueChanged
-        )
-        slider.addTarget(
-            context.coordinator,
-            action: #selector(Coordinator.touchDown(_:)),
-            for: .touchDown
-        )
-        slider.addTarget(
-            context.coordinator,
-            action: #selector(Coordinator.touchUp(_:)),
-            for: [.touchUpInside, .touchUpOutside, .touchCancel]
-        )
+        slider.addTarget (context.coordinator, action: #selector (Coordinator.valueChanged (_:)), for: .valueChanged)
+        slider.addTarget (context.coordinator, action: #selector (Coordinator.touchDown (_:)), for: .touchDown)
+        slider.addTarget (context.coordinator, action: #selector (Coordinator.touchUp (_:)), for: [.touchUpInside, .touchUpOutside, .touchCancel])
 
         // Accessibility
         slider.isAccessibilityElement = true
@@ -92,12 +80,12 @@ public struct PlayableSlider: UIViewRepresentable {
         slider.accessibilityHint = "Adjusts the current playback position"
         slider.coordinator = context.coordinator
 
-        context.coordinator.attach(slider: slider)
-        context.coordinator.configureDisplayLink()
+        context.coordinator.attach (slider: slider)
+        context.coordinator.configureDisplayLink ()
         return slider
     }
 
-    public func updateUIView(_ uiView: UISlider, context: Context) {
+    public func updateUIView (_ uiView: UISlider, context: Context) {
         // Update appearance if values changed externally
         uiView.minimumValue = minimumValue
         uiView.maximumValue = maximumValue
@@ -106,11 +94,11 @@ public struct PlayableSlider: UIViewRepresentable {
         uiView.thumbTintColor = thumbTintColor
 
         // Drive display link state
-        context.coordinator.setPlaying(isPlaying)
+        context.coordinator.setPlaying (isPlaying)
     }
 
-    public func makeCoordinator() -> Coordinator {
-        Coordinator(self)
+    public func makeCoordinator () -> Coordinator {
+        Coordinator (self)
     }
 
     // MARK: - Coordinator
@@ -121,56 +109,58 @@ public struct PlayableSlider: UIViewRepresentable {
         private var isScrubbing: Bool = false
         private let feedback = UISelectionFeedbackGenerator()
 
-        init(_ parent: PlayableSlider) {
+        init (_ parent: PlayableSlider) {
             self.parent = parent
-            super.init()
+            super.init ()
         }
 
-        func attach(slider: UISlider) {
+        func attach (slider: UISlider) {
             self.sliderRef = slider
         }
 
         // MARK: Display Link
-        func configureDisplayLink() {
-            let link = CADisplayLink(target: self, selector: #selector(tick))
+        func configureDisplayLink () {
+            let link = CADisplayLink (target: self, selector: #selector(tick))
             // Prefer the default runloop mode so it pauses during heavy interactions
-            link.add(to: .main, forMode: .common)
+            link.add (to: .main, forMode: .common)
             link.isPaused = true
             displayLink = link
         }
 
-        func setPlaying(_ playing: Bool) {
+        func setPlaying (_ playing: Bool) {
             displayLink?.isPaused = !playing || isScrubbing
         }
 
         @MainActor
-        @objc private func tick() {
+        @objc private func tick () {
             guard !isScrubbing else { return }
-            let newValue = parent.getSliderValue()
+            
+            let newValue = parent.getSliderValue ()
+            
             // Clamp to bounds
-            let clamped = min(max(newValue, parent.minimumValue), parent.maximumValue)
-            sliderRef?.setValue(clamped, animated: true)
+            let clamped = min (max(newValue, parent.minimumValue), parent.maximumValue)
+            sliderRef?.setValue (clamped, animated: true)
             parent.sliderValueTimer = clamped
         }
 
         // MARK: - User Interaction
         @MainActor
-        @objc func valueChanged(_ sender: UISlider) {
+        @objc func valueChanged (_ sender: UISlider) {
             let value = sender.value
             parent.sliderValueUser = value
             // Light haptic on coarse steps to avoid over-triggering
             if Int(value * 100) % 5 == 0 { feedback.selectionChanged() }
         }
 
-        @objc func touchDown(_ sender: UISlider) {
+        @objc func touchDown (_ sender: UISlider) {
             isScrubbing = true
-            feedback.prepare()
-            setPlaying(false)
+            feedback.prepare ()
+            setPlaying (false)
         }
 
         @objc func touchUp(_ sender: UISlider) {
             isScrubbing = false
-            setPlaying(true)
+            setPlaying (true)
         }
 
         deinit {

@@ -12,13 +12,15 @@ import Playlist
 import MyUtilLib
 
 class AudioInterruptHandler {
-    private let playablesManager: PlayablesManager
-    private let settings: PlaylistSettings
+    private let appContext: AppContext
+    private let actionContext: ActionContext
+    private let actionManager: ActionManager
     private var listening: Bool = false
     
-    public init (playablesManager: PlayablesManager, settings: PlaylistSettings) {
-        self.playablesManager = playablesManager
-        self.settings = settings
+    public init (appContext: AppContext) {
+        self.appContext = appContext
+        self.actionContext = appContext.actionContext
+        self.actionManager = actionContext.actionManager
         
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleAVAudioPlayer), name: .avAudioPlayer, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handleAVAudioEnginePlayer), name: .avAudioEnginePlayer, object: nil)
@@ -84,12 +86,22 @@ class AudioInterruptHandler {
                 switch type {
                 case .began:
                     AppLog.info ("Interrupt begin")
-                    self.playablesManager.pause (userInitiated: false)
+                    do {
+                        let action = PausePlayableAction (userInitiated: false)
+                        try actionManager.perform (action: action, actionContext: actionContext)
+                    } catch {
+                        AppLog.error ("Interrupt begin: pause failed. Error: \(error)")
+                    }
                 case .ended:
                     AppLog.info ("Interrupt end")
                     // This does not always work. Returns status 560557684. See link below to understand the error code.
                     // https://learn.microsoft.com/en-us/dotnet/api/avfoundation.avaudiosessionerrorcode?view=xamarin-ios-sdk-12
-                    self.playablesManager.play (fromStart: false, userInitiated: false)
+                    do {
+                        let action = PlayPlayableAction (fromStart: false,userInitiated: false)
+                        try actionManager.perform (action: action, actionContext: actionContext)
+                    } catch {
+                        AppLog.error ("Interrupt begin: play failed. Error: \(error)")
+                    }
                 @unknown default:
                     AppLog.info ("Unhandled interruption \(type)")
                 }
@@ -110,14 +122,24 @@ class AudioInterruptHandler {
         case .newDeviceAvailable:
             AppLog.info ("AirPlay: New Device Available")
             // If a newDevice is made available, then we pause the current playing, since NowPlaying goes into pause mode.
-            self.playablesManager.pause (userInitiated: false)
+            do {
+                let action = PausePlayableAction (userInitiated: false)
+                try actionManager.perform (action: action, actionContext: actionContext)
+            } catch {
+                AppLog.error ("Route change - newDevice: pause failed. Error: \(error)")
+            }
 
         // The old device became unavailable (e.g. headphones have been unplugged).
         case .oldDeviceUnavailable:
             AppLog.info ("AirPlay: Old Device Unavailable")
             // A pause call is not absolutely necessary, since the interrupt handler above also pauses the playablesManager.
             // But we call pause regardless, just for safety.
-            self.playablesManager.pause (userInitiated: false)
+            do {
+                let action = PausePlayableAction (userInitiated: false)
+                try actionManager.perform (action: action, actionContext: actionContext)
+            } catch {
+                AppLog.error ("Route change - oldDevice: pause failed. Error: \(error)")
+            }
 
         // The route has been overridden (e.g. category is AVAudioSessionCategoryPlayAndRecord and
         // the output has been changed from the receiver, which is the default, to the speaker).

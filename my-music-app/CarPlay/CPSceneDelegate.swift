@@ -16,6 +16,7 @@ import MyUtilLib
 // Scene Delegate for CarPlay
 class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPlayingTemplateObserver {
     private var interfaceController: CPInterfaceController?
+    private let appContext: AppContext
     private let playlistManager: PlaylistManager
     private let playablesManager: PlayablesManager
     private let settings: PlaylistSettings
@@ -28,10 +29,10 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
 
     override init () {
         my_music_appApp.initialize ()
-        let appContext = my_music_appApp.getAppContext ()
         
         AppLog.info ("In CPSceneDelegate.init")
         
+        self.appContext = my_music_appApp.getAppContext ()
         self.playlistManager = appContext.playlistManager
         self.playablesManager = appContext.playablesManager
         self.settings = appContext.playlistSettings
@@ -51,7 +52,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         self.interfaceController = interfaceController
         
         self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
-        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterTextField)
 
         // Set tabBarTemplate if the songsListTemplate also needs to be added
         // let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate, cpPlayables.songsListTemplate])
@@ -93,17 +94,33 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         
         let backwardGroupImage = UIImage (systemName: "arrowshape.turn.up.backward.fill")
         let backwardGroupButton = CPNowPlayingImageButton (image: backwardGroupImage!) { _ in
-            self.playablesManager.playPreviousGroup ()
+            let actionContext = self.appContext.actionContext
+            let actionManager = actionContext.actionManager
+            
+            do {
+                let action = PlayPreviousGroupPlayableAction ()
+                try actionManager.perform (action: action, actionContext: actionContext)
+            } catch {
+                // Not sure what to do, if it fails. We ignore it. The button is already disabled if there is no previous group to play.
+            }
         }
         let forwardGroupImage = UIImage (systemName: "arrowshape.turn.up.forward.fill")
         let forwardGroupButton = CPNowPlayingImageButton (image: forwardGroupImage!) { _ in
-            self.playablesManager.playNextGroup ()
+            let actionContext = self.appContext.actionContext
+            let actionManager = actionContext.actionManager
+            
+            do {
+                let action = PlayNextGroupPlayableAction ()
+                try actionManager.perform (action: action, actionContext: actionContext)
+            } catch {
+                // Not sure what to do, if it fails. We ignore it. The button is already disabled if there is no next group to play.
+            }
         }
         
         var nowPlayingButtons = [CPNowPlayingButton] ()
         nowPlayingButtons.append (likeButton)
         nowPlayingButtons.append (dislikeButton)
-        if self.settings.groupByModel.currentGroupBy != .None {
+        if self.playablesManager.hasGroups () {
             nowPlayingButtons.append (backwardGroupButton)
             nowPlayingButtons.append (forwardGroupButton)
         }
@@ -144,12 +161,12 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         
     @objc private func handlePlaylistSelectedChange (notification: NSNotification) {
         AppLog.info ("handlePlaylistSelectedChanged")
-        guard let selectedId = playlistManager.selectedId else { return }
         
-        let basePlaylist = playlistManager.getPlaylist (id: selectedId)
-        playablesManager.set (basePlaylist: basePlaylist!, propagateChange: true)
+        // guard let selectedId = playlistManager.selectedId else { return }
+        // let basePlaylist = playlistManager.getPlaylist (id: selectedId)
+        // playablesManager.set (basePlaylist: basePlaylist!, propagateChange: true)
         
-        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterTextField)
     }
 
     @objc func handlePlaylistLastPlayTimeChange (notification: NSNotification) {
@@ -159,7 +176,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         
     @objc func handleBasePlaylistChange (notification: NSNotification) {
         AppLog.info ("handleBasePlaylistChange")
-        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterTextField)
         self.updateCPNowPlayingTemplateButtons ()
     }
         
@@ -173,25 +190,25 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         
     @objc func handlePlayablesFilterTextChange (notification: NSNotification) {
         AppLog.info ("handlePlayablesFilterTextChange")
-        if playablesManager.filterText != self.lastPlayablesFilterText {
-            self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
-            self.lastPlayablesFilterText = playablesManager.filterText
+        if playablesManager.filterTextField != self.lastPlayablesFilterText {
+            self.cpPlayables.updateListTemplate (filterText: playablesManager.filterTextField)
+            self.lastPlayablesFilterText = playablesManager.filterTextField
         }
     }
     
     @objc func handlePlayablesSortOrderChange (notification: NSNotification) {
         AppLog.info ("handlePlayablesSortOrderChange")
-        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterTextField)
     }
 
     @objc func handlePlayablesGroupExpansionChange (notification: NSNotification) {
         AppLog.info ("handlePlayablesGroupExpansionChange")
-        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterTextField)
     }
     
     @objc func handlePlayablesSelectedChange (notification: NSNotification) {
         AppLog.info ("handlePlayablesSelectedChange")
-        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterText)
+        self.cpPlayables.updateListTemplate (filterText: playablesManager.filterTextField)
         self.updateCPNowPlayingTemplateButtons ()
     }
 

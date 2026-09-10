@@ -38,15 +38,6 @@ class CPPlaylist {
         }
     }
     
-    private func playSelection () {
-        let listPlayables = playablesManager.getListPlayables (filterText: playablesManager.filterText)
-        if listPlayables.count > 0 {
-            playablesManager.selectedListPlayable = listPlayables[0]
-        }
-
-        playablesManager.play (fromStart: true)
-    }
-    
     private func updateListTemplateDebounced (filterText: String) {
         let playlists = playlistManager.getPlaylists (filterText: filterText)
         
@@ -62,17 +53,20 @@ class CPPlaylist {
             }
 
             let item = CPListItem (text: playlist.name, detailText: playlist.description, image: cachedImage)
-            item.handler = { [weak self] _, completion in
-                guard let self else {
-                    completion ()
-                    return
+            item.handler = {  _, completion in
+                do {
+                    let appContext = my_music_appApp.getAppContext ()
+                    let actionContext = appContext.actionContext
+                    let actionManager = actionContext.actionManager
+                    
+                    let action = PlayPlaylistAction (playlistID: playlist.id)
+                    try actionManager.perform (action: action, actionContext: actionContext)
+                } catch {
+                    print ("Error playing playlist \(playlist.name): \(error)")
                 }
-                
-                self.playlistManager.set (selectedId: playlist.id, propagateChange: true)
-                self.playSelection ()
                 completion ()
             }
-            items.append(item)
+            items.append (item)
         }
         
         let section = CPListSection (items: items)

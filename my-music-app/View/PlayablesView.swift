@@ -11,6 +11,8 @@ import Playlist
 
 struct PlayablesView: View {
     private let appContext: AppContext
+    private let actionContext: ActionContext
+    private let actionManager: ActionManager
     @ObservedObject private var playablesManager: PlayablesManager
     private let playlistManager: PlaylistManager
     private let settings: PlaylistSettings
@@ -37,6 +39,8 @@ struct PlayablesView: View {
 
     init (appContext: AppContext) {
         self.appContext = appContext
+        self.actionContext = appContext.actionContext
+        self.actionManager = actionContext.actionManager
         self.playlistManager = appContext.playlistManager
         self.playablesManager = appContext.playablesManager
         self.settings = appContext.playlistSettings
@@ -78,7 +82,14 @@ struct PlayablesView: View {
                 } // HStack
                 GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
                     .onChange (of: currentGroupByString) {
-                        settings.set (currentGroupByString: currentGroupByString, propagateChange: true)
+                        do {
+                            let action = SetGroupBySettingsAction (groupByString: currentGroupByString)
+                            try actionManager.perform (action: action, actionContext: actionContext)
+                        } catch {
+                            AppLog.error ("Group by set failed. Error: \(error)")
+                            alertMessage = "Cannot set Group By to \(currentGroupByString)"
+                            showAlert = true
+                        }
                     }
             } // ZStack
             
@@ -102,10 +113,10 @@ struct PlayablesView: View {
                             self.updateFilterTextDebounced (filterText: filterText)
                         }
                     }
-                    .onChange (of: playablesManager.filterText) {
-                        // We need to handle this if playablesManager.filterText is set from outside.
-                        if playablesManager.filterText != filterText {
-                            filterText = playablesManager.filterText
+                    .onChange (of: playablesManager.filterTextField) {
+                        // We need to handle this if playablesManager.filterTextField is set from outside.
+                        if playablesManager.filterTextField != filterText {
+                            filterText = playablesManager.filterTextField
                         }
                     }
                 Spacer ()
@@ -119,7 +130,7 @@ struct PlayablesView: View {
                             .frame (width: buttonIconSize, height: buttonIconSize)
                     }
                     .padding (.trailing)
-                    .disabled (playablesManager.filterText.isEmpty || creatingSmartPlaylist)
+                    .disabled (playablesManager.filterTextField.isEmpty || creatingSmartPlaylist)
                 }
                 if inEditMode && playablesManager.basePlaylistIsSmart () {
                     Button (action: {   // Save
@@ -183,9 +194,9 @@ struct PlayablesView: View {
             } // HStack
             
             ScrollViewReader { scrollviewReader in
-                List (playablesManager.getListPlayables (filterText: playablesManager.filterText), id:\.self, selection: $playablesManager.selectedListPlayable) { listPlayable in
+                List (playablesManager.getListPlayables (filterExpression: playablesManager.filterTextField), id:\.self, selection: $playablesManager.selectedListPlayable) { listPlayable in
                     if showGroupRow (listPlayable: listPlayable, groupBy: playablesManager.groupBy) {
-                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: playablesManager.groupBy, filterText: playablesManager.filterText)
+                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: playablesManager.groupBy, filterText: playablesManager.filterTextField)
                             .selectionDisabled ()
                             .listRowBackground (getGroupRowColor ())
                     }
@@ -256,7 +267,7 @@ struct PlayablesView: View {
                     Spacer ()
                     
                     Button (action: {   // Play Previous Button
-                        playablesManager.playPrevious ()
+                        playablesManager.playCurrentOrPrevious ()
                     }) {
                         Image (systemName: "backward.circle.fill")
                             .resizable ()
@@ -264,10 +275,11 @@ struct PlayablesView: View {
                     }
                     
                     Button (action: {   // Pause or Play Selection Button
-                        if playablesManager.isPlaying {
-                            playablesManager.pause ()
-                        } else {
-                            playSelection (fromStart: false)
+                        do {
+                            let action = PlayPausePlayableAction (userInitiated: true)
+                            try actionManager.perform (action: action, actionContext: actionContext)
+                        } catch {
+                            AppLog.error ("Now Playing play/pause failed. Error: \(error)")
                         }
                     }) {
                         Image (systemName: playablesManager.isPlaying ? "pause.circle.fill" : "play.circle.fill")
@@ -287,23 +299,33 @@ struct PlayablesView: View {
                     Spacer ()
                     
                     Button (action: {   // Play Previous Group Button
-                        playablesManager.playPreviousGroup ()
+                        do {
+                            let action = PlayPreviousGroupPlayableAction ()
+                            try action.perform (actionContext: appContext.actionContext)
+                        } catch {
+                            // Not sure what to do, if it fails. We ignore it. The button is already disabled if there is no previous group to play.
+                        }
                     }) {
                         Image (systemName: "arrowshape.turn.up.backward")
                             .resizable ()
                             .frame (width: buttonIconSize, height: buttonIconSize)
                     }
-                    .disabled (!hasGroups ())
+                    .disabled (!playablesManager.hasGroups ())
                     
                     Button (action: {   // Play Next Group Button
-                        playablesManager.playNextGroup ()
+                        do {
+                            let action = PlayNextGroupPlayableAction ()
+                            try action.perform (actionContext: appContext.actionContext)
+                        } catch {
+                            // Not sure what to do, if it fails. We ignore it. The button is already disabled if there is no next group to play.
+                        }
                     }) {
                         Image (systemName: "arrowshape.turn.up.forward")
                             .resizable ()
                             .frame (width: buttonIconSize, height: buttonIconSize)
                             .padding (.trailing)
                     }
-                    .disabled (!hasGroups ())
+                    .disabled (!playablesManager.hasGroups ())
                 }   // HStack Line 1
                     
                 HStack { // Line 2
@@ -317,7 +339,7 @@ struct PlayablesView: View {
                             .frame (width: buttonIconSize, height: buttonIconSize)
                             .padding (.leading)
                     }
-                    .disabled (!hasGroups ())
+                    .disabled (!playablesManager.hasGroups ())
                     
                     Spacer ()
                     
@@ -342,7 +364,7 @@ struct PlayablesView: View {
                             .frame (width: buttonIconSize, height: buttonIconSize)
                             .padding (.trailing)
                     }
-                    .disabled (!hasGroups ())
+                    .disabled (!playablesManager.hasGroups ())
                 } // HStack Line 2
 
 #if os(iOS)
@@ -374,7 +396,7 @@ struct PlayablesView: View {
     func playSelection (fromStart: Bool) {
         
         if playablesManager.selectedListPlayable == nil {
-            let listPlayables = playablesManager.getListPlayables (filterText: playablesManager.filterText)
+            let listPlayables = playablesManager.getListPlayables (filterExpression: playablesManager.filterTextField)
             if listPlayables.count > 0 {
                 playablesManager.selectedListPlayable = listPlayables[0]
             }
@@ -418,11 +440,11 @@ struct PlayablesView: View {
         if playablesManager.basePlaylistIsSmart () {
             if inEditMode {
                 if let smartPlaylist = playablesManager.basePlaylist as? SmartPlaylist {
-                    savedFilterText = playablesManager.filterText
-                    playablesManager.filterText = smartPlaylist.filterExpression ?? ""
+                    savedFilterText = playablesManager.filterTextField
+                    playablesManager.filterTextField = smartPlaylist.filterExpression ?? ""
                 }
             } else {
-                playablesManager.filterText = savedFilterText
+                playablesManager.filterTextField = savedFilterText
                 savedFilterText = ""
             }
         }
@@ -435,7 +457,7 @@ struct PlayablesView: View {
 
     private func CreateSmartPlaylist (name: String) {
         do {
-            let action = CreateSmartPlaylistAction (playlistName: name, basePlaylist: playablesManager.basePlaylist, filterExpression: playablesManager.filterText)
+            let action = CreateSmartPlaylistAction (playlistName: name, basePlaylist: playablesManager.basePlaylist, filterExpression: playablesManager.filterTextField)
             try action.perform (actionContext: appContext.actionContext)
             alertMessage = "Smart Playlist \(smartPlaylistName) created"
             showAlert = true
@@ -443,7 +465,7 @@ struct PlayablesView: View {
             smartPlaylistName = ""
             creatingSmartPlaylist = false
             newSmartPlaylistTextfieldFocused = false
-            playablesManager.filterText = ""
+            playablesManager.filterTextField = ""
         } catch {
             switch error {
             case let ErrorPlaylist.CreateError(value):
@@ -460,7 +482,7 @@ struct PlayablesView: View {
         guard let smartPlaylist = playablesManager.basePlaylist as? SmartPlaylist else {
             return
         }
-        smartPlaylist.set (filterExpression: playablesManager.filterText)
+        smartPlaylist.set (filterExpression: playablesManager.filterTextField)
         inEditMode = false
     }
     
@@ -468,7 +490,7 @@ struct PlayablesView: View {
         guard let smartPlaylist = playablesManager.basePlaylist as? SmartPlaylist else {
             return false
         }
-        return smartPlaylist.filterExpression == playablesManager.filterText
+        return smartPlaylist.filterExpression == playablesManager.filterTextField
     }
     
     private func showGroupRow (listPlayable: ListPlayable, groupBy: GroupBy) -> Bool {
@@ -491,18 +513,9 @@ struct PlayablesView: View {
     }
     
     private func updateFilterTextDebounced (filterText: String) {
-        playablesManager.filterText = filterText
-        NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterText)
+        playablesManager.filterTextField = filterText
+        NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterTextField)
     }
-    
-    private func hasGroups () -> Bool {
-        if playablesManager.groupBy == .None { return false }
-        
-        let isBasePlaylistStatic = playablesManager.basePlaylist as? StaticPlaylist != nil
-        if playablesManager.groupBy == .Automatic && isBasePlaylistStatic && playablesManager.filterText.isEmpty { return false }
-        return true
-    }
-    
 } // PlayableView
 
 public extension Notification.Name {

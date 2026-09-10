@@ -5,8 +5,10 @@
 //  Created by Deepak Malkan on 8/7/26.
 //
 
+/* Not used anymore
 import AppIntents
 import Playlist
+import UIKit
 
 @available(iOS 16.0, *)
 struct PlaylistEntity: AppEntity, Identifiable {
@@ -16,14 +18,21 @@ struct PlaylistEntity: AppEntity, Identifiable {
 
     let id: UUID
     let name: String
+    let uiImage: UIImage?
     
     init (playlist: Playlist) {
-            self.id = playlist.id
-            self.name = playlist.name
-        }
+        self.id = playlist.id
+        self.name = playlist.name
+        self.uiImage = playlist.getUIImage ()
+    }
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(name)")
+        let pngImage = uiImage?.pngData ()
+        if let pngImage {
+            return DisplayRepresentation (title: "\(name)", image: .init (data: pngImage))
+        } else {
+            return DisplayRepresentation (title: "\(name)")
+        }
     }
 }
 
@@ -33,10 +42,10 @@ struct PlaylistQuery: EntityStringQuery {
     func entities (for identifiers: [PlaylistEntity.ID]) async throws -> [PlaylistEntity] {
         let appContext = await my_music_appApp.getAppContext ()
         let playlistManager = appContext.playlistManager
-        let playlists = playlistManager.getPlaylists(filterText: "")
+        let playlists = playlistManager.getPlaylists (filterText: "")
 
         return playlists
-            .filter { identifiers.contains($0.id) }
+            .filter { identifiers.contains ($0.id) }
             .map { PlaylistEntity (playlist: $0) }
     }
 
@@ -48,6 +57,7 @@ struct PlaylistQuery: EntityStringQuery {
         return playlists.map { PlaylistEntity(playlist: $0) }
     }
     
+    /*
     func suggestedEntities () async throws -> [PlaylistEntity] {
         let appContext = await my_music_appApp.getAppContext ()
         let playlistManager = appContext.playlistManager
@@ -55,47 +65,29 @@ struct PlaylistQuery: EntityStringQuery {
 
         return playlists.map { PlaylistEntity (playlist: $0) }
     }
+     */
 }
 
 @available(iOS 16, *)
-struct PlayPlaylistIntent: AppIntent {
-    static let title: LocalizedStringResource = "Start Playlist"
-
-    static let description = IntentDescription ("Play/Start/Begin a YoPlay Playlist.")
-
+struct PlaylistIntent: AppIntent {
+    static let title: LocalizedStringResource = "Select"
+    static let description = IntentDescription ("Select a Playlist.")
     static let openAppWhenRun = true
+    // static let supportedModes: IntentModes = [.foreground(.immediate)]
 
     @Parameter(title: "Playlist")
     var playlist: PlaylistEntity
 
+    @MainActor
     func perform () async throws -> some IntentResult {
-        let appContext = await my_music_appApp.getAppContext ()
+        let appContext = my_music_appApp.getAppContext ()
+        let actionContext = appContext.actionContext
+        let actionManager = actionContext.actionManager
         
-        try await MainActor.run {
-            let actionContext = appContext.actionContext
-            let actionManager = actionContext.actionManager
-            
-            let action = PlayPlaylistAction (playlistID: playlist.id)
-            try actionManager.perform (action: action, actionContext: actionContext)
-        }
-
+        let action = PlayPlaylistAction (playlistID: playlist.id)
+        try actionManager.perform (action: action, actionContext: actionContext)
+        
         return .result ()
     }
 }
-
-@available(iOS 16.0, *)
-struct YoPlayShortcuts: AppShortcutsProvider {
-
-    static var appShortcuts: [AppShortcut] {
-        AppShortcut (
-            intent: PlayPlaylistIntent(),
-            phrases: [
-                "Play \(\.$playlist) in \(.applicationName)",
-                "Start \(\.$playlist) in \(.applicationName)",
-                "Begin \(\.$playlist) in \(.applicationName)"
-            ],
-            shortTitle: "Play Playlist",
-            systemImageName: "music.note.list"
-        )
-    }
-}
+*/

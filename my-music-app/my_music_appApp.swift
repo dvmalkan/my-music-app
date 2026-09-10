@@ -19,7 +19,9 @@ struct my_music_appApp: App {
 #endif
     private static var initialized = false
     private static var appContext: AppContext? = nil
-    
+    private static var audioInterruptHandler: AudioInterruptHandler? = nil
+    private static var nowPlayableCommandHandler: NowPlayableCommandHandler?
+
     // private static var initializationTask: Task<Void, Never>?
     
     // checkAppleMusicSubscription needs an internet connection to determine if user has a subscription
@@ -107,12 +109,6 @@ struct my_music_appApp: App {
             my_music_appApp.initialize ()
         }
         
-        /*
-        if let initializationTask {
-            await initializationTask.value
-        }
-         */
-        
         guard let appContext else {
             fatalError ("Cannot get Application Context")
         }
@@ -128,6 +124,16 @@ struct my_music_appApp: App {
         AppLog.shared.set (persistentLog: persistentLog)
         
         AppLog.info ("Initializing my_music_appApp")
+        
+        NSSetUncaughtExceptionHandler { exception in
+            AppLog.error ("========== UNCAUGHT EXCEPTION ==========")
+            AppLog.error ("Name: \(exception.name)")
+            AppLog.error ("Reason: \(exception.reason ?? "nil")")
+            AppLog.error ("UserInfo: \(exception.userInfo ?? [:])")
+            AppLog.error ("Call stack:")
+            AppLog.error (exception.callStackSymbols.joined(separator: "\n"))
+            AppLog.error ("=========================================")
+        }
         
         let settings = PlaylistSettings ()
         checkDeviceType (settings: settings)
@@ -175,38 +181,29 @@ struct my_music_appApp: App {
                 }
             }
             
-            let nowPlayableCommandHandler = NowPlayableCommandHandler (playablesManager: playablesManager)
-            nowPlayableCommandHandler.setupRemoteCommandCenter ()
-            
             let actionManager = ActionManager ()
-            
-#if os (iOS)
-            let audioInterruptHandler = AudioInterruptHandler (playablesManager: playablesManager, settings: settings)
-#endif
-            
-            initialized = true
-#if os (iOS)
 
-            appContext = AppContext (
+            self.appContext = AppContext (
                             actionManager: actionManager,
                             playlistManager: playlistManager,
                             playablesManager: playablesManager,
                             playlistSettings: settings,
                             regularAudioEngineManager: regularAudioEngineManager,
                             previewAudioEngineManager: previewAudioEngineManager,
-                            playlistDb: playlistDb,
-                            nowPlayableCommandHandler: nowPlayableCommandHandler,
-                            audioInterruptHandler: audioInterruptHandler)
-#else
-            appContext = AppContext (
-                            playlistManager: playlistManager,
-                            playablesManager: playablesManager,
-                            playlistSettings: settings,
-                            regularAudioEngineManager: regularAudioEngineManager,
-                            previewAudioEngineManager: previewAudioEngineManager,
-                            playlistDb: playlistDb,
-                            nowPlayableCommandHandler: nowPlayableCommandHandler)
+                            playlistDb: playlistDb)
+            
+            self.nowPlayableCommandHandler = NowPlayableCommandHandler (appContext: appContext!)
+            
+#if os (iOS)
+            self.audioInterruptHandler = AudioInterruptHandler (appContext: appContext!)
 #endif
+            if #available(iOS 16.0, *) {
+                AppShortcuts.updateAppShortcutParameters ()
+            } else {
+                // Fallback on earlier versions
+            }
+            
+            initialized = true
         } catch {
             let message = "Failed to initialize correctly. Error: \(error)"
             AppLog.error (message)

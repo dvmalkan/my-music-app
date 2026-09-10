@@ -41,20 +41,30 @@ struct PlayableProgressBar : View {
     }
     
     private func getDuration () -> TimeInterval {
-        if let selection {
-            return selection.playable.getDuration ()
+        guard let selection else {
+            return 0.0
         }
-        return 0
+        
+        return selection.playable.getDuration ()
     }
     
     private func getSliderValue () -> Float {
-        guard let selection else { return 0.0 }
+        guard let selection else {
+            return 0.0
+        }
+
+        let duration = selection.playable.getDuration ()
+        guard duration > 0, duration.isFinite else {
+            return 0.0
+        }
 
         let currentTime = selection.playable.getCurrentTime (playContext: playablesManager.playContext)
-        let duration = selection.playable.getDuration ()
-        
-        let value = Float (currentTime) / Float (duration)
-        return value
+
+        let value = Float (currentTime / duration)
+        if !value.isFinite {
+        }
+
+        return value.isFinite ? value : 0.0
     }
     
     private func playAt (atTime: Double) {
@@ -63,21 +73,12 @@ struct PlayableProgressBar : View {
     
     private func setTimeStrings () {
         let formatter = DateComponentsFormatter ()
-        
-        let current: TimeInterval = getCurrentTime ()
-        
-        if let currentString = formatter.string (from: current) {
-            currentTimeString = currentString
-        } else {
-            currentTimeString = ""
-        }
-        
-        let duration: TimeInterval = getDuration ()
-        if let durationString = formatter.string (from: duration) {
-            durationTimeString = durationString
-        } else {
-            durationTimeString = ""
-        }
+
+        let current = getCurrentTime ()
+        currentTimeString = current.isFinite ? (formatter.string(from: current) ?? "") : "0"
+
+        let duration = getDuration ()
+        durationTimeString = duration.isFinite ? (formatter.string(from: duration) ?? "") : "1"
     }
     
     func getCurrentTime () -> TimeInterval {
