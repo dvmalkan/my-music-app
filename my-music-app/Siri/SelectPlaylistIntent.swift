@@ -24,7 +24,7 @@ struct SelectPlaylistIntent: AppIntent {
         let actionManager = actionContext.actionManager
         
         // Try to find an existing playlist whose name matches the target.
-        let playlist = findPlaylist (filterText: query, appContext: appContext)
+        let playlist = findPlaylist (filterExpression: query, appContext: appContext)
         if let playlist {
             let action = PlayPlaylistAction (playlistID: playlist.id)
             
@@ -34,9 +34,9 @@ struct SelectPlaylistIntent: AppIntent {
         return .result ()
     }
     
-    private func findPlaylist (filterText: String, appContext: AppContext) -> Playlist? {
+    private func findPlaylist (filterExpression: String, appContext: AppContext) -> Playlist? {
         let playlistManager = appContext.playlistManager
-        let playlists = playlistManager.getPlaylists (filterText: filterText)
+        let playlists = playlistManager.getPlaylists (filterExpression: filterExpression)
         
         // Return the first matching playlist, if any.
         return playlists.count > 0 ? playlists.first : nil

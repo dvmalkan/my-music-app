@@ -39,7 +39,7 @@ class CPPlaylist {
     }
     
     private func updateListTemplateDebounced (filterText: String) {
-        let playlists = playlistManager.getPlaylists (filterText: filterText)
+        let playlists = playlistManager.getPlaylists (filterExpression: filterText)
         
         var items = [CPListItem] ()
         for playlist in playlists {

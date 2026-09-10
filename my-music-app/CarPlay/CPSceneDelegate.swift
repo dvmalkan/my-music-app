@@ -51,7 +51,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     func templateApplicationScene (_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         self.interfaceController = interfaceController
         
-        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterTextField)
         self.cpPlayables.updateListTemplate (filterText: playablesManager.filterTextField)
 
         // Set tabBarTemplate if the songsListTemplate also needs to be added
@@ -146,17 +146,17 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     
     @objc func handlePlaylistAdd (notification: NSNotification) {
         AppLog.info ("handlePlaylistAdd")
-        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterTextField)
     }
         
     @objc func handlePlaylistDelete (notification: NSNotification) {
         AppLog.info ("handlePlaylistDelete")
-        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterTextField)
     }
         
     @objc func handlePlaylistRename (notification: NSNotification) {
         AppLog.info ("handlePlaylistRename")
-        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterTextField)
     }
         
     @objc private func handlePlaylistSelectedChange (notification: NSNotification) {
@@ -171,7 +171,7 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
 
     @objc func handlePlaylistLastPlayTimeChange (notification: NSNotification) {
         AppLog.info ("handlePlaylistLastPlayTimeChange")
-        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
+        self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterTextField)
     }
         
     @objc func handleBasePlaylistChange (notification: NSNotification) {
@@ -182,9 +182,9 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         
     @objc func handlePlaylistFilterTextChange (notification: NSNotification) {
         AppLog.info ("handlePlaylistFilterTextChange")
-        if playlistManager.filterText != self.lastPlaylistFilterText {
-            self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterText)
-            self.lastPlaylistFilterText = playlistManager.filterText
+        if playlistManager.filterTextField != self.lastPlaylistFilterText {
+            self.cpPlaylist.updateListTemplate (filterText: playlistManager.filterTextField)
+            self.lastPlaylistFilterText = playlistManager.filterTextField
         }
     }
         

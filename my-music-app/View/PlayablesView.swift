@@ -513,13 +513,11 @@ struct PlayablesView: View {
     }
     
     private func updateFilterTextDebounced (filterText: String) {
-        playablesManager.filterTextField = filterText
-        NotificationCenter.default.post (name: .playablesFilterTextChange, object: playablesManager.filterTextField)
+        playablesManager.set (filterTextField: filterText, propagateChange: true)
     }
 } // PlayableView
 
 public extension Notification.Name {
-    static let playablesFilterTextChange = Notification.Name ("playablesFilterTextChange")
     static let switchToPlaylistView = Notification.Name ("switchToPlaylistView")
 }
 

@@ -65,7 +65,7 @@ struct PlaylistView: View {
             if !inSavePlaylist {
                 HStack {
                     Spacer ()
-                    TextField ("", text:$playlistManager.filterText, prompt: Text ("Find"))
+                    TextField ("", text:$playlistManager.filterTextField, prompt: Text ("Find"))
                         .padding ()
 #if os(iOS)
                         .textInputAutocapitalization (.never)
@@ -73,9 +73,9 @@ struct PlaylistView: View {
                         .autocorrectionDisabled ()
                         .border (.blue, width: 1)
                         .clipShape (RoundedRectangle (cornerRadius: 12))
-                        .clearableText ($playlistManager.filterText)
-                        .onChange (of: playlistManager.filterText) {
-                            NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterText)
+                        .clearableText ($playlistManager.filterTextField)
+                        .onChange (of: playlistManager.filterTextField) {
+                            NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterTextField)
                         }
                     Spacer ()
                 } // HStack
@@ -128,7 +128,7 @@ struct PlaylistView: View {
                 }
             } // HStack
             List (selection: $playlistManager.selectedId) {
-                ForEach (playlistManager.getPlaylists (filterText: playlistManager.filterText)) { playlist in
+                ForEach (playlistManager.getPlaylists (filterExpression: playlistManager.filterTextField)) { playlist in
                     PlaylistRow (appContext: appContext, playlist: playlist, inEditMode: inEditMode)
                         .deleteDisabled (playlistManager.canBeDeleted (playlist: playlist))
                 }

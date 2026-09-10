@@ -23,7 +23,7 @@ struct FindMusicIntent: AppIntent {
         let actionManager = actionContext.actionManager
 
         // Treat the "query" as a filter expression. Apply it on the current Playlist
-        let action = ApplyFilterExpressionAction (filterExpression: query)
+        let action = ApplyFilterExpressionPlayableAction (filterExpression: query)
         try actionManager.perform (action: action, actionContext: actionContext)
         return .result ()
     }

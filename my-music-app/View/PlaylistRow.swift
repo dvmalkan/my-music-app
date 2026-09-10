@@ -154,6 +154,6 @@ struct PlaylistRow : View {
 #Preview {
     let appContext = my_music_appApp.getAppContext ()
     let playlistManager = appContext.playlistManager
-    let playlists = playlistManager.getPlaylists (filterText: "")
+    let playlists = playlistManager.getPlaylists (filterExpression: "")
     PlaylistRow (appContext: appContext, playlist: playlists[0], inEditMode: false)
 }
