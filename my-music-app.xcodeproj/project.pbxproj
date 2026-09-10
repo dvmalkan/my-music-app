@@ -146,7 +146,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		CF6DBF153026616700E75553 /* Siri */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Siri; sourceTree = "<group>"; };
+		CF6DBF153026616700E75553 /* Intents */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Intents; sourceTree = "<group>"; };
 		CFE863892D159A9F002CB3C3 /* CarPlay */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = CarPlay; sourceTree = "<group>"; };
 		CFF6C1FE2C9F65B400EE9C2B /* my-music-appTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "my-music-appTests"; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -212,7 +212,7 @@
 				CF0F18782C975EB000B2558A /* Info.plist */,
 				CFC827B22D1C64DF0021D588 /* Entitlements.plist */,
 				CFB96AC42C86AA7C003CBAED /* my_music_appApp.swift */,
-				CF6DBF153026616700E75553 /* Siri */,
+				CF6DBF153026616700E75553 /* Intents */,
 				CF8E51283021AB270025B04D /* AppContext.swift */,
 				CF2463DC2F664A6500622F5F /* SceneDelegate.swift */,
 				CF64C0392ED0FB810001BC8F /* FeatureManager.swift */,
@@ -304,7 +304,7 @@
 				CF6301192CBC56280061788F /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				CF6DBF153026616700E75553 /* Siri */,
+				CF6DBF153026616700E75553 /* Intents */,
 				CFE863892D159A9F002CB3C3 /* CarPlay */,
 			);
 			name = YoPlay;
