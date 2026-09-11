@@ -12,14 +12,34 @@ struct GroupByPicker: View {
     @Binding var currentGroupByString: String
     
     var body: some View {
-        Picker (selection: $currentGroupByString, label: Text("Group by")) {
+        /*
+        Picker (selection: $currentGroupByString, label: Label ("Group by", systemImage: "rectangle.3.group")) {
             ForEach (groupByModel.groupByList) { groupBy in
                 Text (groupBy.rawValue).tag (groupBy.rawValue)
             }
         }
+         */
+        Menu {
+            ForEach(GroupBy.allCases) { groupBy in
+                Button {
+                    currentGroupByString = groupBy.rawValue
+                    // perform SetGroupBySettingsAction...
+                } label: {
+                    if groupBy.rawValue == currentGroupByString {
+                        Label (groupBy.rawValue, systemImage: "checkmark")
+                    } else {
+                        Text (groupBy.rawValue)
+                    }
+                }
+            }
+        } label: {
+            HStack (spacing: 4) {
+                Text ("Group By:")
+                Text (currentGroupByString)
+                Image (systemName: "chevron.up.chevron.down")
+            }
+        }
     }
-    
-    // private func getGroupByText (groupBy: GroupBy) -> String {
 }
 
 #Preview {

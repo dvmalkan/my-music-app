@@ -31,58 +31,8 @@ struct PlaylistView: View {
     var body: some View {
         
         VStack {
-            HStack {
-                Button (action: {   // New Playlist button
-                    withAnimation (.easeInOut) {
-                        inSavePlaylist = true
-                        playlistName = ""
-                        newPlaylistFocused = true
-                    }
-                }) {
-                    StaticPlaylist.getDefaultImage ()
-                        .resizable()
-                       .frame (width: buttonIconSize, height: buttonIconSize)
-                    Text ("New Handpicked Playlist")
-                }
-                .padding (.leading)
-                .disabled (inEditMode)
-                .accessibilityLabel ("Create New Handpicked Playlist")
-                
-                Spacer ()
-                
-                Toggle (inEditMode ? "Done" : "Edit", isOn: Binding (
-                    get: { inEditMode },
-                    set: { newValue in
-                        withAnimation (.easeInOut) {
-                            inEditMode = newValue
-                        }
-                    }
-                ))
-                    .toggleStyle (.button)
-                    .padding (.trailing)
-            } // HStack
-            
-            if !inSavePlaylist {
+            if inSavePlaylist {
                 HStack {
-                    Spacer ()
-                    TextField ("", text:$playlistManager.filterTextField, prompt: Text ("Find"))
-                        .padding ()
-#if os(iOS)
-                        .textInputAutocapitalization (.never)
-#endif
-                        .autocorrectionDisabled ()
-                        .border (.blue, width: 1)
-                        .clipShape (RoundedRectangle (cornerRadius: 12))
-                        .clearableText ($playlistManager.filterTextField)
-                        .onChange (of: playlistManager.filterTextField) {
-                            NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterTextField)
-                        }
-                    Spacer ()
-                } // HStack
-            }
-            
-            HStack {
-                if inSavePlaylist {
                     Spacer ()
                     TextField ("", text:$playlistName, prompt: Text("New playlist name"))
                         .padding ()
@@ -125,8 +75,8 @@ struct PlaylistView: View {
                     }
                     .padding (.trailing)
                     .accessibilityLabel ("Cancel creating Playlist")
-                }
-            } // HStack
+                } // HStack
+            }
             List (selection: $playlistManager.selectedId) {
                 ForEach (playlistManager.getPlaylists (filterExpression: playlistManager.filterTextField)) { playlist in
                     PlaylistRow (appContext: appContext, playlist: playlist, inEditMode: inEditMode)
@@ -146,6 +96,44 @@ struct PlaylistView: View {
                 }
             } // List
         } // VStack
+        .toolbar {
+                ToolbarItem (placement: .topBarLeading) {
+                    Button(action: {
+                        withAnimation (.easeInOut) {
+                            playlistManager.filterTextField = ""
+                            inSavePlaylist = true
+                            playlistName = ""
+                            newPlaylistFocused = true
+                        }
+                    }) {
+                        Label ("New Handpicked Playlist", systemImage: "hand.tap")
+                    }
+                    .disabled (inEditMode || inSavePlaylist)
+                    .accessibilityLabel ("Create New Handpicked Playlist")
+                }
+
+                ToolbarItem (placement: .topBarTrailing) {
+                    Toggle (
+                        inEditMode ? "Done" : "Edit",
+                        isOn: Binding (
+                            get: { inEditMode },
+                            set: { newValue in
+                                withAnimation (.easeInOut) {
+                                    inEditMode = newValue
+                                }
+                            }
+                        )
+                    )
+                    .toggleStyle (.button)
+                    .disabled (inSavePlaylist)
+                }
+            }
+        .searchable (text: $playlistManager.filterTextField, placement: .toolbar, prompt: "Find Playlists")
+            .textInputAutocapitalization (.never)
+            .disableAutocorrection (true)
+        .onChange (of: playlistManager.filterTextField) {
+            NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterTextField)
+        }
         .onAppear () {
             playlistManager.selectedId = nil
             inEditMode = false

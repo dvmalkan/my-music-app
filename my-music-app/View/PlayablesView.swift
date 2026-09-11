@@ -17,6 +17,8 @@ struct PlayablesView: View {
     private let playlistManager: PlaylistManager
     private let settings: PlaylistSettings
     
+    @Binding private var columnVisibility: NavigationSplitViewVisibility
+    
     @FocusState private var newSmartPlaylistTextfieldFocused: Bool
     
     @State private var filterText: String = ""
@@ -31,14 +33,16 @@ struct PlayablesView: View {
     @State private var showAlert = false
     @State private var alertMessage = ""
     
-    @State private var localFolderPlaylistChangeCount = 0
-
+    @State private var searchPresented = false
+    
     private let buttonIconSize = 30.0
-    private let smallIconSize = 20.0
+    private let smallIconSize = 22.0
     private let updateFilterTextDebouncer: Debouncer
 
-    init (appContext: AppContext) {
+    init (appContext: AppContext, columnVisibility: Binding<NavigationSplitViewVisibility>) {
         self.appContext = appContext
+        self._columnVisibility = columnVisibility
+        
         self.actionContext = appContext.actionContext
         self.actionManager = actionContext.actionManager
         self.playlistManager = appContext.playlistManager
@@ -53,109 +57,61 @@ struct PlayablesView: View {
     var body: some View {
         // let _ = Self._printChanges ()
         VStack {    // Overall VStack
-            ZStack {
+            if !creatingSmartPlaylist {
                 HStack {
-                    Button (action: { // Playlist
-                        NotificationCenter.default.post (name: .switchToPlaylistView, object: nil)
-                    }) {
-                        getImage (playlist: playablesManager.basePlaylist)
-                            .resizable()
-                            .frame (width: buttonIconSize, height: buttonIconSize)
-                            .padding (.leading)
-                        Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
-                            .foregroundColor (.primary)
-                            .font (.body)
-                    }
-                    
-                    Spacer ()
-                    
-                    Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
-                        .padding (.trailing)
-                        .toggleStyle (.button)
-                        .disabled (!selectedPlaylistCanBeEdited ())
-                        .onChange (of: inEditMode) {
-                            withAnimation (.easeInOut) {
-                                setEditModeData ()
+                    GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
+                        .padding (.leading)
+                        .onChange (of: currentGroupByString) {
+                            do {
+                                let action = SetGroupBySettingsAction (groupByString: currentGroupByString)
+                                try actionManager.perform (action: action, actionContext: actionContext)
+                            } catch {
+                                AppLog.error ("Group by set failed. Error: \(error)")
+                                alertMessage = "Cannot set Group By to \(currentGroupByString)"
+                                showAlert = true
                             }
                         }
-                        .padding (.trailing)
-                } // HStack
-                GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
-                    .onChange (of: currentGroupByString) {
-                        do {
-                            let action = SetGroupBySettingsAction (groupByString: currentGroupByString)
-                            try actionManager.perform (action: action, actionContext: actionContext)
-                        } catch {
-                            AppLog.error ("Group by set failed. Error: \(error)")
-                            alertMessage = "Cannot set Group By to \(currentGroupByString)"
-                            showAlert = true
-                        }
-                    }
-            } // ZStack
-            
-            HStack {
-                Spacer ()
-                TextField ("", text:$filterText, prompt: Text ("Find"))
-                    .padding ()
-#if os(iOS)
-                    .textInputAutocapitalization (.never)
-#endif
-                    .autocorrectionDisabled ()
-                    .border (.blue, width: 1)
-                    .clipShape (RoundedRectangle (cornerRadius: 12))
-                    .clearableText ($filterText)
-                    .alert (alertMessage, isPresented: $showAlert) {
-                        Button ("OK", role: .none) { }
-                    }
-                    .onChange (of: filterText) {
-                        updateFilterTextDebouncer.renewInterval ()
-                        updateFilterTextDebouncer.handler = {
-                            self.updateFilterTextDebounced (filterText: filterText)
-                        }
-                    }
-                    .onChange (of: playablesManager.filterTextField) {
-                        // We need to handle this if playablesManager.filterTextField is set from outside.
-                        if playablesManager.filterTextField != filterText {
-                            filterText = playablesManager.filterTextField
-                        }
-                    }
-                Spacer ()
-                if !inEditMode {
-                    Button (action: { // Create Smart Playlist
-                        creatingSmartPlaylist = true
-                        newSmartPlaylistTextfieldFocused = true
-                    }) {
-                        SmartPlaylist.getDefaultImage ()
-                            .resizable()
-                            .frame (width: buttonIconSize, height: buttonIconSize)
-                    }
-                    .padding (.trailing)
-                    .disabled (playablesManager.filterTextField.isEmpty || creatingSmartPlaylist)
-                }
-                if inEditMode && playablesManager.basePlaylistIsSmart () {
-                    Button (action: {   // Save
-                        saveSmartPlaylistFilterExpression ()
-                    }) {
-                        Image (systemName: "square.and.arrow.down")
-                            .resizable ()
-                            .frame (width: buttonIconSize, height: buttonIconSize)
-                    }
-                    .padding (.trailing)
-                    .disabled (isSmartPlaylistEdited ())
-                    Button (action: {   // Cancel Edit
-                        inEditMode = false
-                    }) { // Cancel
-                        Image (systemName: "xmark")
-                            .resizable ()
-                            .frame (width: smallIconSize, height: smallIconSize)
-                    }
-                    .padding (.trailing)
-                }
-            } // HStack
-            
-            HStack {
-                if creatingSmartPlaylist {
+                    
                     Spacer ()
+                    
+                    HStack {
+                        Button (action: { // Create Smart Playlist
+                            creatingSmartPlaylist = true
+                            newSmartPlaylistTextfieldFocused = true
+                        }) {
+                            SmartPlaylist.getDefaultImage ()
+                                .resizable()
+                                .frame (width: buttonIconSize, height: buttonIconSize)
+                        }
+                        .padding (.trailing)
+                        .disabled (playablesManager.filterTextField.isEmpty || inEditMode)
+                        
+                        if inEditMode && playablesManager.basePlaylistIsSmart () {
+                            Button (action: {   // Save
+                                saveSmartPlaylistFilterExpression ()
+                            }) {
+                                Image (systemName: "square.and.arrow.down")
+                                    .resizable ()
+                                    .frame (width: buttonIconSize, height: buttonIconSize)
+                                
+                            }
+                            .disabled (!isSmartPlaylistEdited ())
+                            Button (action: {   // Cancel Edit
+                                inEditMode = false
+                            }) { // Cancel
+                                Image (systemName: "xmark.circle.fill")
+                                    .resizable ()
+                                    .foregroundStyle (.red)
+                                    .frame (width: smallIconSize, height: smallIconSize)
+                            }
+                            .padding (.trailing)
+                        }
+                    } // HStack
+                } // HStack
+            }
+            
+            if creatingSmartPlaylist {
+                HStack {
                     TextField ("", text:$smartPlaylistName, prompt: Text("New Smart Playlist Name"))
                         .padding ()
 #if os (iOS)
@@ -168,31 +124,32 @@ struct PlayablesView: View {
                                 .stroke (Color.cyan, lineWidth: 2)
                         )
                         .onSubmit {
-                            CreateSmartPlaylist (name: smartPlaylistName)
+                            createSmartPlaylist (name: smartPlaylistName)
                         }
                         .focused ($newSmartPlaylistTextfieldFocused)
                     Button (action: {   // Create/Save
-                        CreateSmartPlaylist (name: smartPlaylistName)
+                        createSmartPlaylist (name: smartPlaylistName)
                     }) {
                         Image (systemName: "square.and.arrow.down")
                             .resizable ()
                             .frame (width: buttonIconSize, height: buttonIconSize)
                     }
-                    .padding (.trailing)
+                    .padding (.leading)
                     Button (action: {   // Cancel
                         withAnimation (.easeOut) {
                             creatingSmartPlaylist = false
                             newSmartPlaylistTextfieldFocused = false
                         }
                     }) {
-                        Image (systemName: "xmark")
+                        Image (systemName: "xmark.circle.fill")
                             .resizable ()
-                            .frame (width: smallIconSize, height: smallIconSize)
+                            .foregroundStyle (.red)
+                            .frame (width: buttonIconSize, height: buttonIconSize)
                     }
                     .padding (.trailing)
-                }   // end of "if creatingSmartPlaylist"
-            } // HStack
-            
+                } // HStack
+            }   // end of "if creatingSmartPlaylist"
+
             ScrollViewReader { scrollviewReader in
                 List (playablesManager.getListPlayables (filterExpression: playablesManager.filterTextField), id:\.self, selection: $playablesManager.selectedListPlayable) { listPlayable in
                     if showGroupRow (listPlayable: listPlayable, groupBy: playablesManager.groupBy) {
@@ -210,6 +167,7 @@ struct PlayablesView: View {
                         .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                 } // List
+                .padding (.top, 4)
                 .listStyle (.plain)
                 .onChange (of: playablesManager.selectedListPlayable) {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
@@ -225,10 +183,6 @@ struct PlayablesView: View {
                             scrollviewReader.scrollTo (selectedListPlayable, anchor: .center)
                         }
                     }
-                }
-                .onChange (of: playablesManager.localFolderPlaylistChangeCount) {
-                    self.localFolderPlaylistChangeCount = playablesManager.localFolderPlaylistChangeCount
-                    
                 }
                 .onAppear  {
                     guard let selectedListPlayable = playablesManager.selectedListPlayable else { return }
@@ -385,10 +339,70 @@ struct PlayablesView: View {
             .padding (.bottom, 4)
             
         } // VStack Overall
+        // .navigationTitle (getPlaylistPath (playlist: playablesManager.basePlaylist))
+        // .navigationBarTitleDisplayMode (.inline)
+        .toolbar (removing: .sidebarToggle)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        withAnimation {
+                            columnVisibility = .all
+                        }
+                    } label: {
+                        HStack(spacing: 8) {
+                            getImage (playlist: playablesManager.basePlaylist)
+                                .resizable ()
+                                .frame (width: 28, height: 28)
+                                .clipShape (RoundedRectangle(cornerRadius: 5))
+
+                            Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
+                                .font (.headline)
+                                .lineLimit (1)
+                                .truncationMode (.middle)
+                        }
+                    }
+                    .buttonStyle (.plain)
+                }
+            
+            ToolbarItem (placement: .topBarTrailing) {
+                Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
+                    .toggleStyle(.button)
+                    .disabled (!selectedPlaylistCanBeEdited())
+                    .onChange (of: inEditMode) {
+                        withAnimation (.easeInOut) {
+                            setEditModeData ()
+                        }
+                }
+            }
+        }
+        .searchable (text: $filterText, isPresented: $searchPresented, prompt: "Find songs")
+            .textInputAutocapitalization (.never)
+            .disableAutocorrection (true)
+        .alert (alertMessage, isPresented: $showAlert) {
+            Button ("OK", role: .none) { }
+        }
+        .onChange (of: searchPresented) {
+            if !searchPresented {
+                inEditMode = false
+                creatingSmartPlaylist = false
+                newSmartPlaylistTextfieldFocused = false
+            }
+        }
+        .onChange (of: filterText) {
+            updateFilterTextDebouncer.renewInterval ()
+            updateFilterTextDebouncer.handler = {
+                self.updateFilterTextDebounced (filterText: filterText)
+            }
+        }
+        .onChange (of: playablesManager.filterTextField) {
+            // We need to handle this if playablesManager.filterTextField is set from outside.
+            if playablesManager.filterTextField != filterText {
+                filterText = playablesManager.filterTextField
+            }
+        }
         .onDisappear {
             if inEditMode {
-                inEditMode.toggle ()
-                setEditModeData ()
+                inEditMode = false
             }
         }
     } // Body View
@@ -403,11 +417,6 @@ struct PlayablesView: View {
         }
 
         playablesManager.play (fromStart: fromStart)
-    }
-    
-    func getCurrentTime () -> TimeInterval {
-        guard let selectedListPlayable = playablesManager.selectedListPlayable else { return 0 }
-        return selectedListPlayable.playable.getCurrentTime (playContext: playablesManager.playContext)
     }
     
     private func getTotalCount () -> Int {
@@ -455,11 +464,11 @@ struct PlayablesView: View {
         return inEditMode && staticPlaylist != nil
     }
 
-    private func CreateSmartPlaylist (name: String) {
+    private func createSmartPlaylist (name: String) {
         do {
             let action = CreateSmartPlaylistAction (playlistName: name, basePlaylist: playablesManager.basePlaylist, filterExpression: playablesManager.filterTextField)
             try action.perform (actionContext: appContext.actionContext)
-            alertMessage = "Smart Playlist \(smartPlaylistName) created"
+            alertMessage = "Smart Playlist \(name) created"
             showAlert = true
             
             smartPlaylistName = ""
@@ -490,7 +499,7 @@ struct PlayablesView: View {
         guard let smartPlaylist = playablesManager.basePlaylist as? SmartPlaylist else {
             return false
         }
-        return smartPlaylist.filterExpression == playablesManager.filterTextField
+        return smartPlaylist.filterExpression != playablesManager.filterTextField
     }
     
     private func showGroupRow (listPlayable: ListPlayable, groupBy: GroupBy) -> Bool {
@@ -504,10 +513,6 @@ struct PlayablesView: View {
         return listPlayableGroup.isExpanded
     }
     
-    private func getRepeatImageName () -> String {
-        return playablesManager.repeatCurrent ? "repeat.circle.fill" : "repeat.circle"
-    }
-    
     private func getGroupRowColor () -> Color {
         return Color.secondary.opacity(0.2)
     }
@@ -517,12 +522,11 @@ struct PlayablesView: View {
     }
 } // PlayableView
 
-public extension Notification.Name {
-    static let switchToPlaylistView = Notification.Name ("switchToPlaylistView")
-}
-
 #Preview {
+    @Previewable @State var columnVisibility: NavigationSplitViewVisibility = .automatic
+
     let appContext = my_music_appApp.getAppContext ()
-    PlayablesView (appContext: appContext)
+
+    PlayablesView (appContext: appContext, columnVisibility: $columnVisibility)
 }
 
