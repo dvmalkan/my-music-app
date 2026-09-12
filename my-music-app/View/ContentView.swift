@@ -39,8 +39,8 @@ struct ContentView: View {
             }
             .tag (PLAY_VIEW_TAB_TAG)
             .tabItem {
-                SmartPlaylist.getDefaultImage ()
                 Text ("Play")
+                SmartPlaylist.getDefaultImage ()
             }
             .onChange (of: basePlaylist) {
                 if let basePlaylist {

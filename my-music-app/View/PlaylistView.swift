@@ -135,8 +135,15 @@ struct PlaylistView: View {
             NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterTextField)
         }
         .onAppear () {
-            playlistManager.selectedId = nil
             inEditMode = false
+            
+            if playlistManager.selectedId == nil {
+                let playlists = playlistManager.getPlaylists (filterExpression: playlistManager.filterTextField)
+                
+                if let firstPlaylist = playlists.first {
+                    playlistManager.selectedId = firstPlaylist.id
+                }
+            }
         }
     } // Body: View
     
