@@ -138,10 +138,10 @@ struct PlaylistView: View {
             inEditMode = false
             
             if playlistManager.selectedId == nil {
-                let playlists = playlistManager.getPlaylists (filterExpression: playlistManager.filterTextField)
+                let lastPlayedPlaylist = playlistManager.getLastPlayedPlaylist ()
                 
-                if let firstPlaylist = playlists.first {
-                    playlistManager.selectedId = firstPlaylist.id
+                if let lastPlayedPlaylist {
+                    playlistManager.selectedId = lastPlayedPlaylist.id
                 }
             }
         }
