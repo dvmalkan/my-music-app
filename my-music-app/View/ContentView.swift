@@ -15,8 +15,8 @@ public let SETTINGS_VIEW_TAB_TAG = 3
 struct ContentView: View {
     var appContext: AppContext
     
+    @State var firstTime: Bool = true
     @State var tabSelection: Int
-    @State var basePlaylist: Playlist?
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
     
     init (appContext: AppContext) {
@@ -28,24 +28,15 @@ struct ContentView: View {
         TabView (selection: $tabSelection) {
             
             NavigationSplitView (columnVisibility: $columnVisibility) {
-                PlaylistView (appContext: appContext, basePlaylist: $basePlaylist)
+                PlaylistView (appContext: appContext, firstTime: $firstTime)
+                    .navigationTitle ("Playlists")
             } detail: {
-                if basePlaylist != nil {
-                    PlayablesView (appContext: appContext, columnVisibility: $columnVisibility)
-                } else {
-                    ContentUnavailableView ("Select a Playlist", systemImage: "music.note.list", description: Text("Choose a playlist.")
-                    )
-                }
+                PlayablesView (appContext: appContext)
             }
             .tag (PLAY_VIEW_TAB_TAG)
             .tabItem {
                 Text ("Play")
                 SmartPlaylist.getDefaultImage ()
-            }
-            .onChange (of: basePlaylist) {
-                if let basePlaylist {
-                    appContext.playablesManager.set (basePlaylist: basePlaylist, propagateChange: true)
-                }
             }
             
             FolderPlayablesView (appContext: appContext)
@@ -62,6 +53,16 @@ struct ContentView: View {
                     Image (systemName: "gear")
                 }
         } // TabView
+        .onAppear () {
+            let playlistManager = appContext.playlistManager
+            if playlistManager.selectedId == nil {
+                let lastPlayedPlaylist = playlistManager.getLastPlayedPlaylist ()
+                
+                if let lastPlayedPlaylist {
+                    playlistManager.set (selectedId: lastPlayedPlaylist.id, propagateChange: true)
+                }
+            }
+        }
         .onReceive (NotificationCenter.default.publisher (for: .receivedSharedFile)) { notification in
             tabSelection = LOCAL_FOLDER_VIEW_TAB_TAG
         }

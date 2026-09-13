@@ -17,8 +17,6 @@ struct PlayablesView: View {
     private let playlistManager: PlaylistManager
     private let settings: PlaylistSettings
     
-    @Binding private var columnVisibility: NavigationSplitViewVisibility
-    
     @FocusState private var newSmartPlaylistTextfieldFocused: Bool
     
     @State private var filterText: String = ""
@@ -39,9 +37,8 @@ struct PlayablesView: View {
     private let smallIconSize = 22.0
     private let updateFilterTextDebouncer: Debouncer
 
-    init (appContext: AppContext, columnVisibility: Binding<NavigationSplitViewVisibility>) {
+    init (appContext: AppContext) {
         self.appContext = appContext
-        self._columnVisibility = columnVisibility
         
         self.actionContext = appContext.actionContext
         self.actionManager = actionContext.actionManager
@@ -341,29 +338,21 @@ struct PlayablesView: View {
         } // VStack Overall
         // .navigationTitle (getPlaylistPath (playlist: playablesManager.basePlaylist))
         // .navigationBarTitleDisplayMode (.inline)
-        .toolbar (removing: .sidebarToggle)
+        // .toolbar (removing: .sidebarToggle)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        withAnimation {
-                            columnVisibility = .all
-                        }
-                    } label: {
-                        HStack(spacing: 8) {
-                            getImage (playlist: playablesManager.basePlaylist)
-                                .resizable ()
-                                .frame (width: 28, height: 28)
-                                .clipShape (RoundedRectangle(cornerRadius: 5))
-
-                            Text (getPlaylistPath (playlist: playablesManager.basePlaylist))
-                                .font (.headline)
-                                .lineLimit (1)
-                                .truncationMode (.middle)
-                        }
-                    }
-                    .buttonStyle (.plain)
+            ToolbarItem(placement: .principal) {
+                HStack(spacing: 8) {
+                    getImage (playlist: playablesManager.basePlaylist)
+                        .resizable ()
+                        .frame (width: 28, height: 28)
+                        .clipShape (RoundedRectangle(cornerRadius: 5))
+                    
+                    Text (getPlaylistPath(playlist: playablesManager.basePlaylist))
+                        .font (.headline)
+                        .lineLimit (1)
+                        .truncationMode (.middle)
                 }
-            
+            }
             ToolbarItem (placement: .topBarTrailing) {
                 Toggle (inEditMode ? "Done" : "Edit", isOn: $inEditMode)
                     .toggleStyle(.button)
@@ -520,13 +509,11 @@ struct PlayablesView: View {
     private func updateFilterTextDebounced (filterText: String) {
         playablesManager.set (filterTextField: filterText, propagateChange: true)
     }
-} // PlayableView
+} // PlayablesView
 
 #Preview {
-    @Previewable @State var columnVisibility: NavigationSplitViewVisibility = .automatic
-
     let appContext = my_music_appApp.getAppContext ()
 
-    PlayablesView (appContext: appContext, columnVisibility: $columnVisibility)
+    PlayablesView (appContext: appContext)
 }
 

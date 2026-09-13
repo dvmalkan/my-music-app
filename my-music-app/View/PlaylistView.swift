@@ -10,9 +10,11 @@ import Playlist
 
 struct PlaylistView: View {
     let appContext: AppContext
+    @Binding var firstTime: Bool
+    
     @ObservedObject var playlistManager: PlaylistManager
-    @Binding var basePlaylist: Playlist?
 
+    @State private var selectedId: UUID? = nil
     @State private var inSavePlaylist = false
     @FocusState private var newPlaylistFocused: Bool
     @State private var playlistName: String = ""
@@ -22,10 +24,14 @@ struct PlaylistView: View {
 
     private let buttonIconSize:CGFloat = 30.0
     
-    init (appContext: AppContext, basePlaylist: Binding<Playlist?>) {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    
+    init (appContext: AppContext, firstTime: Binding<Bool>) {
         self.appContext = appContext
+        self._firstTime = firstTime
+        
         self.playlistManager = appContext.playlistManager
-        self._basePlaylist = basePlaylist
     }
 
     var body: some View {
@@ -77,57 +83,65 @@ struct PlaylistView: View {
                     .accessibilityLabel ("Cancel creating Playlist")
                 } // HStack
             }
-            List (selection: $playlistManager.selectedId) {
+            List (selection: $selectedId) {
                 ForEach (playlistManager.getPlaylists (filterExpression: playlistManager.filterTextField)) { playlist in
                     PlaylistRow (appContext: appContext, playlist: playlist, inEditMode: inEditMode)
+                        .tag (playlist.id)
                         .deleteDisabled (playlistManager.canBeDeleted (playlist: playlist))
                 }
                 .listStyle (.plain)
-                .onChange (of: playlistManager.selectedId) {
+                .onChange (of: selectedId) {
                     withAnimation (.easeInOut) {
-                        if inEditMode { return }
-                        guard let selectedId = playlistManager.selectedId else {
-                            basePlaylist = nil
-                            return
+                        if let selectedId {
+                            playlistManager.set (selectedId: selectedId, propagateChange: true)
                         }
-                    // Set basePlaylist - this change is caught by ContentView to switch to PlayablesView
-                    self.basePlaylist = playlistManager.getPlaylist (id: selectedId)
                     }
                 }
             } // List
         } // VStack
         .toolbar {
-                ToolbarItem (placement: .topBarLeading) {
-                    Button(action: {
-                        withAnimation (.easeInOut) {
-                            playlistManager.filterTextField = ""
-                            inSavePlaylist = true
-                            playlistName = ""
-                            newPlaylistFocused = true
-                        }
-                    }) {
-                        Label ("New Handpicked Playlist", systemImage: "hand.tap")
+            ToolbarItem (placement: .topBarLeading) {
+                Button(action: {
+                    withAnimation (.easeInOut) {
+                        playlistManager.filterTextField = ""
+                        inSavePlaylist = true
+                        playlistName = ""
+                        newPlaylistFocused = true
                     }
-                    .disabled (inEditMode || inSavePlaylist)
-                    .accessibilityLabel ("Create New Handpicked Playlist")
+                }) {
+                    Label ("New Handpicked Playlist", systemImage: "hand.tap")
                 }
-
-                ToolbarItem (placement: .topBarTrailing) {
-                    Toggle (
-                        inEditMode ? "Done" : "Edit",
-                        isOn: Binding (
-                            get: { inEditMode },
-                            set: { newValue in
-                                withAnimation (.easeInOut) {
-                                    inEditMode = newValue
-                                }
+                .disabled (inEditMode || inSavePlaylist)
+                .accessibilityLabel ("Create New Handpicked Playlist")
+            }
+            
+            ToolbarItem (placement: .topBarTrailing) {
+                Toggle (
+                    inEditMode ? "Done" : "Edit",
+                    isOn: Binding (
+                        get: { inEditMode },
+                        set: { newValue in
+                            withAnimation (.easeInOut) {
+                                inEditMode = newValue
                             }
-                        )
+                        }
                     )
-                    .toggleStyle (.button)
-                    .disabled (inSavePlaylist)
+                )
+                .toggleStyle (.button)
+                .disabled (inSavePlaylist)
+            }
+            if horizontalSizeClass == .compact && verticalSizeClass == .regular {
+                ToolbarItem (placement: .topBarTrailing) {
+                    Button {
+                        if let id = playlistManager.selectedId {
+                            selectedId = id
+                        }
+                    } label: {
+                        Image(systemName: "sidebar.left")
+                    }
                 }
             }
+        }
         .searchable (text: $playlistManager.filterTextField, placement: .toolbar, prompt: "Find Playlists")
             .textInputAutocapitalization (.never)
             .disableAutocorrection (true)
@@ -137,11 +151,13 @@ struct PlaylistView: View {
         .onAppear () {
             inEditMode = false
             
-            if playlistManager.selectedId == nil {
-                let lastPlayedPlaylist = playlistManager.getLastPlayedPlaylist ()
+            if firstTime {
+                firstTime = false
                 
-                if let lastPlayedPlaylist {
-                    playlistManager.selectedId = lastPlayedPlaylist.id
+                DispatchQueue.main.async {
+                    if self.selectedId == nil && playlistManager.selectedId != nil {
+                        self.selectedId = playlistManager.selectedId
+                    }
                 }
             }
         }
@@ -172,8 +188,8 @@ public extension Notification.Name {
 }
 
 #Preview {
-    @Previewable @State var basePlaylist: Playlist?
+    @Previewable @State var firstTime: Bool = true
     let appContext = my_music_appApp.getAppContext ()
-    PlaylistView (appContext: appContext, basePlaylist: $basePlaylist)
+    PlaylistView (appContext: appContext, firstTime: $firstTime)
 }
 
