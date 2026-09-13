@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Playlist
+import MyUtilLib
 
 struct PlaylistView: View {
     let appContext: AppContext
@@ -15,6 +16,7 @@ struct PlaylistView: View {
     @ObservedObject var playlistManager: PlaylistManager
 
     @State private var selectedId: UUID? = nil
+    @State private var filterTextField: String = ""
     @State private var inSavePlaylist = false
     @FocusState private var newPlaylistFocused: Bool
     @State private var playlistName: String = ""
@@ -24,6 +26,8 @@ struct PlaylistView: View {
 
     private let buttonIconSize:CGFloat = 30.0
     
+    private let updateFilterTextDebouncer: Debouncer
+
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     
@@ -32,6 +36,8 @@ struct PlaylistView: View {
         self._firstTime = firstTime
         
         self.playlistManager = appContext.playlistManager
+        
+        self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
     }
 
     var body: some View {
@@ -84,7 +90,7 @@ struct PlaylistView: View {
                 } // HStack
             }
             List (selection: $selectedId) {
-                ForEach (playlistManager.getPlaylists (filterExpression: playlistManager.filterTextField)) { playlist in
+                ForEach (playlistManager.getPlaylists (filterExpression: filterTextField)) { playlist in
                     PlaylistRow (appContext: appContext, playlist: playlist, inEditMode: inEditMode)
                         .tag (playlist.id)
                         .deleteDisabled (playlistManager.canBeDeleted (playlist: playlist))
@@ -103,7 +109,7 @@ struct PlaylistView: View {
             ToolbarItem (placement: .topBarLeading) {
                 Button(action: {
                     withAnimation (.easeInOut) {
-                        playlistManager.filterTextField = ""
+                        filterTextField = ""
                         inSavePlaylist = true
                         playlistName = ""
                         newPlaylistFocused = true
@@ -142,11 +148,14 @@ struct PlaylistView: View {
                 }
             }
         }
-        .searchable (text: $playlistManager.filterTextField, placement: .toolbar, prompt: "Find Playlists")
+        .searchable (text: $filterTextField, placement: .toolbar, prompt: "Find Playlists")
             .textInputAutocapitalization (.never)
             .disableAutocorrection (true)
-        .onChange (of: playlistManager.filterTextField) {
-            NotificationCenter.default.post (name: .playlistFilterTextChange, object: playlistManager.filterTextField)
+        .onChange (of: filterTextField) {
+            updateFilterTextDebouncer.renewInterval ()
+            updateFilterTextDebouncer.handler = {
+                self.updateFilterTextDebounced (filterText: filterTextField)
+            }
         }
         .onAppear () {
             inEditMode = false
@@ -180,6 +189,10 @@ struct PlaylistView: View {
                 showAlert = true
             }
         }
+    }
+    
+    private func updateFilterTextDebounced (filterText: String) {
+        playlistManager.set (filterTextField: filterTextField, propagateChange: true)
     }
 } // PlaylistView
 

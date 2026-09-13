@@ -19,7 +19,7 @@ struct PlayablesView: View {
     
     @FocusState private var newSmartPlaylistTextfieldFocused: Bool
     
-    @State private var filterText: String = ""
+    @State private var filterTextField: String = ""
     @State private var savedFilterText: String = ""
 
     @State private var currentGroupByString: String
@@ -364,7 +364,7 @@ struct PlayablesView: View {
                 }
             }
         }
-        .searchable (text: $filterText, isPresented: $searchPresented, prompt: "Find songs")
+        .searchable (text: $filterTextField, isPresented: $searchPresented, prompt: "Find songs")
             .textInputAutocapitalization (.never)
             .disableAutocorrection (true)
         .alert (alertMessage, isPresented: $showAlert) {
@@ -377,16 +377,16 @@ struct PlayablesView: View {
                 newSmartPlaylistTextfieldFocused = false
             }
         }
-        .onChange (of: filterText) {
+        .onChange (of: filterTextField) {
             updateFilterTextDebouncer.renewInterval ()
             updateFilterTextDebouncer.handler = {
-                self.updateFilterTextDebounced (filterText: filterText)
+                self.updateFilterTextDebounced (filterText: filterTextField)
             }
         }
         .onChange (of: playablesManager.filterTextField) {
             // We need to handle this if playablesManager.filterTextField is set from outside.
-            if playablesManager.filterTextField != filterText {
-                filterText = playablesManager.filterTextField
+            if playablesManager.filterTextField != filterTextField {
+                filterTextField = playablesManager.filterTextField
             }
         }
         .onDisappear {
@@ -507,7 +507,7 @@ struct PlayablesView: View {
     }
     
     private func updateFilterTextDebounced (filterText: String) {
-        playablesManager.set (filterTextField: filterText, propagateChange: true)
+        playablesManager.set (filterTextField: filterTextField, propagateChange: true)
     }
 } // PlayablesView
 
