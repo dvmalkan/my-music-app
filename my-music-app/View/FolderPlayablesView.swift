@@ -9,13 +9,15 @@ import Playlist
 import SetExpression
 import MyUtilLib
 
-fileprivate enum SortOrder: String {
+
+// MARK: - Sort Order
+fileprivate enum SortOrder: String, CaseIterable {
     case name = "Name"
     case createdDate = "Created Date"
 }
 
+// MARK: - Save Settings
 fileprivate class SaveSettings {
-
     private static let sortOrderKey = "localFolderSortOrder"
     private static let sortAscendingKey = "localFolderSortAscending"
 
@@ -40,13 +42,16 @@ fileprivate class SaveSettings {
     }
 } // SaveSettings
 
+// MARK: - Folder Playables View
 // Present all Playables of specified FolderPlaylist in a list view.
 struct FolderPlayablesView: View {
     private let appContext: AppContext
     private let actionContext: ActionContext
     private let folderPlaylist: FolderPlaylist?     // Is optional in the case when there are no shared songs
+    
     @State private var textFieldFilterText: String = ""
     @State private var filterText: String = ""
+    
     @State private var folderPlayables: [Playable] = []
     @State private var newURLs: [URL]
     
@@ -88,239 +93,202 @@ struct FolderPlayablesView: View {
     }
     
     var body: some View {
-        VStack {
-            HStack {
-                Menu {
-                    Picker ("Sort By", selection: $sortOrder) {
-                        Text ("Name").tag(SortOrder.name)
-                        Text ("Created").tag(SortOrder.createdDate)
-                    }
+        NavigationStack {
+            FolderPlayableListView (
+                folderPlayables: folderPlayables,
+                newURLs: newURLs,
+                sortOrder: sortOrder,
+                inSelectMode: inSelectMode,
+                selectedIDs: $selectedIDs,
+                selectedPlayable: $selectedPlayable,
+                onToggleSelection: toggleSelection,
+                onPreview: playPreview,
+                onDelete: { playable in
+                    playableToDelete = playable
+                    showDeleteAlert = true
+                }
+            )
+            .toolbar {
+                ToolbarItem (placement: .topBarLeading) {
                     
-                    Divider()
-                    
-                    Picker ("Order", selection: $sortAscending) {
-                        Text ("Ascending").tag(true)
-                        Text ("Descending").tag(false)
-                    }
-                } label: {
-                    Image (systemName: "arrow.up.arrow.down.circle")
-                        .font (.title2)
-                }
-                .padding (.leading)
-                .onChange (of: sortOrder) {
-                    filterAndSort ()
-                    SaveSettings.sortOrder = sortOrder
-                }
-                .onChange (of: sortAscending) {
-                    filterAndSort ()
-                    SaveSettings.sortAscending = sortAscending
-                }
-                Spacer ()
-                
-                Menu {
-                    Button ("Import from Files") {
-                        showFileImporter = true
-                    }
-                    Button("Import from URL") {
-                        importURLString = ""
-                        showURLImporter = true
-                    }
-                } label: {
-                    Text ("Import Songs")
-                    Image (systemName: "square.and.arrow.down")
-                        .font (.title2)
-                }
-                .disabled (inSelectMode)
-
-                Spacer ()
-                
-                Toggle (inSelectMode ? "Done" : "Select", isOn: Binding (
-                    get: { inSelectMode },
-                    set: { newValue in
-                        withAnimation (.easeInOut) {
-                            inSelectMode = newValue
+                    Menu {
+                        Picker ("Sort By", selection: $sortOrder) {
+                            ForEach(SortOrder.allCases, id: \.self) { order in
+                                Text(order.rawValue)
+                                    .tag(order)
+                            }
                         }
-                    }
-                ))
-                .toggleStyle (.button)
-                .padding (.trailing)
-
-            } // HStack
-            
-            HStack {
-                Spacer ()
-                TextField ("", text:$textFieldFilterText, prompt: Text("Find"))
-                    .padding ()
-#if os(iOS)
-                    .textInputAutocapitalization (.never)
-#endif
-                    .disableAutocorrection (true)
-                    .border (.blue, width: 1)
-                    .clipShape (RoundedRectangle (cornerRadius: 12))
-                    .clearableText ($textFieldFilterText)
-                    .onChange (of: textFieldFilterText) {
-                        updateFilterTextDebouncer.renewInterval ()
-                        updateFilterTextDebouncer.handler = {
-                            self.updateFilterTextDebounced (filterText: textFieldFilterText)
-                        }
-                    }
-                Spacer ()
-            } // HStack
-            
-            if inSelectMode {
-                List (folderPlayables) { playable in
-                    HStack {
-                        Button {
-                            toggleSelection (playable.id)
-                        } label: {
-                            Image (systemName: selectedIDs.contains (playable.id) ? "checkmark.circle.fill" : "circle")
-                        }
-                        .buttonStyle (.plain)
                         
-                        FolderPlayableRow (playable: playable, firstLine: playable.getDisplayTitle (newURLs: self.newURLs), secondLine: playable.getSecondLine (sortOrder: sortOrder))
-                    } // HStack
-                    .contentShape (Rectangle ())
-                    .onTapGesture {
-                        toggleSelection (playable.id)
-                    }
-                }
-                .onAppear { filterAndSort () }
-                .onReceive (NotificationCenter.default.publisher (for: .folderPlaylistChange)) { notification in
-                    processFolderPlaylistChange (object: notification.object)
-                }
-            }
-            else {  // Not inSelectMode
-                List (selection: $selectedPlayable) {
-                    ForEach (folderPlayables, id: \.self) { playable in
-                        HStack {
-                            FolderPlayableRow (playable: playable, firstLine: playable.getDisplayTitle (newURLs: self.newURLs), secondLine: playable.getSecondLine (sortOrder: sortOrder))
-                                .swipeActions (edge: .leading, allowsFullSwipe: false) { // Swipe Right
-                                    Button {
-                                        playPreview (playable: playable)
-                                    } label: {
-                                        Label ("Preview", systemImage: "play.fill")
-                                    }
-                                    .tint (.green)
-                                    Button {
-                                        // TBD.. edit(playable)
-                                    } label: {
-                                        Label ("Edit", systemImage: "pencil")
-                                    }
-                                    .tint (.blue)
-                                } // Swipe Right
-                                .swipeActions (edge: .trailing, allowsFullSwipe: true) { // Swipe Left
-                                    Button (role: .destructive) {
-                                        showDeleteAlert = true
-                                        playableToDelete = playable
-                                    } label: {
-                                        Label ("Delete", systemImage: "trash")
-                                    }
-                                } // Swipe Left
-                        } // HStack
-                    }
-                } // List
-                .onAppear { filterAndSort () }
-                .onReceive (NotificationCenter.default.publisher (for: .folderPlaylistChange)) { notification in
-                    processFolderPlaylistChange (object: notification.object)
-                }
-            }
-        } // VStack
-
-        // Prefer safeAreaInset(edge: .bottom) putting the following buttons in a VStack because:
-        //  * The list automatically resizes above the bar,
-        //  * It behaves correctly with the keyboard,
-        //  * It matches Apple's design for bottom toolbars.
-        .safeAreaInset (edge: .bottom) {
-            if inSelectMode {
-                HStack {
-                    Button ("Delete", systemImage: "trash", role: .destructive) {
-                        confirmDelete = true
-                    }
-                    .disabled (selectedIDs.isEmpty)
-                    .confirmationDialog ("", isPresented: $confirmDelete ) {
-                        Button ("Delete Selected Songs?") {
-                            deleteSelected ()
+                        Picker("Order", selection: $sortAscending) {
+                            Text("Ascending")
+                                .tag(true)
+                            
+                            Text("Descending")
+                                .tag(false)
                         }
-                    }
-
-                    Spacer()
-                    
-                    Button ("Export") {
-                        showExporter = true
-                    }
-                    .disabled (selectedIDs.isEmpty)
-                    
-                    Spacer()
-                }
-                .padding ()
-                .background (.bar)
-            } // HStack
-        } // SafeAreaInset
-        .sheet (isPresented: $showFileImporter) {
-            ImportFileView { urls in
-                Task {
-                    let messages = await importAudioFiles (urls: urls)
-                    let combinedMessage = combineMessages (messages: messages)
-                    if let combinedMessage {
-                        alertMessage = combinedMessage
-                        showMessageAlert = true
+                        
+                    } label: {
+                        Label("Sort", systemImage: "arrow.up.arrow.down")
                     }
                 }
-            }
-        }
-        .sheet (isPresented: $showURLImporter) {
-            ImportURLView { url in
-                Task {
-                    let messages = await importAudioFiles (urls: [url])
-                    let combinedMessage = combineMessages (messages: messages)
-                    if let combinedMessage {
-                        alertMessage = combinedMessage
-                        showMessageAlert = true
+                
+                ToolbarItem (placement: .principal) {
+                    Menu {
+                        Button {
+                            showFileImporter = true
+                        } label: {
+                            Label("Import from Files", systemImage: "folder")
+                        }
+                        
+                        Button {
+                            importURLString = ""
+                            showURLImporter = true
+                        } label: {
+                            Label("Import from URL", systemImage: "link")
+                        }
+                        
+                    } label: {
+                        Text ("Import Songs")
+                    }
+                }
+                
+                ToolbarItem (placement: .topBarTrailing) {
+                    Button {
+                        inSelectMode.toggle()
+                        
+                        if !inSelectMode {
+                            selectedIDs.removeAll()
+                        }
+                        
+                    } label: {
+                        Text(inSelectMode ? "Done" : "Select")
                     }
                 }
             }
-        }
-        .sheet (isPresented: $showExporter) {
-            ExportFileView { destinationFolder, exportPolicy in
-                let messages = exportAudioFiles (selectedIDs: selectedIDs, destinationFolder: destinationFolder, exportPolicy: exportPolicy)
-                let combinedMessage = combineMessages (messages: messages)
-                if let combinedMessage {
-                    alertMessage = combinedMessage
-                    showMessageAlert = true
+            .searchable (text: $textFieldFilterText, placement: .automatic, prompt: "Find")
+            .onChange (of: textFieldFilterText) {
+                updateFilterTextDebouncer.renewInterval ()
+                updateFilterTextDebouncer.handler = {
+                    self.updateFilterTextDebounced (filterText: textFieldFilterText)
                 }
             }
-        }
-        .alert (alertMessage, isPresented: $showMessageAlert) {
-            Button ("OK", role: .none) { }
-        }
-        .alert ("Preview", isPresented: $showPreviewAlert, presenting: previewingPlayable) { playable in
-            Button ("Stop", role: .none) {
-                stopPreview (playable: playable)
+            .onChange (of: sortOrder) {
+                filterAndSort ()
+                SaveSettings.sortOrder = sortOrder
             }
-        } message: { playable in
-            Text ("Previewing: \(playable.playableItem.getTitle ())")
-        }
-        .alert ("Deleting Song..", isPresented: $showDeleteAlert, presenting: playableToDelete) { playable in
-            Button ("Confirm", role: .destructive) {
-                delete (playable: playable)
-                playableToDelete = nil
+            .onChange (of: sortAscending) {
+                filterAndSort ()
+                SaveSettings.sortAscending = sortAscending
             }
-            Button ("Cancel", role: .cancel) {
-                playableToDelete = nil
+            .onAppear {
+                filterAndSort ()
             }
-        } message: { playable in
-            Text ("\(playable.playableItem.getTitle ())")
-                .font (.title)
-        }
-        .onAppear {
-            NotificationCenter.default.addObserver (forName: .finishedPreviewPlaying, object: nil, queue: .main) { _ in
+            .onReceive (NotificationCenter.default.publisher (for: .folderPlaylistChange)) { notification in
+                processFolderPlaylistChange (object: notification.object)
+            }
+            .onReceive (NotificationCenter.default.publisher (for: .finishedPreviewPlaying)) { _ in
                 handleFinishedPreviewPlaying ()
             }
+            // Prefer safeAreaInset(edge: .bottom) putting the following buttons in a VStack because:
+            //  * The list automatically resizes above the bar,
+            //  * It behaves correctly with the keyboard,
+            //  * It matches Apple's design for bottom toolbars.
+            .safeAreaInset (edge: .bottom) {
+                if inSelectMode {
+                    FolderPlayableSelectionBar (
+                        selectedIDs: selectedIDs,
+                        onDelete: {
+                            confirmDelete = true
+                        },
+                        onExport: {
+                            showExporter = true
+                        },
+                        confirmDelete: $confirmDelete
+                    ) {
+                        deleteSelected ()
+                    }
+                }
+            } // safeAreaInset
+            .sheet (isPresented: $showFileImporter) {
+                ImportFileView { urls in
+                    Task {
+                        let messages = await importAudioFiles (urls: urls)
+                        let combinedMessage = combineMessages (messages: messages)
+                        if let combinedMessage {
+                            alertMessage = combinedMessage
+                            showMessageAlert = true
+                        }
+                    }
+                }
+            }
+            .sheet (isPresented: $showURLImporter) {
+                ImportURLView { url in
+                    Task {
+                        let messages = await importAudioFiles (urls: [url])
+                        let combinedMessage = combineMessages (messages: messages)
+                        if let combinedMessage {
+                            alertMessage = combinedMessage
+                            showMessageAlert = true
+                        }
+                    }
+                }
+            }
+            .sheet (isPresented: $showExporter) {
+                ExportFileView { destinationFolder, exportPolicy in
+                    let messages = exportAudioFiles (selectedIDs: selectedIDs, destinationFolder: destinationFolder, exportPolicy: exportPolicy)
+                    let combinedMessage = combineMessages (messages: messages)
+                    if let combinedMessage {
+                        alertMessage = combinedMessage
+                        showMessageAlert = true
+                    }
+                }
+            }
+            .alert (alertMessage, isPresented: $showMessageAlert) {
+                Button ("OK", role: .none) { }
+            }
+            .alert ("Preview", isPresented: $showPreviewAlert, presenting: previewingPlayable) { playable in
+                Button ("Stop", role: .none) {
+                    stopPreview (playable: playable)
+                }
+            } message: { playable in
+                Text ("Previewing: \(playable.playableItem.getTitle ())")
+            }
+            .alert ("Deleting Song..", isPresented: $showDeleteAlert, presenting: playableToDelete) { playable in
+                Button ("Confirm", role: .destructive) {
+                    delete (playable: playable)
+                    playableToDelete = nil
+                }
+                Button ("Cancel", role: .cancel) {
+                    playableToDelete = nil
+                }
+            } message: { playable in
+                Text ("\(playable.playableItem.getTitle ())")
+                    .font (.title)
+            }
+        } // NavigationStack
+        /*
+        .toolbar {
+            FolderPlayableToolbar (
+                sortOrder: $sortOrder,
+                sortAscending: $sortAscending,
+                inSelectMode: $inSelectMode,
+                onImportFiles: {
+                    showFileImporter = true
+                },
+                onImportURL: {
+                    importURLString = ""
+                    showURLImporter = true
+                },
+                onToggleSelectMode: {
+                    inSelectMode.toggle ()
+                    
+                    if !inSelectMode {
+                        selectedIDs.removeAll ()
+                    }
+                }
+            )
         }
-        .onDisappear {
-            NotificationCenter.default.removeObserver (self, name: .finishedPreviewPlaying, object: nil)
-        }
-        
+         */
     } // body
     
     private func toggleSelection (_ id: Playable.ID) {
@@ -506,6 +474,197 @@ struct FolderPlayablesView: View {
     }
     
 } // FolderPlaylistView
+
+// MARK: - Folder Playable List
+
+private struct FolderPlayableListView: View {
+
+    let folderPlayables: [Playable]
+    let newURLs: [URL]
+    let sortOrder: SortOrder
+    let inSelectMode: Bool
+
+    @Binding var selectedIDs: Set<Playable.ID>
+    @Binding var selectedPlayable: Playable?
+
+    let onToggleSelection: (Playable.ID) -> Void
+    let onPreview: (Playable) -> Void
+    let onDelete: (Playable) -> Void
+
+    var body: some View {
+
+        if inSelectMode {
+            List (folderPlayables) { playable in
+                HStack {
+                    Button {
+                        onToggleSelection(playable.id)
+                    } label: {
+                        Image (systemName: selectedIDs.contains(playable.id) ? "checkmark.circle.fill" : "circle")
+                    }
+                    .buttonStyle (.plain)
+
+                    FolderPlayableRow (
+                        playable: playable,
+                        firstLine: playable.getDisplayTitle (newURLs: newURLs),
+                        secondLine: playable.getSecondLine (sortOrder: sortOrder)
+                    )
+                }
+                .contentShape (Rectangle ())
+                .onTapGesture {
+                    onToggleSelection (playable.id)
+                }
+            }
+        } else {
+            List (selection: $selectedPlayable) {
+                ForEach (folderPlayables, id: \.self) { playable in
+                    HStack {
+                        FolderPlayableRow (
+                            playable: playable,
+                            firstLine: playable.getDisplayTitle (newURLs: newURLs),
+                            secondLine: playable.getSecondLine (sortOrder: sortOrder)
+                        )
+                        .swipeActions (edge: .leading, allowsFullSwipe: false) {
+                            // Swipe Right - Preview.
+                            Button {
+                                onPreview (playable)
+                            } label: {
+                                Label ("Preview", systemImage: "play.fill")
+                            }
+                            .tint (.green)
+
+                            // Swipe Right - Edit.
+                            Button {
+                                // TBD: edit(playable)
+                            } label: {
+
+                                Label ("Edit", systemImage: "pencil")
+                            }
+                            .tint (.blue)
+                        }
+                        .swipeActions (edge: .trailing, allowsFullSwipe: true) {
+
+                            // Swipe Left - Delete.
+                            Button(role: .destructive) {
+                                onDelete (playable)
+                            } label: {
+                                Label ("Delete", systemImage: "trash")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+} // FolderPlayableListView
+
+
+private struct FolderPlayableToolbar: ToolbarContent {
+
+    @Binding var sortOrder: SortOrder
+    @Binding var sortAscending: Bool
+    @Binding var inSelectMode: Bool
+
+    let onImportFiles: () -> Void
+    let onImportURL: () -> Void
+    let onToggleSelectMode: () -> Void
+
+
+    var body: some ToolbarContent {
+
+        ToolbarItemGroup (placement: .topBarTrailing) {
+
+            Menu {
+                Picker ("Sort By", selection: $sortOrder) {
+
+                    ForEach (SortOrder.allCases, id: \.self) { order in
+                        Text (order.rawValue)
+                            .tag (order)
+                    }
+                }
+
+                Picker ("Order", selection: $sortAscending) {
+                    Text ("Ascending")
+                        .tag (true)
+
+                    Text ("Descending")
+                        .tag (false)
+                }
+
+            } label: {
+
+                Label ("Sort", systemImage: "arrow.up.arrow.down")
+            }
+
+
+            Menu {
+                Button {
+                    onImportFiles ()
+                } label: {
+                    Label ("Import from Files", systemImage: "folder")
+                }
+
+                Button {
+                    onImportURL ()
+                } label: {
+                    Label ("Import from URL", systemImage: "link")
+                }
+            } label: {
+                Label ("Import Songs", systemImage: "plus")
+            }
+
+
+            Button {
+                onToggleSelectMode ()
+            } label: {
+
+                Text (inSelectMode ? "Done" : "Select")
+            }
+        }
+    }
+} // FolderPlayableToolbar
+
+
+// MARK: - Selection Bar
+
+private struct FolderPlayableSelectionBar: View {
+
+    let selectedIDs: Set<Playable.ID>
+
+    let onDelete: () -> Void
+    let onExport: () -> Void
+
+    @Binding var confirmDelete: Bool
+
+    let confirmDeleteAction: () -> Void
+
+
+    var body: some View {
+
+        HStack {
+            Button ("Delete", systemImage: "trash", role: .destructive) {
+                onDelete ()
+            }
+            .disabled (selectedIDs.isEmpty)
+            .confirmationDialog ("", isPresented: $confirmDelete) {
+
+                Button ("Delete Selected Songs?") {
+                    confirmDeleteAction ()
+                }
+            }
+
+            Spacer()
+
+            Button ("Export") {
+                onExport ()
+            }
+            .disabled (selectedIDs.isEmpty)
+
+            Spacer ()
+        }
+        .padding ()
+        .background (.bar)
+    }
+} // FolderPlayableSelectionBar
 
 
 // Extension functions on Playable - used only in context of FolderPlayablesView.
