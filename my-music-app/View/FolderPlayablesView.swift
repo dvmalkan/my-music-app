@@ -9,7 +9,6 @@ import Playlist
 import SetExpression
 import MyUtilLib
 
-
 // MARK: - Sort Order
 fileprivate enum SortOrder: String, CaseIterable {
     case name = "Name"
@@ -46,6 +45,8 @@ fileprivate class SaveSettings {
 // Present all Playables of specified FolderPlaylist in a list view.
 struct FolderPlayablesView: View {
     private let appContext: AppContext
+    private let editorPlayablesSelection: EditorPlayablesSelection
+    
     private let actionContext: ActionContext
     private let folderPlaylist: FolderPlaylist?     // Is optional in the case when there are no shared songs
     
@@ -59,6 +60,7 @@ struct FolderPlayablesView: View {
     @State private var showURLImporter = false
     @State private var importURLString = ""
     @State private var showExporter = false
+    @State private var showEditor = false
 
     @State private var confirmDelete = false        // Used when deleting a selected set of playables
     @State private var showDeleteAlert = false      // Used when deleting using left swipe
@@ -80,8 +82,10 @@ struct FolderPlayablesView: View {
     @State private var showPreviewAlert = false
     @State private var previewingPlayable: Playable?
 
-    init (appContext: AppContext) {
+    init (appContext: AppContext, editorPlayablesSelection: EditorPlayablesSelection) {
         self.appContext = appContext
+        self.editorPlayablesSelection = editorPlayablesSelection
+        
         self.actionContext = appContext.actionContext
         self.folderPlaylist = appContext.playlistManager.localFolderPlaylist
         self.updateFilterTextDebouncer = Debouncer (timeInterval: DEBOUNCE_INTERVAL)
@@ -93,7 +97,7 @@ struct FolderPlayablesView: View {
     }
     
     var body: some View {
-        NavigationStack {
+        VStack {
             FolderPlayableListView (
                 folderPlayables: folderPlayables,
                 newURLs: newURLs,
@@ -110,58 +114,32 @@ struct FolderPlayablesView: View {
             )
             .toolbar {
                 ToolbarItem (placement: .topBarLeading) {
-                    
                     Menu {
                         Picker ("Sort By", selection: $sortOrder) {
-                            ForEach(SortOrder.allCases, id: \.self) { order in
-                                Text(order.rawValue)
+                            ForEach (SortOrder.allCases, id: \.self) { order in
+                                Text (order.rawValue)
                                     .tag(order)
                             }
                         }
-                        
                         Picker("Order", selection: $sortAscending) {
-                            Text("Ascending")
+                            Text ("Ascending")
                                 .tag(true)
-                            
-                            Text("Descending")
+                            Text ("Descending")
                                 .tag(false)
                         }
-                        
                     } label: {
-                        Label("Sort", systemImage: "arrow.up.arrow.down")
-                    }
-                }
-                
-                ToolbarItem (placement: .principal) {
-                    Menu {
-                        Button {
-                            showFileImporter = true
-                        } label: {
-                            Label("Import from Files", systemImage: "folder")
-                        }
-                        
-                        Button {
-                            importURLString = ""
-                            showURLImporter = true
-                        } label: {
-                            Label("Import from URL", systemImage: "link")
-                        }
-                        
-                    } label: {
-                        Text ("Import Songs")
+                        Label ("Sort", systemImage: "arrow.up.arrow.down")
                     }
                 }
                 
                 ToolbarItem (placement: .topBarTrailing) {
                     Button {
-                        inSelectMode.toggle()
-                        
+                        inSelectMode.toggle ()
                         if !inSelectMode {
-                            selectedIDs.removeAll()
+                            selectedIDs.removeAll ()
                         }
-                        
                     } label: {
-                        Text(inSelectMode ? "Done" : "Select")
+                        Text (inSelectMode ? "Done" : "Select")
                     }
                 }
             }
@@ -180,6 +158,9 @@ struct FolderPlayablesView: View {
                 filterAndSort ()
                 SaveSettings.sortAscending = sortAscending
             }
+            .onChange (of: selectedPlayable) {
+                updateFolderSelection ()
+            }
             .onAppear {
                 filterAndSort ()
             }
@@ -189,16 +170,19 @@ struct FolderPlayablesView: View {
             .onReceive (NotificationCenter.default.publisher (for: .finishedPreviewPlaying)) { _ in
                 handleFinishedPreviewPlaying ()
             }
-            // Prefer safeAreaInset(edge: .bottom) putting the following buttons in a VStack because:
+            // Prefer safeAreaInset (edge: .bottom) to put the following buttons:
             //  * The list automatically resizes above the bar,
             //  * It behaves correctly with the keyboard,
             //  * It matches Apple's design for bottom toolbars.
             .safeAreaInset (edge: .bottom) {
                 if inSelectMode {
-                    FolderPlayableSelectionBar (
+                    FolderPlayableMultiSelectionBar (
                         selectedIDs: selectedIDs,
                         onDelete: {
                             confirmDelete = true
+                        },
+                        onEdit: {
+                            showEditor = true
                         },
                         onExport: {
                             showExporter = true
@@ -206,6 +190,24 @@ struct FolderPlayablesView: View {
                         confirmDelete: $confirmDelete
                     ) {
                         deleteSelected ()
+                    }
+                }
+                else {
+                    Menu {
+                        Button {
+                            showFileImporter = true
+                        } label: {
+                            Label("Import from Files", systemImage: "folder")
+                        }
+                        
+                        Button {
+                            importURLString = ""
+                            showURLImporter = true
+                        } label: {
+                            Label("Import from URL", systemImage: "link")
+                        }
+                    } label: {
+                        Text ("Import Songs")
                     }
                 }
             } // safeAreaInset
@@ -243,6 +245,9 @@ struct FolderPlayablesView: View {
                     }
                 }
             }
+            .sheet (isPresented: $showEditor) {
+                TagEditorSheetView (appContext: appContext, playables: editorPlayablesSelection.playables)
+            }
             .alert (alertMessage, isPresented: $showMessageAlert) {
                 Button ("OK", role: .none) { }
             }
@@ -265,30 +270,7 @@ struct FolderPlayablesView: View {
                 Text ("\(playable.playableItem.getTitle ())")
                     .font (.title)
             }
-        } // NavigationStack
-        /*
-        .toolbar {
-            FolderPlayableToolbar (
-                sortOrder: $sortOrder,
-                sortAscending: $sortAscending,
-                inSelectMode: $inSelectMode,
-                onImportFiles: {
-                    showFileImporter = true
-                },
-                onImportURL: {
-                    importURLString = ""
-                    showURLImporter = true
-                },
-                onToggleSelectMode: {
-                    inSelectMode.toggle ()
-                    
-                    if !inSelectMode {
-                        selectedIDs.removeAll ()
-                    }
-                }
-            )
-        }
-         */
+        } // VStack
     } // body
     
     private func toggleSelection (_ id: Playable.ID) {
@@ -296,6 +278,19 @@ struct FolderPlayablesView: View {
             selectedIDs.remove (id)
         } else {
             selectedIDs.insert (id)
+        }
+        
+        updateFolderSelection ()
+    }
+    
+    private func updateFolderSelection () {
+        if inSelectMode {
+            let selectedPlayables = folderPlayables.filter { selectedIDs.contains ($0.id) }
+            editorPlayablesSelection.setSelection (playables: selectedPlayables)
+        } else if let selectedPlayable {
+            editorPlayablesSelection.setSelection (playables: [selectedPlayable])
+        } else {
+            editorPlayablesSelection.clearSelection ()
         }
     }
     
@@ -531,18 +526,9 @@ private struct FolderPlayableListView: View {
                                 Label ("Preview", systemImage: "play.fill")
                             }
                             .tint (.green)
-
-                            // Swipe Right - Edit.
-                            Button {
-                                // TBD: edit(playable)
-                            } label: {
-
-                                Label ("Edit", systemImage: "pencil")
-                            }
-                            .tint (.blue)
                         }
+                        
                         .swipeActions (edge: .trailing, allowsFullSwipe: true) {
-
                             // Swipe Left - Delete.
                             Button(role: .destructive) {
                                 onDelete (playable)
@@ -558,85 +544,21 @@ private struct FolderPlayableListView: View {
 } // FolderPlayableListView
 
 
-private struct FolderPlayableToolbar: ToolbarContent {
-
-    @Binding var sortOrder: SortOrder
-    @Binding var sortAscending: Bool
-    @Binding var inSelectMode: Bool
-
-    let onImportFiles: () -> Void
-    let onImportURL: () -> Void
-    let onToggleSelectMode: () -> Void
-
-
-    var body: some ToolbarContent {
-
-        ToolbarItemGroup (placement: .topBarTrailing) {
-
-            Menu {
-                Picker ("Sort By", selection: $sortOrder) {
-
-                    ForEach (SortOrder.allCases, id: \.self) { order in
-                        Text (order.rawValue)
-                            .tag (order)
-                    }
-                }
-
-                Picker ("Order", selection: $sortAscending) {
-                    Text ("Ascending")
-                        .tag (true)
-
-                    Text ("Descending")
-                        .tag (false)
-                }
-
-            } label: {
-
-                Label ("Sort", systemImage: "arrow.up.arrow.down")
-            }
-
-
-            Menu {
-                Button {
-                    onImportFiles ()
-                } label: {
-                    Label ("Import from Files", systemImage: "folder")
-                }
-
-                Button {
-                    onImportURL ()
-                } label: {
-                    Label ("Import from URL", systemImage: "link")
-                }
-            } label: {
-                Label ("Import Songs", systemImage: "plus")
-            }
-
-
-            Button {
-                onToggleSelectMode ()
-            } label: {
-
-                Text (inSelectMode ? "Done" : "Select")
-            }
-        }
-    }
-} // FolderPlayableToolbar
-
-
-// MARK: - Selection Bar
-
-private struct FolderPlayableSelectionBar: View {
+// MARK: - Multi Selection Bar
+private struct FolderPlayableMultiSelectionBar: View {
 
     let selectedIDs: Set<Playable.ID>
 
     let onDelete: () -> Void
+    let onEdit: () -> Void
     let onExport: () -> Void
 
     @Binding var confirmDelete: Bool
 
     let confirmDeleteAction: () -> Void
-
+    
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
 
@@ -653,13 +575,20 @@ private struct FolderPlayableSelectionBar: View {
             }
 
             Spacer()
+            
+            if horizontalSizeClass == .compact && verticalSizeClass == .regular {
+                Button ("Edit") {
+                    onEdit ()
+                }
+                .disabled (selectedIDs.isEmpty)
+                
+                Spacer()
+            }
 
             Button ("Export") {
                 onExport ()
             }
             .disabled (selectedIDs.isEmpty)
-
-            Spacer ()
         }
         .padding ()
         .background (.bar)

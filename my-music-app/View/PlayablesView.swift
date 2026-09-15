@@ -336,9 +336,6 @@ struct PlayablesView: View {
             .padding (.bottom, 4)
             
         } // VStack Overall
-        // .navigationTitle (getPlaylistPath (playlist: playablesManager.basePlaylist))
-        // .navigationBarTitleDisplayMode (.inline)
-        // .toolbar (removing: .sidebarToggle)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 8) {

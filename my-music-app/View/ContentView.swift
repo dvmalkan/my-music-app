@@ -13,7 +13,7 @@ public let LOCAL_FOLDER_VIEW_TAB_TAG = 2
 public let SETTINGS_VIEW_TAB_TAG = 3
 
 struct ContentView: View {
-    var appContext: AppContext
+    let appContext: AppContext
     
     @State var firstTime: Bool = true
     @State var tabSelection: Int
@@ -39,7 +39,7 @@ struct ContentView: View {
                 SmartPlaylist.getDefaultImage ()
             }
             
-            FolderPlayablesView (appContext: appContext)
+            EditorNavigationView (appContext: appContext)
                 .tag (LOCAL_FOLDER_VIEW_TAB_TAG)
                 .tabItem {
                     Text ("Local")
