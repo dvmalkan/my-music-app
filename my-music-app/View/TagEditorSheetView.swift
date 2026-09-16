@@ -11,7 +11,7 @@ import Playlist
 struct TagEditorSheetView: View {
     let appContext: AppContext
     let playables: [Playable]
-
+    
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

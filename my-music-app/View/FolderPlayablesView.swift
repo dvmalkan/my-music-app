@@ -46,6 +46,7 @@ fileprivate class SaveSettings {
 struct FolderPlayablesView: View {
     private let appContext: AppContext
     private let editorPlayablesSelection: EditorPlayablesSelection
+    private let showEditButton: Bool
     
     private let actionContext: ActionContext
     private let folderPlaylist: FolderPlaylist?     // Is optional in the case when there are no shared songs
@@ -82,9 +83,10 @@ struct FolderPlayablesView: View {
     @State private var showPreviewAlert = false
     @State private var previewingPlayable: Playable?
 
-    init (appContext: AppContext, editorPlayablesSelection: EditorPlayablesSelection) {
+    init (appContext: AppContext, editorPlayablesSelection: EditorPlayablesSelection, showEditButton: Bool) {
         self.appContext = appContext
         self.editorPlayablesSelection = editorPlayablesSelection
+        self.showEditButton = showEditButton
         
         self.actionContext = appContext.actionContext
         self.folderPlaylist = appContext.playlistManager.localFolderPlaylist
@@ -178,6 +180,7 @@ struct FolderPlayablesView: View {
                 if inSelectMode {
                     FolderPlayableMultiSelectionBar (
                         selectedIDs: selectedIDs,
+                        showEditButton: showEditButton,
                         onDelete: {
                             confirmDelete = true
                         },
@@ -193,23 +196,40 @@ struct FolderPlayablesView: View {
                     }
                 }
                 else {
-                    Menu {
-                        Button {
-                            showFileImporter = true
+                    HStack {
+                        Spacer ()
+                        
+                        Menu {
+                            Button {
+                                showFileImporter = true
+                            } label: {
+                                Label("Import from Files", systemImage: "folder")
+                            }
+                            
+                            Button {
+                                importURLString = ""
+                                showURLImporter = true
+                            } label: {
+                                Label("Import from URL", systemImage: "link")
+                            }
                         } label: {
-                            Label("Import from Files", systemImage: "folder")
+                            Text ("Import Songs")
+                        }
+                        .padding (.leading)
+                        
+                        if showEditButton {
+                            Spacer ()
+                            
+                            Button ("Edit") {
+                                showEditor = true
+                            }
+                            .disabled (selectedPlayable == nil)
+                            .padding (.trailing)
                         }
                         
-                        Button {
-                            importURLString = ""
-                            showURLImporter = true
-                        } label: {
-                            Label("Import from URL", systemImage: "link")
-                        }
-                    } label: {
-                        Text ("Import Songs")
-                    }
-                }
+                        Spacer ()
+                    } // HStack
+                } // else
             } // safeAreaInset
             .sheet (isPresented: $showFileImporter) {
                 ImportFileView { urls in
@@ -548,6 +568,7 @@ private struct FolderPlayableListView: View {
 private struct FolderPlayableMultiSelectionBar: View {
 
     let selectedIDs: Set<Playable.ID>
+    let showEditButton: Bool
 
     let onDelete: () -> Void
     let onEdit: () -> Void
@@ -557,9 +578,6 @@ private struct FolderPlayableMultiSelectionBar: View {
 
     let confirmDeleteAction: () -> Void
     
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-
     var body: some View {
 
         HStack {
@@ -576,7 +594,7 @@ private struct FolderPlayableMultiSelectionBar: View {
 
             Spacer()
             
-            if horizontalSizeClass == .compact && verticalSizeClass == .regular {
+            if showEditButton {
                 Button ("Edit") {
                     onEdit ()
                 }

@@ -12,13 +12,22 @@ struct EditorNavigationView: View {
     let appContext: AppContext
 
     @StateObject private var editorPlayablesSelection = EditorPlayablesSelection ()
+    
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
-        NavigationSplitView {
-            FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection)
-                .navigationTitle (LOCAL_PLAYLIST_NAME)
-        } detail: {
-            TagEditorView (appContext: appContext, playables: editorPlayablesSelection.playables)
+        if horizontalSizeClass == .compact {
+            NavigationStack {
+                FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection, showEditButton: true)
+                    .navigationTitle (LOCAL_PLAYLIST_NAME)
+            }
+        } else {
+            NavigationSplitView {
+                FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection, showEditButton: false)
+                    .navigationTitle (LOCAL_PLAYLIST_NAME)
+            } detail: {
+                TagEditorView (appContext: appContext, playables: editorPlayablesSelection.playables)
+            }
         }
     }
 }

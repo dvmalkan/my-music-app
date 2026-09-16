@@ -29,12 +29,8 @@ struct TagEditorView: View {
     var body: some View {
 
         List {
-
             ForEach (tagProperties, id: \.self) { property in
-
-                TagEditorRow (
-                    property: property,
-                    playables: playables,
+                TagEditorRow (property: property, playables: playables,
                     onSetProperty: { value in
                         setProperty (property: property, value: value)
                     },
@@ -62,113 +58,101 @@ struct TagEditorView: View {
 // MARK: - Tag Editor Row
 
 private struct TagEditorRow: View {
-
+    
     private enum BooleanEditValue {
         case multiple
         case trueValue
         case falseValue
     }
-
+    
     let property: PlayableProperty
     let playables: [Playable]
     let onSetProperty: (String) -> Void
-
+    
     private var textValue: String {
-
         let propertyValues = playables.map {
             $0.playableItem.getProperty (property: property) ?? ""
         }
-
+        
         guard let firstValue = propertyValues.first else {
             return ""
         }
-
+        
         if propertyValues.allSatisfy ({ $0 == firstValue }) {
             return firstValue
         }
-
+        
         return "<multiple values>"
     }
-
+    
     private var booleanEditValue: BooleanEditValue? {
-
         let propertyValues = playables.map {
             $0.playableItem.getProperty (property: property) ?? ""
         }
-
+        
         guard let firstValue = propertyValues.first else {
             return nil
         }
-
+        
         guard propertyValues.allSatisfy ({ $0 == firstValue }) else {
             return .multiple
         }
-
+        
         guard let value = Bool (firstValue) else {
             return nil
         }
-
+        
         return value ? .trueValue : .falseValue
     }
-
+    
     var body: some View {
-
         switch property.type {
-
         case .Text:
             textRow
-
         case .Integer:
             integerRow
-
         case .Boolean:
             booleanRow
-
         case .Date:
             textRow
         }
     }
-
-    // MARK: - Text
-
+    
+    // MARK: - Text Row
     private var textRow: some View {
-
+        
         HStack {
-
             Text (property.displayName)
-
+            
             Spacer()
-
-            TextField (
-                "",
-                text: Binding (
-                    get: { textValue },
-                    set: { newValue in
-                        onSetProperty (newValue)
-                    }
-                )
+            
+            TextField ("",
+                       text: Binding (
+                        get: { textValue },
+                        set: { newValue in
+                            onSetProperty (newValue)
+                        }
+                       )
             )
             .multilineTextAlignment (.trailing)
             .foregroundStyle (.secondary)
         }
     }
-
+    
     // MARK: - Integer
-
     private var integerRow: some View {
-
         HStack {
-
             Text (property.displayName)
-
-            TextField (
-                "",
-                text: Binding (
-                    get: { textValue },
-                    set: { newValue in
-                        onSetProperty (newValue)
-                    }
-                )
+            
+            Spacer()
+            
+            TextField ("",
+                       text: Binding (
+                        get: { textValue },
+                        set: { newValue in
+                            onSetProperty (newValue)
+                        }
+                       )
             )
             .keyboardType (.numberPad)
             .multilineTextAlignment (.trailing)
@@ -176,91 +160,61 @@ private struct TagEditorRow: View {
             .monospacedDigit ()
         }
     }
-
+    
     // MARK: - Boolean
-
     private var booleanRow: some View {
-
         HStack {
-            
             Text (property.displayName)
             
             Spacer ()
             
             switch booleanEditValue {
                 
-            case .trueValue:
-                
-                Toggle (
-                    "",
-                    isOn: Binding (
-                        get: { true },
-                        set: { newValue in
-                            onSetProperty (String (newValue))
-                        }
-                    )
+            case .trueValue, .falseValue:
+                Toggle ("",
+                        isOn: Binding (
+                            get: { booleanEditValue == .trueValue ? true : false },
+                            set: { newValue in
+                                onSetProperty (String (newValue))
+                            }
+                        )
                 )
                 .labelsHidden ()
                 
-            case .falseValue:
-                
-                Toggle (
-                    "",
-                    isOn: Binding (
-                        get: { false },
-                        set: { newValue in
-                            onSetProperty (String (newValue))
-                        }
-                    )
-                )
-                .labelsHidden ()
             case .multiple:
-                
-                Picker (
-                    "",
-                    selection: Binding (
-                        get: {
-                            switch booleanEditValue {
-                                
-                            case .multiple:
-                                return "multiple"
-                                
-                            case .trueValue:
-                                return "true"
-                                
-                            case .falseValue:
-                                return "false"
-                                
-                            case nil:
-                                return "multiple"
-                            }
-                        },
-                        
-                        set: { newValue in
+                Picker ( "",
+                         selection: Binding (
+                            get: {
+                                switch booleanEditValue {
+                                case .multiple:
+                                    return "multiple"
+                                case .trueValue:
+                                    return "true"
+                                case .falseValue:
+                                    return "false"
+                                case nil:
+                                    return "multiple"
+                                }
+                            },
                             
-                            switch newValue {
-                                
-                            case "true":
-                                onSetProperty ("true")
-                                
-                            case "false":
-                                onSetProperty ("false")
-                                
-                            case "multiple":
-                                break
-                                
-                            default:
-                                break
+                            set: { newValue in
+                                switch newValue {
+                                case "true":
+                                    onSetProperty ("true")
+                                case "false":
+                                    onSetProperty ("false")
+                                case "multiple":
+                                    break
+                                default:
+                                    break
+                                }
                             }
-                        }
-                    )
+                         )
                 ) {
                     Text ("<multiple values>")
                         .tag ("multiple")
-                    
                     Text ("True")
                         .tag ("true")
-                    
                     Text ("False")
                         .tag ("false")
                 }
@@ -271,5 +225,4 @@ private struct TagEditorRow: View {
             }
         }
     } // booleanRow
-
 } // TagEditorRow
