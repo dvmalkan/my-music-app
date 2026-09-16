@@ -8,8 +8,9 @@
 import SwiftUI
 import Playlist
 
-// MARK: - Tag Editor View
+let MULTIPLE_VALUES = "<Multiple Values>"
 
+// MARK: - Tag Editor View
 struct TagEditorView: View {
 
     let appContext: AppContext
@@ -59,6 +60,8 @@ struct TagEditorView: View {
 
 private struct TagEditorRow: View {
     
+    @FocusState private var isFocused: Bool
+    
     private enum BooleanEditValue {
         case multiple
         case trueValue
@@ -82,7 +85,7 @@ private struct TagEditorRow: View {
             return firstValue
         }
         
-        return "<multiple values>"
+        return MULTIPLE_VALUES
     }
     
     private var booleanEditValue: BooleanEditValue? {
@@ -126,16 +129,37 @@ private struct TagEditorRow: View {
             
             Spacer()
             
-            TextField ("",
-                       text: Binding (
-                        get: { textValue },
-                        set: { newValue in
-                            onSetProperty (newValue)
-                        }
-                       )
-            )
-            .multilineTextAlignment (.trailing)
-            .foregroundStyle (.secondary)
+            if textValue == MULTIPLE_VALUES {
+                ZStack (alignment: .trailing) {
+                    if textValue == MULTIPLE_VALUES && !isFocused {
+                        Text (MULTIPLE_VALUES)
+                            .foregroundStyle (.secondary)
+                    }
+                    
+                    TextField ("",
+                               text: Binding (
+                                get: { "" },
+                                set: { newValue in
+                                    onSetProperty (newValue)
+                                }
+                               )
+                    )
+                    .multilineTextAlignment (.trailing)
+                    .foregroundStyle (.secondary)
+                    .focused ($isFocused)
+                }
+            } else {
+                TextField ("",
+                           text: Binding (
+                            get: { textValue },
+                            set: { newValue in
+                                onSetProperty (newValue)
+                            }
+                           )
+                )
+                .multilineTextAlignment (.trailing)
+                .foregroundStyle (.secondary)
+            }
         }
     }
     
@@ -146,19 +170,42 @@ private struct TagEditorRow: View {
             
             Spacer()
             
-            TextField ("",
-                       text: Binding (
-                        get: { textValue },
-                        set: { newValue in
-                            onSetProperty (newValue)
-                        }
-                       )
-            )
-            .keyboardType (.numberPad)
-            .multilineTextAlignment (.trailing)
-            .foregroundStyle (.secondary)
-            .monospacedDigit ()
-        }
+            if textValue == MULTIPLE_VALUES {
+                ZStack (alignment: .trailing) {
+                    if textValue == MULTIPLE_VALUES && !isFocused {
+                        Text (MULTIPLE_VALUES)
+                            .foregroundStyle (.secondary)
+                    }
+                    
+                    TextField ("",
+                               text: Binding (
+                                get: { "" },
+                                set: { newValue in
+                                    onSetProperty (newValue)
+                                }
+                               )
+                    )
+                    .keyboardType (.numberPad)
+                    .multilineTextAlignment (.trailing)
+                    .foregroundStyle (.secondary)
+                    .monospacedDigit ()
+                    .focused ($isFocused)
+                }
+            } else {
+                TextField ("",
+                           text: Binding (
+                            get: { textValue },
+                            set: { newValue in
+                                onSetProperty (newValue)
+                            }
+                           )
+                )
+                .keyboardType (.numberPad)
+                .multilineTextAlignment (.trailing)
+                .foregroundStyle (.secondary)
+                .monospacedDigit ()
+            }
+        } // HStack
     }
     
     // MARK: - Boolean
@@ -211,7 +258,7 @@ private struct TagEditorRow: View {
                             }
                          )
                 ) {
-                    Text ("<multiple values>")
+                    Text (MULTIPLE_VALUES)
                         .tag ("multiple")
                     Text ("True")
                         .tag ("true")
