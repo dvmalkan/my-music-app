@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Playlist
+import MyUtilLib
 
 let MULTIPLE_VALUES = "<Multiple Values>"
 
@@ -50,6 +51,7 @@ struct TagEditorView: View {
         property: PlayableProperty,
         value: String
     ) {
+        print ("Setting property for \(property), value = \(value)")
         // TODO: Implement property persistence.
     }
 
@@ -109,114 +111,42 @@ private struct TagEditorRow: View {
     }
     
     var body: some View {
-        switch property.type {
-        case .Text:
-            textRow
-        case .Integer:
-            integerRow
-        case .Boolean:
-            booleanRow
-        case .Date:
-            textRow
-        }
-    }
-    
-    // MARK: - Text Row
-    private var textRow: some View {
-        
-        HStack {
-            Text (property.displayName)
-            
-            Spacer()
-            
-            if textValue == MULTIPLE_VALUES {
-                ZStack (alignment: .trailing) {
-                    if textValue == MULTIPLE_VALUES && !isFocused {
-                        Text (MULTIPLE_VALUES)
-                            .foregroundStyle (.secondary)
-                    }
-                    
-                    TextField ("",
-                               text: Binding (
-                                get: { "" },
-                                set: { newValue in
-                                    onSetProperty (newValue)
-                                }
-                               )
-                    )
-                    .multilineTextAlignment (.trailing)
-                    .foregroundStyle (.secondary)
-                    .focused ($isFocused)
-                }
-            } else {
-                TextField ("",
-                           text: Binding (
-                            get: { textValue },
-                            set: { newValue in
-                                onSetProperty (newValue)
-                            }
-                           )
-                )
-                .multilineTextAlignment (.trailing)
-                .foregroundStyle (.secondary)
-            }
-        }
-    }
-    
-    // MARK: - Integer
-    private var integerRow: some View {
-        HStack {
-            Text (property.displayName)
-            
-            Spacer()
-            
-            if textValue == MULTIPLE_VALUES {
-                ZStack (alignment: .trailing) {
-                    if textValue == MULTIPLE_VALUES && !isFocused {
-                        Text (MULTIPLE_VALUES)
-                            .foregroundStyle (.secondary)
-                    }
-                    
-                    TextField ("",
-                               text: Binding (
-                                get: { "" },
-                                set: { newValue in
-                                    onSetProperty (newValue)
-                                }
-                               )
-                    )
-                    .keyboardType (.numberPad)
-                    .multilineTextAlignment (.trailing)
-                    .foregroundStyle (.secondary)
-                    .monospacedDigit ()
-                    .focused ($isFocused)
-                }
-            } else {
-                TextField ("",
-                           text: Binding (
-                            get: { textValue },
-                            set: { newValue in
-                                onSetProperty (newValue)
-                            }
-                           )
-                )
-                .keyboardType (.numberPad)
-                .multilineTextAlignment (.trailing)
-                .foregroundStyle (.secondary)
-                .monospacedDigit ()
-            }
-        } // HStack
-    }
-    
-    // MARK: - Boolean
-    private var booleanRow: some View {
         HStack {
             Text (property.displayName)
             
             Spacer ()
             
+            switch property.type {
+            case .Text:
+                textEditor
+            case .Integer:
+                integerEditor
+            case .Boolean:
+                booleanEditor
+            case .Date:
+                textEditor
+            }
+        }
+    }
+    
+    // MARK: - Text Editor
+    private var textEditor: some View {
+        MultiEditTextField (text: textValue, multiValuesText: MULTIPLE_VALUES) { newValue in
+            onSetProperty (newValue)
+        }
+    }
+    
+    // MARK: - Integer Editor
+    private var integerEditor: some View {
+        MultiEditTextField (text: textValue, multiValuesText: MULTIPLE_VALUES, keyboardType: .numberPad) { newValue in
+            onSetProperty (newValue)
+        }
+    }
+    
+    // MARK: - Boolean Editor
+    private var booleanEditor: some View {
+        Group {
             switch booleanEditValue {
-                
             case .trueValue, .falseValue:
                 Toggle ("",
                         isOn: Binding (
@@ -271,5 +201,5 @@ private struct TagEditorRow: View {
                 EmptyView ()
             }
         }
-    } // booleanRow
+    } // booleanEditor
 } // TagEditorRow
