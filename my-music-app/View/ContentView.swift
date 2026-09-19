@@ -19,6 +19,8 @@ struct ContentView: View {
     @State var tabSelection: Int
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
     
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     init (appContext: AppContext) {
         self.appContext = appContext
         self.tabSelection = PLAY_VIEW_TAB_TAG
@@ -27,12 +29,7 @@ struct ContentView: View {
     var body: some View {
         TabView (selection: $tabSelection) {
             
-            NavigationSplitView (columnVisibility: $columnVisibility) {
-                PlaylistView (appContext: appContext, firstTime: $firstTime)
-                    .navigationTitle ("Playlists")
-            } detail: {
-                PlayablesView (appContext: appContext)
-            }
+            PlayNavigationView (appContext: appContext)
             .tag (PLAY_VIEW_TAB_TAG)
             .tabItem {
                 Text ("Play")

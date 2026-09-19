@@ -11,6 +11,7 @@ import MyUtilLib
 
 struct PlaylistView: View {
     let appContext: AppContext
+    let isCompact: Bool
     @Binding var firstTime: Bool
     
     @ObservedObject var playlistManager: PlaylistManager
@@ -28,11 +29,9 @@ struct PlaylistView: View {
     
     private let updateFilterTextDebouncer: Debouncer
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-    
-    init (appContext: AppContext, firstTime: Binding<Bool>) {
+    init (appContext: AppContext, isCompact: Bool, firstTime: Binding<Bool>) {
         self.appContext = appContext
+        self.isCompact = isCompact
         self._firstTime = firstTime
         
         self.playlistManager = appContext.playlistManager
@@ -136,7 +135,7 @@ struct PlaylistView: View {
                 .toggleStyle (.button)
                 .disabled (inSavePlaylist)
             }
-            if horizontalSizeClass == .compact && verticalSizeClass == .regular {
+            if isCompact {
                 ToolbarItem (placement: .topBarTrailing) {
                     Button {
                         if let id = playlistManager.selectedId {
@@ -203,6 +202,6 @@ public extension Notification.Name {
 #Preview {
     @Previewable @State var firstTime: Bool = true
     let appContext = my_music_appApp.getAppContext ()
-    PlaylistView (appContext: appContext, firstTime: $firstTime)
+    PlaylistView (appContext: appContext, isCompact: true, firstTime: $firstTime)
 }
 
