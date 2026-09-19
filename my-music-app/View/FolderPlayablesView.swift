@@ -177,10 +177,9 @@ struct FolderPlayablesView: View {
             //  * It behaves correctly with the keyboard,
             //  * It matches Apple's design for bottom toolbars.
             .safeAreaInset (edge: .bottom) {
+                HStack {
                 if inSelectMode {
-                    FolderPlayableMultiSelectionBar (
-                        selectedIDs: selectedIDs,
-                        showEditButton: showEditButton,
+                    FolderPlayableMultiSelectionBar (selectedIDs: selectedIDs, showEditButton: showEditButton,
                         onDelete: {
                             confirmDelete = true
                         },
@@ -195,8 +194,7 @@ struct FolderPlayablesView: View {
                         deleteSelected ()
                     }
                 }
-                else {
-                    HStack {
+                    else {
                         Spacer ()
                         
                         Menu {
@@ -228,10 +226,15 @@ struct FolderPlayablesView: View {
                         }
                         
                         Spacer ()
-                    } // HStack
-                    .background (.bar)
-                    .padding (.trailing)
-                } // else
+                    } // end of else clause
+                } // HStack
+                .padding (.vertical, 8)
+                .padding (.horizontal, 16)
+                .background {
+                    Capsule ()
+                        .fill (.bar)
+                }
+                .padding (.horizontal, 8)
             } // safeAreaInset
             .sheet (isPresented: $showFileImporter) {
                 ImportFileView { urls in
@@ -581,37 +584,33 @@ private struct FolderPlayableMultiSelectionBar: View {
     let confirmDeleteAction: () -> Void
     
     var body: some View {
-
-        HStack {
-            Button ("Delete", systemImage: "trash", role: .destructive) {
-                onDelete ()
-            }
-            .disabled (selectedIDs.isEmpty)
-            .confirmationDialog ("", isPresented: $confirmDelete) {
-
-                Button ("Delete Selected Songs?") {
-                    confirmDeleteAction ()
-                }
-            }
-
-            Spacer()
-            
-            if showEditButton {
-                Button ("Edit") {
-                    onEdit ()
-                }
-                .disabled (selectedIDs.isEmpty)
-                
-                Spacer()
-            }
-
-            Button ("Export") {
-                onExport ()
-            }
-            .disabled (selectedIDs.isEmpty)
+        
+        Button ("Delete", systemImage: "trash", role: .destructive) {
+            onDelete ()
         }
-        .padding ()
-        .background (.bar)
+        .disabled (selectedIDs.isEmpty)
+        .confirmationDialog ("", isPresented: $confirmDelete) {
+            
+            Button ("Delete Selected Songs?") {
+                confirmDeleteAction ()
+            }
+        }
+        
+        Spacer()
+        
+        if showEditButton {
+            Button ("Edit") {
+                onEdit ()
+            }
+            .disabled (selectedIDs.isEmpty)
+            
+            Spacer()
+        }
+        
+        Button ("Export") {
+            onExport ()
+        }
+        .disabled (selectedIDs.isEmpty)
     }
 } // FolderPlayableMultiSelectionBar
 
