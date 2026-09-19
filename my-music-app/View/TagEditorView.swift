@@ -27,6 +27,12 @@ struct TagEditorView: View {
 
         return allEditable
     }
+    
+    private var playablesID: String {
+        return String (playables.reduce (0) { result, playable in
+            result + playable.id.hashValue
+        })
+    }
 
     var body: some View {
 
@@ -37,20 +43,18 @@ struct TagEditorView: View {
                         setProperty (property: property, value: value)
                     },
                 )
+                .id ("\(property)-\(playablesID)")
             }
         }
         .navigationTitle ("Edit Tags")
     }
 
-    // MARK: - Property Operations
-
+    // MARK: - Functions
+    
     /// Stub for setting a property.
     ///
     /// For now this intentionally does not make any persistent change.
-    private func setProperty (
-        property: PlayableProperty,
-        value: String
-    ) {
+    private func setProperty (property: PlayableProperty, value: String) {
         print ("Setting property for \(property), value = \(value)")
         // TODO: Implement property persistence.
     }
@@ -59,63 +63,66 @@ struct TagEditorView: View {
 
 
 // MARK: - Tag Editor Row
-
 private struct TagEditorRow: View {
-    
-    @FocusState private var isFocused: Bool
-    
+
     private enum BooleanEditValue {
         case multiple
         case trueValue
         case falseValue
     }
-    
+
     let property: PlayableProperty
     let playables: [Playable]
     let onSetProperty: (String) -> Void
+
+    @State private var pendingValue: String?
+    @State private var hasChanges = false
     
+    private let buttonIconSize = 20.0
+
     private var textValue: String {
         let propertyValues = playables.map {
             $0.playableItem.getProperty (property: property) ?? ""
         }
-        
+
         guard let firstValue = propertyValues.first else {
             return ""
         }
-        
+
         if propertyValues.allSatisfy ({ $0 == firstValue }) {
             return firstValue
         }
-        
+
         return MULTIPLE_VALUES
     }
-    
+
     private var booleanEditValue: BooleanEditValue? {
         let propertyValues = playables.map {
             $0.playableItem.getProperty (property: property) ?? ""
         }
-        
+
         guard let firstValue = propertyValues.first else {
             return nil
         }
-        
+
         guard propertyValues.allSatisfy ({ $0 == firstValue }) else {
             return .multiple
         }
-        
+
         guard let value = Bool (firstValue) else {
             return nil
         }
-        
+
         return value ? .trueValue : .falseValue
     }
-    
+
     var body: some View {
+
         HStack {
             Text (property.displayName)
-            
+
             Spacer ()
-            
+
             switch property.type {
             case .Text:
                 textEditor
@@ -126,67 +133,94 @@ private struct TagEditorRow: View {
             case .Date:
                 textEditor
             }
+
+            Button {
+                save()
+            } label: {
+                Group {
+                    if hasChanges {
+                        Image (systemName: "square.and.arrow.down")
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(width: 30, height: 30)
+            }
+            .buttonStyle (.borderless)
+            .disabled (!hasChanges)
+            // .padding ()
         }
     }
-    
+
     // MARK: - Text Editor
     private var textEditor: some View {
+
         MultiEditTextField (text: textValue, multiValuesText: MULTIPLE_VALUES) { newValue in
-            onSetProperty (newValue)
+            save ()
+        } onChange: { newValue in
+            pendingValue = newValue
+            hasChanges = true
         }
     }
-    
+
     // MARK: - Integer Editor
     private var integerEditor: some View {
+
         MultiEditTextField (text: textValue, multiValuesText: MULTIPLE_VALUES, keyboardType: .numberPad) { newValue in
-            onSetProperty (newValue)
+            save ()
+        } onChange: { newValue in
+            pendingValue = newValue
+            hasChanges = true
         }
     }
-    
+
     // MARK: - Boolean Editor
     private var booleanEditor: some View {
         Group {
             switch booleanEditValue {
             case .trueValue, .falseValue:
-                Toggle ("",
-                        isOn: Binding (
-                            get: { booleanEditValue == .trueValue ? true : false },
-                            set: { newValue in
-                                onSetProperty (String (newValue))
-                            }
-                        )
+                Toggle ("", isOn: Binding (
+                        get: {
+                            booleanEditValue == .trueValue
+                        },
+                        set: { newValue in
+                            pendingValue = String (newValue)
+                            hasChanges = true
+                        }
+                    )
                 )
                 .labelsHidden ()
-                
+
             case .multiple:
-                Picker ( "",
-                         selection: Binding (
-                            get: {
-                                switch booleanEditValue {
-                                case .multiple:
-                                    return "multiple"
-                                case .trueValue:
-                                    return "true"
-                                case .falseValue:
-                                    return "false"
-                                case nil:
-                                    return "multiple"
-                                }
-                            },
-                            
-                            set: { newValue in
-                                switch newValue {
-                                case "true":
-                                    onSetProperty ("true")
-                                case "false":
-                                    onSetProperty ("false")
-                                case "multiple":
-                                    break
-                                default:
-                                    break
-                                }
+                Picker ("", selection: Binding (
+                        get: {
+                            switch booleanEditValue {
+                            case .multiple:
+                                return "multiple"
+                            case .trueValue:
+                                return "true"
+                            case .falseValue:
+                                return "false"
+                            case nil:
+                                return "multiple"
                             }
-                         )
+                        },
+
+                        set: { newValue in
+                            switch newValue {
+                            case "true":
+                                pendingValue = "true"
+                                hasChanges = true
+                            case "false":
+                                pendingValue = "false"
+                                hasChanges = true
+                            case "multiple":
+                                break
+                            default:
+                                break
+                            }
+                        }
+                    )
                 ) {
                     Text (MULTIPLE_VALUES)
                         .tag ("multiple")
@@ -201,5 +235,16 @@ private struct TagEditorRow: View {
                 EmptyView ()
             }
         }
-    } // booleanEditor
+    }
+
+    // MARK: - Save
+    private func save () {
+        guard let pendingValue else {
+            return
+        }
+        onSetProperty (pendingValue)
+        self.pendingValue = nil
+        hasChanges = false
+    }
+
 } // TagEditorRow

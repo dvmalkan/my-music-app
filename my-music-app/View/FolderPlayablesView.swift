@@ -203,14 +203,14 @@ struct FolderPlayablesView: View {
                             Button {
                                 showFileImporter = true
                             } label: {
-                                Label("Import from Files", systemImage: "folder")
+                                Label ("Import from Files", systemImage: "folder")
                             }
                             
                             Button {
                                 importURLString = ""
                                 showURLImporter = true
                             } label: {
-                                Label("Import from URL", systemImage: "link")
+                                Label ("Import from URL", systemImage: "link")
                             }
                         } label: {
                             Text ("Import Songs")
@@ -229,6 +229,8 @@ struct FolderPlayablesView: View {
                         
                         Spacer ()
                     } // HStack
+                    .background (.bar)
+                    .padding (.trailing)
                 } // else
             } // safeAreaInset
             .sheet (isPresented: $showFileImporter) {
@@ -611,7 +613,7 @@ private struct FolderPlayableMultiSelectionBar: View {
         .padding ()
         .background (.bar)
     }
-} // FolderPlayableSelectionBar
+} // FolderPlayableMultiSelectionBar
 
 
 // Extension functions on Playable - used only in context of FolderPlayablesView.
