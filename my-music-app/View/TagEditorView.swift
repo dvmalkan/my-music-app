@@ -77,8 +77,8 @@ private struct TagEditorRow: View {
 
     @State private var pendingValue: String?
     @State private var hasChanges = false
-    
-    private let buttonIconSize = 20.0
+
+    private let buttonIconSize = 30.0
 
     private var textValue: String {
         let propertyValues = playables.map {
@@ -144,7 +144,7 @@ private struct TagEditorRow: View {
                         Color.clear
                     }
                 }
-                .frame(width: 30, height: 30)
+                .frame (width: buttonIconSize, height: buttonIconSize)
             }
             .buttonStyle (.borderless)
             .disabled (!hasChanges)
@@ -230,7 +230,7 @@ private struct TagEditorRow: View {
                         .tag ("false")
                 }
                 .pickerStyle (.menu)
-                
+
             case nil:
                 EmptyView ()
             }

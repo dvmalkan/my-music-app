@@ -106,9 +106,14 @@ struct PlaylistRow : View {
                 Button (action: {   // Save .. name set
                     setName (playlist: playlist, newName: playlistName)
                 }) {
-                    Image (systemName: "square.and.arrow.down")
-                        .resizable ()
-                        .frame (width: buttonIconSize, height: buttonIconSize)
+                    Group {
+                        if !getSaveButtonState () {
+                            Image (systemName: "square.and.arrow.down")
+                        } else {
+                            Color.clear
+                        }
+                    }
+                    .frame (width: buttonIconSize, height: buttonIconSize)
                 }
                 .disabled (getSaveButtonState ())
                 .alert (alertMessage, isPresented: $showAlert) {
