@@ -46,7 +46,6 @@ fileprivate class SaveSettings {
 struct FolderPlayablesView: View {
     private let appContext: AppContext
     private let editorPlayablesSelection: EditorPlayablesSelection
-    private let showEditButton: Bool
     
     private let actionContext: ActionContext
     private let folderPlaylist: FolderPlaylist?     // Is optional in the case when there are no shared songs
@@ -83,10 +82,9 @@ struct FolderPlayablesView: View {
     @State private var showPreviewAlert = false
     @State private var previewingPlayable: Playable?
 
-    init (appContext: AppContext, editorPlayablesSelection: EditorPlayablesSelection, showEditButton: Bool) {
+    init (appContext: AppContext, editorPlayablesSelection: EditorPlayablesSelection) {
         self.appContext = appContext
         self.editorPlayablesSelection = editorPlayablesSelection
-        self.showEditButton = showEditButton
         
         self.actionContext = appContext.actionContext
         self.folderPlaylist = appContext.playlistManager.localFolderPlaylist
@@ -179,7 +177,7 @@ struct FolderPlayablesView: View {
             .safeAreaInset (edge: .bottom) {
                 HStack {
                 if inSelectMode {
-                    FolderPlayableMultiSelectionBar (selectedIDs: selectedIDs, showEditButton: showEditButton,
+                    FolderPlayableMultiSelectionBar (selectedIDs: selectedIDs,
                         onDelete: {
                             confirmDelete = true
                         },
@@ -215,15 +213,13 @@ struct FolderPlayablesView: View {
                         }
                         .padding (.leading)
                         
-                        if showEditButton {
-                            Spacer ()
+                        Spacer ()
                             
-                            Button ("Edit") {
-                                showEditor = true
-                            }
-                            .disabled (selectedPlayable == nil)
-                            .padding (.trailing)
+                        Button ("Edit") {
+                            showEditor = true
                         }
+                        .disabled (selectedPlayable == nil)
+                        .padding (.trailing)
                         
                         Spacer ()
                     } // end of else clause
@@ -270,7 +266,7 @@ struct FolderPlayablesView: View {
                     }
                 }
             }
-            .sheet (isPresented: $showEditor) {
+            .fullScreenCover (isPresented: $showEditor) {
                 TagEditorSheetView (appContext: appContext, playables: editorPlayablesSelection.playables)
             }
             .alert (alertMessage, isPresented: $showMessageAlert) {
@@ -573,7 +569,6 @@ private struct FolderPlayableListView: View {
 private struct FolderPlayableMultiSelectionBar: View {
 
     let selectedIDs: Set<Playable.ID>
-    let showEditButton: Bool
 
     let onDelete: () -> Void
     let onEdit: () -> Void
@@ -598,14 +593,12 @@ private struct FolderPlayableMultiSelectionBar: View {
         
         Spacer()
         
-        if showEditButton {
-            Button ("Edit") {
-                onEdit ()
-            }
-            .disabled (selectedIDs.isEmpty)
-            
-            Spacer()
+        Button ("Edit") {
+            onEdit ()
         }
+        .disabled (selectedIDs.isEmpty)
+            
+        Spacer()
         
         Button ("Export") {
             onExport ()

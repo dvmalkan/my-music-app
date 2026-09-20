@@ -18,15 +18,15 @@ struct EditorNavigationView: View {
     var body: some View {
         if horizontalSizeClass == .compact {
             NavigationStack {
-                FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection, showEditButton: true)
+                FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection)
                     .navigationTitle (LOCAL_PLAYLIST_NAME)
             }
         } else {
             NavigationSplitView {
-                FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection, showEditButton: false)
+                FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection)
                     .navigationTitle (LOCAL_PLAYLIST_NAME)
             } detail: {
-                TagEditorView (appContext: appContext, playables: editorPlayablesSelection.playables)
+                TagEditorView (appContext: appContext, playables: editorPlayablesSelection.playables, mode: .ViewOnly)
             }
         }
     }

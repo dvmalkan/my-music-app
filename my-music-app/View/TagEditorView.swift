@@ -11,12 +11,32 @@ import MyUtilLib
 
 let MULTIPLE_VALUES = "<Multiple Values>"
 
+enum Mode {
+    case ViewOnly
+    case Edit
+}
+
 // MARK: - Tag Editor View
 struct TagEditorView: View {
 
     let appContext: AppContext
     let playables: [Playable]
+    let mode: Mode
 
+    // Changes whenever the parent requests Save All.
+    let saveAllToken: Int?
+    let onPendingChanges: ((Bool) -> Void)?
+
+    @State private var pendingProperties: Set<PlayableProperty> = []
+    
+    init (appContext: AppContext, playables: [Playable], mode: Mode, saveAllToken: Int? = nil, onPendingChanges: ((Bool) -> Void)? = nil) {
+        self.appContext = appContext
+        self.playables = playables
+        self.mode = mode
+        self.saveAllToken = saveAllToken
+        self.onPendingChanges = onPendingChanges
+    }
+    
     private var tagProperties: [PlayableProperty] {
 
         let allEditable = PlayableProperty.getAllEditable ()
@@ -38,15 +58,28 @@ struct TagEditorView: View {
 
         List {
             ForEach (tagProperties, id: \.self) { property in
-                TagEditorRow (property: property, playables: playables,
-                    onSetProperty: { value in
-                        setProperty (property: property, value: value)
-                    },
+                TagEditorRow (property: property, playables: playables, mode: mode, saveAllToken: saveAllToken,
+                              onPendingChange: { hasChanges in
+                    
+                    if let onPendingChanges {
+                        if hasChanges {
+                            pendingProperties.insert(property)
+                        } else {
+                            pendingProperties.remove(property)
+                        }
+                        onPendingChanges (!pendingProperties.isEmpty)
+                    }
+                    
+                },
+                onSetProperty: { newValue in
+                    setProperty (property: property, playables: playables, value: newValue)
+                },
                 )
                 .id ("\(property)-\(playablesID)")
             }
         }
-        .navigationTitle ("Edit Tags")
+        .navigationTitle (mode == .ViewOnly ? "Properties" : "Edit Properties")
+        
     }
 
     // MARK: - Functions
@@ -54,7 +87,7 @@ struct TagEditorView: View {
     /// Stub for setting a property.
     ///
     /// For now this intentionally does not make any persistent change.
-    private func setProperty (property: PlayableProperty, value: String) {
+    private func setProperty (property: PlayableProperty, playables: [Playable], value: String) {
         print ("Setting property for \(property), value = \(value)")
         // TODO: Implement property persistence.
     }
@@ -73,6 +106,9 @@ private struct TagEditorRow: View {
 
     let property: PlayableProperty
     let playables: [Playable]
+    let mode: Mode
+    let saveAllToken: Int?
+    let onPendingChange: (Bool) -> Void
     let onSetProperty: (String) -> Void
 
     @State private var pendingValue: String?
@@ -120,6 +156,8 @@ private struct TagEditorRow: View {
 
         HStack {
             Text (property.displayName)
+                .foregroundStyle (hasChanges ? Color.accentColor : Color.primary)
+                .fontWeight (hasChanges ? .semibold : .regular)
 
             Spacer ()
 
@@ -133,45 +171,36 @@ private struct TagEditorRow: View {
             case .Date:
                 textEditor
             }
-
-            Button {
-                save()
-            } label: {
-                Group {
-                    if hasChanges {
-                        Image (systemName: "square.and.arrow.down")
-                    } else {
-                        Color.clear
-                    }
-                }
-                .frame (width: buttonIconSize, height: buttonIconSize)
-            }
-            .buttonStyle (.borderless)
-            .disabled (!hasChanges)
-            // .padding ()
+        }
+        .onChange (of: saveAllToken) {
+            save ()
         }
     }
 
     // MARK: - Text Editor
     private var textEditor: some View {
 
-        MultiEditTextField (text: textValue, multiValuesText: MULTIPLE_VALUES) { newValue in
+        MultiEditTextField (text: pendingValue ?? textValue, multiValuesText: MULTIPLE_VALUES) { newValue in
             save ()
         } onChange: { newValue in
             pendingValue = newValue
             hasChanges = true
+            onPendingChange (true)
         }
+        .disabled (mode == .ViewOnly)
     }
 
     // MARK: - Integer Editor
     private var integerEditor: some View {
 
-        MultiEditTextField (text: textValue, multiValuesText: MULTIPLE_VALUES, keyboardType: .numberPad) { newValue in
+        MultiEditTextField (text: pendingValue ?? textValue, multiValuesText: MULTIPLE_VALUES, keyboardType: .numberPad) { newValue in
             save ()
         } onChange: { newValue in
             pendingValue = newValue
             hasChanges = true
+            onPendingChange (true)
         }
+        .disabled (mode == .ViewOnly)
     }
 
     // MARK: - Boolean Editor
@@ -186,10 +215,12 @@ private struct TagEditorRow: View {
                         set: { newValue in
                             pendingValue = String (newValue)
                             hasChanges = true
+                            onPendingChange (true)
                         }
                     )
                 )
                 .labelsHidden ()
+                .disabled (mode == .ViewOnly)
 
             case .multiple:
                 Picker ("", selection: Binding (
@@ -211,9 +242,11 @@ private struct TagEditorRow: View {
                             case "true":
                                 pendingValue = "true"
                                 hasChanges = true
+                                onPendingChange (true)
                             case "false":
                                 pendingValue = "false"
                                 hasChanges = true
+                                onPendingChange (true)
                             case "multiple":
                                 break
                             default:
@@ -230,6 +263,7 @@ private struct TagEditorRow: View {
                         .tag ("false")
                 }
                 .pickerStyle (.menu)
+                .disabled (mode == .ViewOnly)
 
             case nil:
                 EmptyView ()
@@ -239,12 +273,13 @@ private struct TagEditorRow: View {
 
     // MARK: - Save
     private func save () {
-        guard let pendingValue else {
+        guard hasChanges, let pendingValue else {
             return
         }
         onSetProperty (pendingValue)
         self.pendingValue = nil
         hasChanges = false
+        onPendingChange (false)
     }
 
 } // TagEditorRow
