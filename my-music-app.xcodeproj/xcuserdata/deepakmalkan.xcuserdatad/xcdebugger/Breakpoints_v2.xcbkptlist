@@ -76,8 +76,8 @@
             filePath = "../Playlist/Sources/Playlist/PlayableItem.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "285"
-            endingLineNumber = "285"
+            startingLineNumber = "299"
+            endingLineNumber = "299"
             landmarkName = "setProperty(property:value:)"
             landmarkType = "7">
          </BreakpointContent>

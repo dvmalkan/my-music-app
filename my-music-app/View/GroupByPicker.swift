@@ -12,13 +12,6 @@ struct GroupByPicker: View {
     @Binding var currentGroupByString: String
     
     var body: some View {
-        /*
-        Picker (selection: $currentGroupByString, label: Label ("Group by", systemImage: "rectangle.3.group")) {
-            ForEach (groupByModel.groupByList) { groupBy in
-                Text (groupBy.rawValue).tag (groupBy.rawValue)
-            }
-        }
-         */
         Menu {
             ForEach(GroupBy.allCases) { groupBy in
                 Button {
