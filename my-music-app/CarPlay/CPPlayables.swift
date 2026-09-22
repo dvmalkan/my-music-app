@@ -42,7 +42,7 @@ class CPPlayables {
         if !groupIsExpanded(listPlayable: listPlayable) { return nil }
         
         var property = playablesManager.groupBy.getPlayableProperty ()
-        if property == .Name {
+        if property == .Title {
             property = .Artist
         }
         let propValue = listPlayable.playable.playableItem.getProperty (property: property)

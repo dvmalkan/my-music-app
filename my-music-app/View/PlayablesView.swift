@@ -196,7 +196,7 @@ struct PlayablesView: View {
                     Button (action: {   // Like Button
                         playablesManager.toggleSelectedLike (propagateChange: true)
                     }) {
-                        let imageName = playablesManager.isSelectedLikedImageName ()
+                        let imageName = playablesManager.getSelectedLikedImageName ()
                         Image (systemName: imageName)
                             .resizable ()
                             .frame (width: buttonIconSize, height: buttonIconSize)
@@ -207,7 +207,7 @@ struct PlayablesView: View {
                     Button (action: {   // Dislike Button
                         playablesManager.toggleSelectedDislike (propagateChange: true)
                     }) {
-                        let imageName = playablesManager.isSelectedDislikedImageName ()
+                        let imageName = playablesManager.getSelectedDislikedImageName ()
                         Image (systemName: imageName)
                             .resizable ()
                             .frame (width: buttonIconSize, height: buttonIconSize)

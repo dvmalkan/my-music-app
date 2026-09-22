@@ -49,9 +49,17 @@ struct TagEditorView: View {
     }
     
     private var playablesID: String {
-        return String (playables.reduce (0) { result, playable in
-            result + playable.id.hashValue
-        })
+        guard let maxID = playables.map (\.id).max() else {
+            return ""
+        }
+
+        var bits = Array (repeating: "0", count: Int (maxID) + 1)
+
+        for playable in playables {
+            bits[Int (playable.id)] = "1"
+        }
+
+        return bits.joined ()
     }
 
     var body: some View {
@@ -63,9 +71,9 @@ struct TagEditorView: View {
                     
                     if let onPendingChanges {
                         if hasChanges {
-                            pendingProperties.insert(property)
+                            pendingProperties.insert (property)
                         } else {
-                            pendingProperties.remove(property)
+                            pendingProperties.remove (property)
                         }
                         onPendingChanges (!pendingProperties.isEmpty)
                     }
@@ -89,7 +97,13 @@ struct TagEditorView: View {
     /// For now this intentionally does not make any persistent change.
     private func setProperty (property: PlayableProperty, playables: [Playable], value: String) {
         print ("Setting property for \(property), value = \(value)")
-        // TODO: Implement property persistence.
+        for playable in playables {
+            do {
+                try playable.playableItem.setProperty (property: property, value: value)
+            } catch {
+                AppLog.error ("Cannot set property for \(playable.playableItem.getTitle ()). Error: \(error)")
+            }
+        }
     }
 
 } // TagEditorView
@@ -98,7 +112,7 @@ struct TagEditorView: View {
 // MARK: - Tag Editor Row
 private struct TagEditorRow: View {
 
-    private enum BooleanEditValue {
+    private enum BooleanEditValue: String {
         case multiple
         case trueValue
         case falseValue
@@ -170,6 +184,8 @@ private struct TagEditorRow: View {
                 booleanEditor
             case .Date:
                 textEditor
+            case .Enum:
+                enumEditor
             }
         }
         .onChange (of: saveAllToken) {
@@ -210,10 +226,13 @@ private struct TagEditorRow: View {
             case .trueValue, .falseValue:
                 Toggle ("", isOn: Binding (
                         get: {
-                            booleanEditValue == .trueValue
+                            if let pendingValue {
+                                return pendingValue == String (true)
+                            }
+                            return booleanEditValue == .trueValue
                         },
                         set: { newValue in
-                            pendingValue = String (newValue)
+                            pendingValue = String (newValue) // newValue is a Bool - so pendingValue can only be true or false
                             hasChanges = true
                             onPendingChange (true)
                         }
@@ -225,6 +244,10 @@ private struct TagEditorRow: View {
             case .multiple:
                 Picker ("", selection: Binding (
                         get: {
+                            if let pendingValue {
+                                // Note pendingValue is never set to "multiple"
+                                return pendingValue == "true" ? "true" : "false"
+                            }
                             switch booleanEditValue {
                             case .multiple:
                                 return "multiple"
@@ -269,6 +292,63 @@ private struct TagEditorRow: View {
                 EmptyView ()
             }
         }
+    }
+    
+    // MARK: - Enum Editor
+
+    private var enumEditor: some View {
+
+        Picker ("", selection: Binding<String> (
+            get: {
+                enumEditValue
+            },
+
+            set: { newValue in
+
+                // Multiple Values is a display-only state.
+                guard newValue != MULTIPLE_VALUES else {
+                    return
+                }
+
+                pendingValue = newValue
+                hasChanges = true
+                onPendingChange (true)
+            }
+        )) {
+
+            // Only show Multiple Values as a selection when there
+            // actually are multiple Playables with different values.
+            if playables.count > 1 {
+                Text (MULTIPLE_VALUES)
+                    .tag (MULTIPLE_VALUES)
+            }
+
+            ForEach (property.getEnumValues (), id: \.self) { value in
+                Text (property.getEnumDisplayValue (value: value))
+                    .tag (value)
+            }
+        }
+        .pickerStyle (.menu)
+        .disabled (mode == .ViewOnly)
+    }
+    
+    // MARK: - Enum Value
+    private var enumEditValue: String {
+        // A pending value always takes precedence.
+        if let pendingValue {
+            return pendingValue
+        }
+        // Single selection.
+        if playables.count == 1 {
+            return playables[0].playableItem.getProperty (property: property) ?? ""
+        }
+        // Multiple selection.
+        let propertyValues = playables.map { $0.playableItem.getProperty (property: property) ?? "" }
+        guard let firstValue = propertyValues.first else { return "" }
+        if propertyValues.allSatisfy ({ $0 == firstValue }) {
+            return firstValue
+        }
+        return MULTIPLE_VALUES
     }
 
     // MARK: - Save

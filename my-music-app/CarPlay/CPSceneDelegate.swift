@@ -78,15 +78,15 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
     private func updateCPNowPlayingTemplateButtons () {
         AppLog.info ("In updateCPNowPlayingTemplateButtons")
         
-        let isLikedImageName = self.playablesManager.isSelectedLikedImageName ()
-        let likeImage = UIImage (systemName: isLikedImageName)
+        let likeImageName = self.playablesManager.getSelectedLikedImageName ()
+        let likeImage = UIImage (systemName: likeImageName)
         let likeButton = CPNowPlayingImageButton (image: likeImage!) { _ in
             self.playablesManager.toggleSelectedLike ()
             self.updateCPNowPlayingTemplateButtons ()
         }
          
-        let isDislikedImageName = self.playablesManager.isSelectedDislikedImageName ()
-        let dislikeImage = UIImage (systemName: isDislikedImageName)
+        let dislikeImageName = self.playablesManager.getSelectedDislikedImageName ()
+        let dislikeImage = UIImage (systemName: dislikeImageName)
         let dislikeButton = CPNowPlayingImageButton (image: dislikeImage!) { _ in
             self.playablesManager.toggleSelectedDislike ()
             self.updateCPNowPlayingTemplateButtons ()
