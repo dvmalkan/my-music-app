@@ -172,6 +172,7 @@ private struct TagEditorRow: View {
             Text (property.displayName)
                 .foregroundStyle (hasChanges ? Color.accentColor : Color.primary)
                 .fontWeight (hasChanges ? .semibold : .regular)
+                .padding (.leading)
 
             Spacer ()
 
@@ -286,6 +287,7 @@ private struct TagEditorRow: View {
                         .tag ("false")
                 }
                 .pickerStyle (.menu)
+                .tint (.primary)
                 .disabled (mode == .ViewOnly)
 
             case nil:
@@ -329,6 +331,7 @@ private struct TagEditorRow: View {
             }
         }
         .pickerStyle (.menu)
+        .tint (.primary)
         .disabled (mode == .ViewOnly)
     }
     

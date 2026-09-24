@@ -11,7 +11,7 @@ import MyUtilLib
 
 // MARK: - Sort Order
 fileprivate enum SortOrder: String, CaseIterable {
-    case name = "Name"
+    case title = "Title"
     case createdDate = "Created Date"
 }
 
@@ -22,8 +22,8 @@ fileprivate class SaveSettings {
 
     static var sortOrder: SortOrder {
         get {
-            let raw = UserDefaults.standard.string (forKey: sortOrderKey) ?? SortOrder.name.rawValue
-            return SortOrder (rawValue: raw) ?? .name
+            let rawValue = UserDefaults.standard.string (forKey: sortOrderKey) ?? SortOrder.title.rawValue
+            return SortOrder (rawValue: rawValue) ?? .title
         }
         set {
             UserDefaults.standard.set (newValue.rawValue, forKey: sortOrderKey)
@@ -121,7 +121,7 @@ struct FolderPlayablesView: View {
                                     .tag(order)
                             }
                         }
-                        Picker("Order", selection: $sortAscending) {
+                        Picker ("Order", selection: $sortAscending) {
                             Text ("Ascending")
                                 .tag(true)
                             Text ("Descending")
@@ -335,7 +335,7 @@ struct FolderPlayablesView: View {
                 var lhsString: String?
                 var rhsString: String?
                 switch sortOrder {
-                case .name:
+                case .title:
                     lhsString = lhs.playableItem.getTitle ()
                     rhsString = rhs.playableItem.getTitle ()
                 case .createdDate:
@@ -629,7 +629,7 @@ extension Playable {
     
     fileprivate func getSecondLine (sortOrder: SortOrder) -> String {
         switch sortOrder {
-        case .name:
+        case .title:
             guard let fileURL = self.playableItem.url else { return "" }
             let fileName = fileURL.deletingPathExtension ().lastPathComponent
             return fileName

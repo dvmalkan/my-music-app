@@ -9,22 +9,22 @@ import SwiftUI
 import Playlist
 
 struct TagEditorSheetView: View {
-
+    
     let appContext: AppContext
     let playables: [Playable]
-
+    
     @Environment(\.dismiss) private var dismiss
-
+    
     @State private var hasPendingChanges = false
     @State private var saveAllToken = 0
-
+    
     var body: some View {
-
+        
         NavigationStack {
             TagEditorView (appContext: appContext, playables: playables, mode: .Edit, saveAllToken: saveAllToken,
-                onPendingChanges: { hasChanges in
-                    hasPendingChanges = hasChanges
-                }
+                           onPendingChanges: { hasChanges in
+                hasPendingChanges = hasChanges
+            }
             )
             .toolbar {
                 if hasPendingChanges {
@@ -41,14 +41,13 @@ struct TagEditorSheetView: View {
                             Button ("Cancel") {
                                 dismiss ()
                             }
-                            
-                            Spacer ()
+                            .padding (.trailing)
                         }
                     }
                 } else {
                     ToolbarItem (placement: .principal) {
                         Button ("Done") {
-                            dismiss()
+                            dismiss ()
                         }
                     }
                 }
