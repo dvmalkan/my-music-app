@@ -45,7 +45,7 @@ class CPPlayables {
         if property == .Title {
             property = .Artist
         }
-        let propValue = listPlayable.playable.playableItem.getProperty (property: property)
+        let propValue = listPlayable.playable.playableItem.getProperty (property: property, forDisplay: true)
         let image = listPlayable.playable.playableItem.getUIImage ()?.scaledDown (maxDimension: 80)
         let item = CPListItem (text: listPlayable.playable.playableItem.getTitle (), detailText: propValue, image: image)
         item.handler = { [weak self] _, completion in

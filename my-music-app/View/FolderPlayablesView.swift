@@ -11,8 +11,8 @@ import MyUtilLib
 
 // MARK: - Sort Order
 fileprivate enum SortOrder: String, CaseIterable {
-    case title = "Title"
-    case createdDate = "Created Date"
+    case Title = "Title"
+    case DateAdded = "Date Added"
 }
 
 // MARK: - Save Settings
@@ -22,8 +22,8 @@ fileprivate class SaveSettings {
 
     static var sortOrder: SortOrder {
         get {
-            let rawValue = UserDefaults.standard.string (forKey: sortOrderKey) ?? SortOrder.title.rawValue
-            return SortOrder (rawValue: rawValue) ?? .title
+            let rawValue = UserDefaults.standard.string (forKey: sortOrderKey) ?? SortOrder.Title.rawValue
+            return SortOrder (rawValue: rawValue) ?? .Title
         }
         set {
             UserDefaults.standard.set (newValue.rawValue, forKey: sortOrderKey)
@@ -335,12 +335,12 @@ struct FolderPlayablesView: View {
                 var lhsString: String?
                 var rhsString: String?
                 switch sortOrder {
-                case .title:
+                case .Title:
                     lhsString = lhs.playableItem.getTitle ()
                     rhsString = rhs.playableItem.getTitle ()
-                case .createdDate:
-                    lhsString = lhs.playableItem.getProperty (property: .CreateTime)
-                    rhsString = rhs.playableItem.getProperty (property: .CreateTime)
+                case .DateAdded:
+                    lhsString = lhs.playableItem.getProperty (property: .DateAdded)
+                    rhsString = rhs.playableItem.getProperty (property: .DateAdded)
                 }
                 var comparisonResult: ComparisonResult
                 if let lhsString {
@@ -629,34 +629,18 @@ extension Playable {
     
     fileprivate func getSecondLine (sortOrder: SortOrder) -> String {
         switch sortOrder {
-        case .title:
+        case .Title:
             guard let fileURL = self.playableItem.url else { return "" }
             let fileName = fileURL.deletingPathExtension ().lastPathComponent
             return fileName
-        case .createdDate:
-            guard let dateProperty = self.playableItem.getProperty (property: .CreateTime) else { return "" }
-            
-            let isoFormatter = ISO8601DateFormatter()
-
-            if let date = isoFormatter.date (from: dateProperty) {
-                let displayString = date.formatted (
-                    .dateTime
-                        .year ()
-                        .month (.abbreviated)
-                        .day ()
-                        .hour ()
-                        .minute ()
-                )
-
-                return displayString
-            }
-            // Return original dateProperty string, if the formatting fails.
-            return dateProperty
+        case .DateAdded:
+            guard let dateProperty = self.playableItem.getProperty (property: .DateAdded, forDisplay: true) else { return "" }
+                return dateProperty
         }
     }
     
 } // Playable Extension
 
 #Preview {
-    Text("FolderPlaylistView Preview")
+    Text ("FolderPlaylistView Preview")
 }
