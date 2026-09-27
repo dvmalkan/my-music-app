@@ -18,7 +18,7 @@
 		CF633B9F30589B9700A3B022 /* EditorNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF633B9E30589B7800A3B022 /* EditorNavigationView.swift */; };
 		CF633BA13058A1B900A3B022 /* TagEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF633BA03058A1B100A3B022 /* TagEditorView.swift */; };
 		CF64C0382ECD3F390001BC8F /* AirPlayButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF64C0372ECD3F330001BC8F /* AirPlayButton.swift */; };
-		CF64C03A2ED0FB870001BC8F /* FeatureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF64C0392ED0FB810001BC8F /* FeatureManager.swift */; };
+		CF64C03A2ED0FB870001BC8F /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF64C0392ED0FB810001BC8F /* SubscriptionManager.swift */; };
 		CF7A5E772C8FD7A600897594 /* sample-3.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CF7A5E762C8FD7A600897594 /* sample-3.mp3 */; };
 		CF86DEC12FEAB78C00F461E9 /* FolderPlayableRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF86DEC02FEAB78000F461E9 /* FolderPlayableRow.swift */; };
 		CF878DF42CE4F3E000828450 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF878DF32CE4F3CE00828450 /* ContentView.swift */; };
@@ -66,6 +66,7 @@
 		CFE8F0BE2CBC8A48001DB2E0 /* SetExpression in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0BD2CBC8A48001DB2E0 /* SetExpression */; };
 		CFE8F0C12CBC8A6F001DB2E0 /* MyUtilLib in Frameworks */ = {isa = PBXBuildFile; productRef = CFE8F0C02CBC8A6F001DB2E0 /* MyUtilLib */; };
 		CFEE454D2F52CB6C004B5BE1 /* SpeakerTypePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFEE454C2F52CB63004B5BE1 /* SpeakerTypePicker.swift */; };
+		CFF56DF53069A46D0050630A /* ProUpgradeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF56DF43069A46D0050630A /* ProUpgradeView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -103,7 +104,7 @@
 		CF633B9E30589B7800A3B022 /* EditorNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorNavigationView.swift; sourceTree = "<group>"; };
 		CF633BA03058A1B100A3B022 /* TagEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagEditorView.swift; sourceTree = "<group>"; };
 		CF64C0372ECD3F330001BC8F /* AirPlayButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPlayButton.swift; sourceTree = "<group>"; };
-		CF64C0392ED0FB810001BC8F /* FeatureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureManager.swift; sourceTree = "<group>"; };
+		CF64C0392ED0FB810001BC8F /* SubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionManager.swift; sourceTree = "<group>"; };
 		CF7A5E762C8FD7A600897594 /* sample-3.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "sample-3.mp3"; sourceTree = "<group>"; };
 		CF86DEC02FEAB78000F461E9 /* FolderPlayableRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderPlayableRow.swift; sourceTree = "<group>"; };
 		CF878DF32CE4F3CE00828450 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -150,6 +151,7 @@
 		CFC827B22D1C64DF0021D588 /* Entitlements.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Entitlements.plist; path = "my-music-app/Entitlements.plist"; sourceTree = SOURCE_ROOT; };
 		CFE8637C2D07A710002CB3C3 /* GroupRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupRow.swift; sourceTree = "<group>"; };
 		CFEE454C2F52CB63004B5BE1 /* SpeakerTypePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerTypePicker.swift; sourceTree = "<group>"; };
+		CFF56DF43069A46D0050630A /* ProUpgradeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProUpgradeView.swift; sourceTree = "<group>"; };
 		CFF6C1FD2C9F65B400EE9C2B /* my-music-appTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "my-music-appTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -223,7 +225,7 @@
 				CF6DBF153026616700E75553 /* Intents */,
 				CF8E51283021AB270025B04D /* AppContext.swift */,
 				CF2463DC2F664A6500622F5F /* SceneDelegate.swift */,
-				CF64C0392ED0FB810001BC8F /* FeatureManager.swift */,
+				CF64C0392ED0FB810001BC8F /* SubscriptionManager.swift */,
 				CFE863892D159A9F002CB3C3 /* CarPlay */,
 				CFB96AD62C87AD99003CBAED /* View */,
 				CFA383DF2C8C020F0083C62C /* Utility */,
@@ -254,6 +256,7 @@
 				CF90BEE52F4EECB30045F208 /* AudioLocationPicker.swift */,
 				CFEE454C2F52CB63004B5BE1 /* SpeakerTypePicker.swift */,
 				CF878DF32CE4F3CE00828450 /* ContentView.swift */,
+				CFF56DF43069A46D0050630A /* ProUpgradeView.swift */,
 				CF26A928305F1FDB007EA741 /* PlayNavigationView.swift */,
 				CF633B9E30589B7800A3B022 /* EditorNavigationView.swift */,
 				CFB96AC62C86AA7C003CBAED /* PlaylistView.swift */,
@@ -439,7 +442,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CF878DFE2CE6258C00828450 /* GroupByPicker.swift in Sources */,
-				CF64C03A2ED0FB870001BC8F /* FeatureManager.swift in Sources */,
+				CF64C03A2ED0FB870001BC8F /* SubscriptionManager.swift in Sources */,
 				CF8E51033010A8870025B04D /* ExportFileView.swift in Sources */,
 				CF263E142CD9519A00EE0221 /* PlayableProgressBar.swift in Sources */,
 				CFB96AD52C86D368003CBAED /* PlaylistRow.swift in Sources */,
@@ -450,6 +453,7 @@
 				CFB96ADD2C87B602003CBAED /* PlayablesView.swift in Sources */,
 				CF878E102CF2BC9700828450 /* AudioInterruptHandler.swift in Sources */,
 				CF633BA13058A1B900A3B022 /* TagEditorView.swift in Sources */,
+				CFF56DF53069A46D0050630A /* ProUpgradeView.swift in Sources */,
 				CF633B9F30589B9700A3B022 /* EditorNavigationView.swift in Sources */,
 				CF878DF42CE4F3E000828450 /* ContentView.swift in Sources */,
 				CF8E50FF300B1D650025B04D /* ImportURLView.swift in Sources */,

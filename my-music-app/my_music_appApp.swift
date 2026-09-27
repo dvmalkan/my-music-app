@@ -119,6 +119,8 @@ struct my_music_appApp: App {
     static func initialize () {
         if initialized { return }
         
+        let subscriptionManager = SubscriptionManager ()
+        
         let logURL = AppFilesAndFolders.shared.logFileURL
         let persistentLog = PersistentLog (fileURL: logURL)
         AppLog.shared.set (persistentLog: persistentLog)
@@ -184,13 +186,14 @@ struct my_music_appApp: App {
             let actionManager = ActionManager ()
 
             self.appContext = AppContext (
-                            actionManager: actionManager,
-                            playlistManager: playlistManager,
-                            playablesManager: playablesManager,
-                            playlistSettings: settings,
-                            regularAudioEngineManager: regularAudioEngineManager,
-                            previewAudioEngineManager: previewAudioEngineManager,
-                            playlistDb: playlistDb)
+                subscriptionManager: subscriptionManager,
+                actionManager: actionManager,
+                playlistManager: playlistManager,
+                playablesManager: playablesManager,
+                playlistSettings: settings,
+                regularAudioEngineManager: regularAudioEngineManager,
+                previewAudioEngineManager: previewAudioEngineManager,
+                playlistDb: playlistDb)
             
             self.nowPlayableCommandHandler = NowPlayableCommandHandler (appContext: appContext!)
             
