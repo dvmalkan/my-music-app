@@ -10,6 +10,8 @@ import SwiftUI
 struct ProUpgradeView: View {
 
     let appContext: AppContext
+    let title: String
+    let canBeDismissed: Bool
 
     @Environment(\.dismiss) private var dismiss
 
@@ -17,12 +19,12 @@ struct ProUpgradeView: View {
         NavigationStack {
             VStack (spacing: 20) {
 
-                Text ("\(appContext.applicationName) Pro")
+                Text (title)
                     .font (.title)
-                    .fontWeight (.semibold)
 
-                Text ("Make your music library your own.")
+                Text ("\(appContext.applicationName) Pro opens up the following functionality")
                     .font (.headline)
+                    .fontWeight (.semibold)
 
                 VStack (alignment: .leading, spacing: 10) {
                     Label ("Create playlists", systemImage: "music.note.list")
@@ -39,8 +41,10 @@ struct ProUpgradeView: View {
                 }
                 .buttonStyle (.borderedProminent)
 
-                Button ("😢  Not Now") {
-                    dismiss ()
+                if canBeDismissed {
+                    Button ("😢  Not Now") {
+                        dismiss ()
+                    }
                 }
             }
             .padding ()

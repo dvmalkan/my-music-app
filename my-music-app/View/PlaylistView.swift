@@ -24,6 +24,7 @@ struct PlaylistView: View {
     @State private var showAlert = false
     @State private var alertMessage = ""
     @State private var inEditMode: Bool = false
+    @State private var showProUpgrade = false
 
     private let buttonIconSize:CGFloat = 30.0
     
@@ -45,7 +46,7 @@ struct PlaylistView: View {
             if inSavePlaylist {
                 HStack {
                     Spacer ()
-                    TextField ("", text:$playlistName, prompt: Text("New playlist name"))
+                    TextField ("", text:$playlistName, prompt: Text ("New playlist name"))
                         .padding ()
 #if os(iOS)
                         .textInputAutocapitalization (.never)
@@ -106,12 +107,16 @@ struct PlaylistView: View {
         } // VStack
         .toolbar {
             ToolbarItem (placement: .topBarLeading) {
-                Button(action: {
+                Button (action: {
                     withAnimation (.easeInOut) {
-                        filterTextField = ""
-                        inSavePlaylist = true
-                        playlistName = ""
-                        newPlaylistFocused = true
+                        if appContext.subscriptionManager.hasFullAccess {
+                            filterTextField = ""
+                            inSavePlaylist = true
+                            playlistName = ""
+                            newPlaylistFocused = true
+                        } else {
+                            showProUpgrade = true
+                        }
                     }
                 }) {
                     Label ("New Handpicked Playlist", systemImage: "hand.tap")
@@ -155,6 +160,9 @@ struct PlaylistView: View {
             updateFilterTextDebouncer.handler = {
                 self.updateFilterTextDebounced (filterText: filterTextField)
             }
+        }
+        .sheet (isPresented: $showProUpgrade) {
+            ProUpgradeView (appContext: appContext, title: "Create New Handpicked Playlist", canBeDismissed: true)
         }
         .onAppear () {
             inEditMode = false

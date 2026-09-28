@@ -18,7 +18,7 @@ struct ContentView: View {
     @State var firstTime: Bool = true
     @State var tabSelection: Int
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
-    @State private var showingProUpgrade = false
+    @State private var showProUpgrade = false
     
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -37,7 +37,7 @@ struct ContentView: View {
                             .foregroundStyle (.secondary)
                         
                         Button ("Upgrade to Pro") {
-                            showingProUpgrade = true
+                            showProUpgrade = true
                         }
                         .font (.caption)
                     }
@@ -47,7 +47,7 @@ struct ContentView: View {
                         Text ("\(appContext.applicationName)· Free · Limited Functionality")
                             .foregroundStyle (.secondary)
                         Button ("Upgrade to Pro") {
-                            showingProUpgrade = true
+                            showProUpgrade = true
                         }
                         .font (.caption)
                     }
@@ -72,7 +72,6 @@ struct ContentView: View {
                         Text ("Local")
                         Image (systemName: "note.text")
                     }
-                    .disabled (!appContext.subscriptionManager.hasFullAccess)
                 
                 SettingsView (settings: appContext.playlistSettings)
                     .tag (SETTINGS_VIEW_TAB_TAG)
@@ -94,8 +93,8 @@ struct ContentView: View {
             .onReceive (NotificationCenter.default.publisher (for: .receivedSharedFile)) { notification in
                 tabSelection = LOCAL_FOLDER_VIEW_TAB_TAG
             }
-            .sheet (isPresented: $showingProUpgrade) {
-                ProUpgradeView (appContext: appContext)
+            .sheet (isPresented: $showProUpgrade) {
+                ProUpgradeView (appContext: appContext, title: "\(appContext.applicationName) Pro", canBeDismissed: true)
             }
         } // VStack
     }

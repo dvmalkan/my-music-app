@@ -22,6 +22,7 @@ final class SubscriptionManager {
     private let firstLaunchDateKey = "APP_FIRST_LAUNCH_DATE"
 
     private let trialDuration: TimeInterval = 30 * ONE_DAY
+    // private let trialDuration: TimeInterval = 0 * ONE_DAY
 
     init () {
         // For a development build, we always reset firstLaunchDate, thus effectively resetting the beta period.

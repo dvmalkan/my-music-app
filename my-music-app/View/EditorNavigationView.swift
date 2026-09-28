@@ -16,18 +16,22 @@ struct EditorNavigationView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
-        if horizontalSizeClass == .compact {
-            NavigationStack {
-                FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection)
-                    .navigationTitle (LOCAL_PLAYLIST_NAME)
+        if appContext.subscriptionManager.hasFullAccess {
+            if horizontalSizeClass == .compact {
+                NavigationStack {
+                    FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection)
+                        .navigationTitle (LOCAL_PLAYLIST_NAME)
+                }
+            } else {
+                NavigationSplitView {
+                    FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection)
+                        .navigationTitle (LOCAL_PLAYLIST_NAME)
+                } detail: {
+                    TagEditorView (appContext: appContext, playables: editorPlayablesSelection.playables, mode: .ViewOnly)
+                }
             }
         } else {
-            NavigationSplitView {
-                FolderPlayablesView (appContext: appContext, editorPlayablesSelection: editorPlayablesSelection)
-                    .navigationTitle (LOCAL_PLAYLIST_NAME)
-            } detail: {
-                TagEditorView (appContext: appContext, playables: editorPlayablesSelection.playables, mode: .ViewOnly)
-            }
+            ProUpgradeView (appContext: appContext, title: "To build / manage local library of songs", canBeDismissed: false)
         }
     }
 }

@@ -31,6 +31,8 @@ struct PlayablesView: View {
     @State private var showAlert = false
     @State private var alertMessage = ""
     
+    @State private var showProUpgrade = false
+    
     @State private var searchPresented = false
     
     private let buttonIconSize = 30.0
@@ -73,8 +75,12 @@ struct PlayablesView: View {
                     
                     HStack {
                         Button (action: { // Create Smart Playlist
-                            creatingSmartPlaylist = true
-                            newSmartPlaylistTextfieldFocused = true
+                            if appContext.subscriptionManager.hasFullAccess {
+                                creatingSmartPlaylist = true
+                                newSmartPlaylistTextfieldFocused = true
+                            } else {
+                                showProUpgrade = true
+                            }
                         }) {
                             SmartPlaylist.getDefaultImage ()
                                 .resizable()
@@ -385,6 +391,9 @@ struct PlayablesView: View {
             if playablesManager.filterTextField != filterTextField {
                 filterTextField = playablesManager.filterTextField
             }
+        }
+        .sheet (isPresented: $showProUpgrade) {
+            ProUpgradeView (appContext: appContext, title: "Create New Smart Playlist", canBeDismissed: true)
         }
         .onDisappear {
             if inEditMode {
