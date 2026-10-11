@@ -1,5 +1,5 @@
 //
-//  CarPlaySceneDelegate.swift
+//  CPSceneDelegate.swift
 //  my-music-app
 //
 //  Created by Deepak Malkan on 12/19/24.
@@ -59,6 +59,8 @@ class CPSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPNowPla
         let tabBarTemplate = CPTabBarTemplate.init (templates: [cpPlaylist.cpListTemplate])
         interfaceController.setRootTemplate (tabBarTemplate, animated: false, completion: nil)
 
+        updateCPNowPlayingTemplateButtons ()
+        
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistAdd), name: .playlistAdd, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistDelete), name: .playlistDelete, object: nil)
         NotificationCenter.default.addObserver (self, selector: #selector (self.handlePlaylistRename), name: .playlistRename, object: nil)

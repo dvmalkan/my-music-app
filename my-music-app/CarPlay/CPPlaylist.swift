@@ -1,5 +1,5 @@
 //
-//  PlaylistTemplate.swift
+//  CPPlaylist.swift
 //  my-music-app
 //
 //  Created by Deepak Malkan on 12/20/24.
