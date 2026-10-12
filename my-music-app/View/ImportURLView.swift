@@ -40,7 +40,7 @@ struct ImportURLView: View {
                         .textInputAutocapitalization (.never)
 #endif
                         .disableAutocorrection (true)
-                        .border (.blue, width: 1)
+                        .border (.cyan, width: 1)
                         .clipShape (RoundedRectangle (cornerRadius: 12))
                         .clearableText ($urlString)
                         .keyboardType (.URL)

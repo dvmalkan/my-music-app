@@ -33,8 +33,6 @@ struct PlayablesView: View {
     
     @State private var showProUpgrade = false
     
-    @State private var searchPresented = false
-    
     private let buttonIconSize = 30.0
     private let smallIconSize = 22.0
     private let updateFilterTextDebouncer: Debouncer
@@ -56,10 +54,28 @@ struct PlayablesView: View {
     var body: some View {
         // let _ = Self._printChanges ()
         VStack {    // Overall VStack
+            HStack {
+                Spacer ()
+                
+                TextField ("", text:$filterTextField, prompt: Text ("Find songs"))
+                    .padding ()
+#if os(iOS)
+                    .textInputAutocapitalization (.never)
+#endif
+                    .disableAutocorrection (true)
+                    .border (creatingSmartPlaylist ? .gray : .cyan, width: 1)
+                    .clipShape (RoundedRectangle (cornerRadius: 12))
+                    .clearableText ($filterTextField)
+                    .disabled (creatingSmartPlaylist)
+                
+                Spacer ()
+            }
+            
             if !creatingSmartPlaylist {
                 HStack {
+                    Spacer ()
+                    
                     GroupByPicker (groupByModel: settings.groupByModel, currentGroupByString: $currentGroupByString)
-                        .padding (.leading)
                         .onChange (of: currentGroupByString) {
                             do {
                                 let action = SetGroupBySettingsAction (groupByString: currentGroupByString)
@@ -115,7 +131,9 @@ struct PlayablesView: View {
             
             if creatingSmartPlaylist {
                 HStack {
-                    TextField ("", text:$smartPlaylistName, prompt: Text("New Smart Playlist Name"))
+                    Spacer ()
+                    
+                    TextField ("", text:$smartPlaylistName, prompt: Text ("New Smart Playlist Name"))
                         .padding ()
 #if os (iOS)
                         .textInputAutocapitalization (.never)
@@ -130,6 +148,9 @@ struct PlayablesView: View {
                             createSmartPlaylist (name: smartPlaylistName)
                         }
                         .focused ($newSmartPlaylistTextfieldFocused)
+                    
+                    Spacer ()
+                    
                     Button (action: {   // Create/Save
                         createSmartPlaylist (name: smartPlaylistName)
                     }) {
@@ -138,6 +159,7 @@ struct PlayablesView: View {
                             .frame (width: buttonIconSize, height: buttonIconSize)
                     }
                     .padding (.leading)
+                    
                     Button (action: {   // Cancel
                         withAnimation (.easeOut) {
                             creatingSmartPlaylist = false
@@ -150,6 +172,7 @@ struct PlayablesView: View {
                             .frame (width: buttonIconSize, height: buttonIconSize)
                     }
                     .padding (.trailing)
+                    
                 } // HStack
             }   // end of "if creatingSmartPlaylist"
 
@@ -367,18 +390,8 @@ struct PlayablesView: View {
                 }
             }
         }
-        .searchable (text: $filterTextField, isPresented: $searchPresented, prompt: "Find songs")
-            .textInputAutocapitalization (.never)
-            .disableAutocorrection (true)
         .alert (alertMessage, isPresented: $showAlert) {
             Button ("OK", role: .none) { }
-        }
-        .onChange (of: searchPresented) {
-            if !searchPresented {
-                inEditMode = false
-                creatingSmartPlaylist = false
-                newSmartPlaylistTextfieldFocused = false
-            }
         }
         .onChange (of: filterTextField) {
             updateFilterTextDebouncer.renewInterval ()
