@@ -151,10 +151,10 @@ struct SettingsView: View {
                     VStack {
                         HStack {
                             Text ("Shuffle")
-                            Slider (value: $sortShuffleFactor, in: 0...1, step: 0.33) {
+                            Slider (value: $sortShuffleFactor, in: 0...1, step: 0.5) {
                             }
                             minimumValueLabel: { Text ("") }
-                            maximumValueLabel: { Text ("\(getSortShuffleLevel ())") }
+                            maximumValueLabel: { Text ("\(getSortShuffleLabel ())") }
                                 .onChange (of: sortShuffleFactor) {
                                     if sortShuffleFactor == 0.99 { sortShuffleFactor = 1.0 }
                                     settings.set (sortShuffleFactor: sortShuffleFactor)
@@ -233,11 +233,10 @@ struct SettingsView: View {
         }
     }
     
-    private func getSortShuffleLevel () -> String {
+    private func getSortShuffleLabel () -> String {
         if sortShuffleFactor == 0.0 { return "None" }
-        if sortShuffleFactor <= 0.33 { return "Low" }
-        if sortShuffleFactor <= 0.66 { return "Medium" }
-        return "High"
+        if sortShuffleFactor <= 0.5 { return "Smart" }
+        return "Full"
     }
     
     private func formatBoost (_ boost: Float) -> String {
