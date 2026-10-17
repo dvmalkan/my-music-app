@@ -24,7 +24,9 @@ struct SettingsView: View {
     @State var prioritizeLikeDislike: Bool
     @State var prioritizePlayHistory: Bool
     @State var loadAppleMusic: Bool
-    @State var showAlert: Bool = false
+    @State var loadSampleDataset: Bool
+    @State var showAppleMusicAlert: Bool = false
+    @State var showSampleDatasetAlert: Bool = false
     @State var logDiagnostics: Bool
     @State private var persistentLogURL: IdentifiableURL?
     @State private var hasLogFile: Bool = false
@@ -40,6 +42,7 @@ struct SettingsView: View {
         self.prioritizeLikeDislike = settings.prioritizeLikeDislike
         self.prioritizePlayHistory = settings.prioritizePlayHistory
         self.loadAppleMusic = settings.loadAppleMusic
+        self.loadSampleDataset = settings.loadSampleDataset
         self.logDiagnostics = settings.logDiagnostics
     }
 
@@ -172,31 +175,54 @@ struct SettingsView: View {
                         Toggle ("Load Apple Music Playlists", isOn: $loadAppleMusic)
                     }
                     footer: {
-                        if settings.currentLoadAppleMusic == loadAppleMusic {
+                        if settings.initialLoadAppleMusic == loadAppleMusic {
                             Text ("If set, then load Apple Music Playlists in Library.")
                         } else {
                             Text ("Change in setting will take effect on next app launch.")
                         }
                     }
                     .onChange (of: loadAppleMusic) {
-                        settings.set (loadAppleMusic: loadAppleMusic)
-                        if settings.currentLoadAppleMusic != loadAppleMusic {
-                            showAlert = true
+                        settings.loadAppleMusic = loadAppleMusic
+                        if settings.initialLoadAppleMusic != loadAppleMusic {
+                            showAppleMusicAlert = true
                         }
                     }
-                    .alert ("App Restart Required", isPresented: $showAlert) {
+                    .alert ("App Restart Required", isPresented: $showAppleMusicAlert) {
                         Button ("OK", role: .cancel) { }
                     } message: {
                         Text ("Change in 'Load Apple Music Songs' setting will take effect on next app launch.")
                     }
-                    
+                } // if settings.hasAppleMusicSubscription
+
+#if os(iOS) && !targetEnvironment(simulator)
+                Section {
+                    Toggle ("Load Sample Dataset", isOn: $loadSampleDataset)
                 }
+                footer: {
+                    if settings.initialLoadSampleDataset == loadSampleDataset {
+                        Text ("If set, then load Sample Dataset for testing purposes.")
+                    } else {
+                        Text ("Change in setting will take effect on next app launch.")
+                    }
+                }
+                .onChange (of: loadSampleDataset) {
+                    settings.loadSampleDataset = loadSampleDataset
+                    if settings.initialLoadSampleDataset != loadSampleDataset {
+                        showSampleDatasetAlert = true
+                    }
+                }
+                .alert ("App Restart Required", isPresented: $showSampleDatasetAlert) {
+                    Button ("OK", role: .cancel) { }
+                } message: {
+                    Text ("Change in 'Load Sample Dataset' setting will take effect on next app launch.")
+                }
+#endif
                 
                 Section {
                     VStack (alignment: .leading) {
                         Toggle ("Enable Diagnostics Logs", isOn: $logDiagnostics)
                             .onChange (of: logDiagnostics) {
-                                settings.set (logDiagnostics: logDiagnostics)
+                                settings.logDiagnostics = logDiagnostics
                                 hasLogFile = AppLog.persistentLogFileExists ()
                             }
                         HStack {
