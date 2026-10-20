@@ -7,7 +7,8 @@
 import AppIntents
 import Playlist
 
-// PlayPreviousGroup is simple parameterless intent that plays the first song of the previous group of songs in the current playlist.
+// PlayPreviousGroup is a simple parameterless intent that plays the first song of the previous group of songs
+// in the current playlist.
 // It is used for Siri Shortcuts, and does not require any parameters.
 // It works if the songs are organized in groups, e.g. by album, artist, or genre.
 // It will play the first song of the previous group in the current playlist.
