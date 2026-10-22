@@ -30,7 +30,7 @@ private func playDispatch (actionContext: ActionContext, delay: Bool = false) {
         play (actionContext: actionContext, delay: delay)
     } else {
         Task { @MainActor in
-            play (actionContext: actionContext)
+            play (actionContext: actionContext, delay: delay)
         }
     }
 }
