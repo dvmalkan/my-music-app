@@ -22,8 +22,6 @@ struct my_music_appApp: App {
     private static var audioInterruptHandler: AudioInterruptHandler? = nil
     private static var nowPlayableCommandHandler: NowPlayableCommandHandler?
 
-    // private static var initializationTask: Task<Void, Never>?
-    
     // checkAppleMusicSubscription needs an internet connection to determine if user has a subscription
     private static func checkAppleMusicSubscription (settings: PlaylistSettings) async -> Bool {
         do {
@@ -170,7 +168,6 @@ struct my_music_appApp: App {
             let playlistManager = PlaylistManager (allPlaylist: allPlaylist, settings: settings, playlistDb: playlistDb)
             let playablesManager = PlayablesManager (playContext: playContext, allPlaylist: allPlaylist, basePlaylist: allPlaylist, playlistManager: playlistManager, settings: settings, playlistDb: playlistDb)
             
-            /*initializationTask = Task { */
             Task {
                 let hasAppleMusicSubscription = await checkAppleMusicSubscription (settings: settings)
                 settings.hasAppleMusicSubscription = hasAppleMusicSubscription
