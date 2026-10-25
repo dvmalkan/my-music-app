@@ -54,11 +54,7 @@ class CPPlayables {
                 return
             }
             
-            if !listPlayable.playable.isPlaying (playContext: playablesManager.playContext) {
-                playablesManager.selectedListPlayable = listPlayable
-                playablesManager.play (fromStart: true)
-                playablesManager.updateForSelectedChange (propagateChange: true)
-            }
+            playablesManager.play (listPlayable: listPlayable)
             completion ()
         } // handler
         return item

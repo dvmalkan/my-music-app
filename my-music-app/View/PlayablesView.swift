@@ -416,7 +416,6 @@ struct PlayablesView: View {
     } // Body View
     
     func playSelection (fromStart: Bool) {
-        
         if playablesManager.selectedListPlayable == nil {
             let listPlayables = playablesManager.getListPlayables (filterExpression: playablesManager.filterTextField)
             if listPlayables.count > 0 {
@@ -424,7 +423,13 @@ struct PlayablesView: View {
             }
         }
 
-        playablesManager.play (fromStart: fromStart)
+        do {
+            try playablesManager.play (fromStart: fromStart)
+        } catch {
+            // Unexpected error
+            alertMessage = "Cannot play selected song. Unexpected error"
+            showAlert = true
+        }
     }
     
     private func getTotalCount () -> Int {
