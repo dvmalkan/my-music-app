@@ -52,11 +52,13 @@ struct SettingsView: View {
         VStack {
             List {
                 Section {
-                    VStack (alignment: .leading) {
-                        AudioLocationPicker (audioLocationModel: settings.audioLocationModel, currentAudioLocationString: $currentAudioLocationString)
-                            .onChange (of: currentAudioLocationString) {
-                                settings.set (currentAudioLocationString: currentAudioLocationString, propagateChange: true)
-                            }
+                    if settings.showBetaFeatures {
+                        VStack (alignment: .leading) {
+                            AudioLocationPicker (audioLocationModel: settings.audioLocationModel, currentAudioLocationString: $currentAudioLocationString)
+                                .onChange (of: currentAudioLocationString) {
+                                    settings.set (currentAudioLocationString: currentAudioLocationString, propagateChange: true)
+                                }
+                            } // VStack
                     }
                     
                     VStack {
@@ -114,12 +116,14 @@ struct SettingsView: View {
                     } // VStack
                     .buttonStyle (.borderless)
                     
-                    VStack {
-                        SpeakerTypePicker (speakerTypeModel: settings.speakerTypeModel, currentSpeakerTypeString: $currentSpeakerTypeString)
-                            .onChange (of: currentSpeakerTypeString) {
-                                settings.set (currentSpeakerTypeString: currentSpeakerTypeString, propagateChange: true)
-                            }
-                    } // VStack
+                    if settings.showBetaFeatures {
+                        VStack {
+                            SpeakerTypePicker (speakerTypeModel: settings.speakerTypeModel, currentSpeakerTypeString: $currentSpeakerTypeString)
+                                .onChange (of: currentSpeakerTypeString) {
+                                    settings.set (currentSpeakerTypeString: currentSpeakerTypeString, propagateChange: true)
+                                }
+                        } // VStack
+                    }
                     
                     VStack {
                         HStack {
@@ -127,12 +131,16 @@ struct SettingsView: View {
                             Spacer ()
                             AirPlayButton ()
                                 .imageScale (.large)
-                            Button ("Detect") {
-                                let userInterfaceIdiom = UIDevice.current.userInterfaceIdiom
-                                let speakerType = SpeakerType.detect (userInterfaceIdiom: userInterfaceIdiom)
-                                self.currentSpeakerTypeString = speakerType.rawValue
+                            if settings.showBetaFeatures {
+                                Button ("Detect") {
+                                    let userInterfaceIdiom = UIDevice.current.userInterfaceIdiom
+                                    let speakerType = SpeakerType.detect (userInterfaceIdiom: userInterfaceIdiom)
+                                    self.currentSpeakerTypeString = speakerType.rawValue
+                                }
+                                .buttonStyle(.bordered)
+                            } else {
+                                Spacer ()
                             }
-                            .buttonStyle(.bordered)
                         }
                     } // VStack
                 } header: {
