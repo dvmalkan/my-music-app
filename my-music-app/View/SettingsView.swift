@@ -34,6 +34,7 @@ struct SettingsView: View {
     @State var loadSampleDataset: Bool
     @State var showAppleMusicAlert: Bool = false
     @State var showSampleDatasetAlert: Bool = false
+    @State var showDRMProtectedAlert: Bool = false
     @State var logDiagnostics: Bool
     @State private var persistentLogURL: IdentifiableURL?
     @State private var hasLogFile: Bool = false
@@ -96,6 +97,9 @@ struct SettingsView: View {
                                 do {
                                     let action = SetEqBassBoostAction (eqBassBoost: eqBassBoost)
                                     try actionContext.actionManager.perform (action: action, actionContext: actionContext)
+                                    if actionContext.playablesManager.isSelectedDRMProtected () {
+                                        showDRMProtectedAlert = true
+                                    }
                                 } catch {
                                     AppLog.error ("Unexpected error in setting Bass Boost")
                                 }
@@ -118,6 +122,9 @@ struct SettingsView: View {
                                 do {
                                     let action = SetEqMidBoostAction (eqMidBoost: eqMidBoost)
                                     try actionContext.actionManager.perform (action: action, actionContext: actionContext)
+                                    if actionContext.playablesManager.isSelectedDRMProtected () {
+                                        showDRMProtectedAlert = true
+                                    }
                                 } catch {
                                     AppLog.error ("Unexpected error in setting Mid Boost")
                                 }
@@ -140,6 +147,9 @@ struct SettingsView: View {
                                 do {
                                     let action = SetEqTrebleBoostAction (eqTrebleBoost: eqTrebleBoost)
                                     try actionContext.actionManager.perform (action: action, actionContext: actionContext)
+                                    if actionContext.playablesManager.isSelectedDRMProtected () {
+                                        showDRMProtectedAlert = true
+                                    }
                                 } catch {
                                     AppLog.error ("Unexpected error in setting Treble Boost")
                                 }
@@ -166,6 +176,9 @@ struct SettingsView: View {
                                 do {
                                     let action = SetVocalReductionFactorAction (vocalReductionFactor: 1.0 - vocalReductionFactor)
                                     try actionContext.actionManager.perform (action: action, actionContext: actionContext)
+                                    if actionContext.playablesManager.isSelectedDRMProtected () {
+                                        showDRMProtectedAlert = true
+                                    }
                                 } catch {
                                     AppLog.error ("Unexpected error in setting Vocal Reduction Factor")
                                 }
@@ -189,6 +202,9 @@ struct SettingsView: View {
                                 do {
                                     let action = SetPitchAdjustmentFactorAction (pitchAdjustmentFactor: pitchAdjustmentFactor * 100)
                                     try actionContext.actionManager.perform (action: action, actionContext: actionContext)
+                                    if actionContext.playablesManager.isSelectedDRMProtected () {
+                                        showDRMProtectedAlert = true
+                                    }
                                 } catch {
                                     AppLog.error ("Unexpected error in setting Pitch Adjustment Factor")
                                 }
@@ -211,6 +227,9 @@ struct SettingsView: View {
                                 do {
                                     let action = SetSpeedAdjustmentFactorAction (speedAdjustmentFactor: speedAdjustmentFactor)
                                     try actionContext.actionManager.perform (action: action, actionContext: actionContext)
+                                    if actionContext.playablesManager.isSelectedDRMProtected () {
+                                        showDRMProtectedAlert = true
+                                    }
                                 } catch {
                                     AppLog.error ("Unexpected error in setting Speed Adjustment Factor")
                                 }
@@ -247,11 +266,16 @@ struct SettingsView: View {
                         }
                     } // VStack
                 } header: {
-                    Text ("Audio Controls for non-DRM songs")
+                    Text ("Audio Settings for non-DRM songs")
                 } footer: {
-                    Text ("Adjust Audio for non-DRM songs based on User's Location, Speaker Type, etc.")
+                    Text ("Adjust Audio setting, such as EQ, pitch, tempo etc. for non-DRM songs")
                 }
-                
+                .alert ("Current song DRM Protected", isPresented: $showDRMProtectedAlert) {
+                    Button ("OK", role: .cancel) { }
+                } message: {
+                    Text ("Change in Audio Setting is applicable only to a non-DRM protected song.")
+                }
+
                 Section {
                     VStack {
                         Toggle ("Play History", isOn: $prioritizePlayHistory)
@@ -355,7 +379,7 @@ struct SettingsView: View {
                 }
                 .onChange (of: loadSampleDataset) {
                     do {
-                        let action = SetLoadSampleDataset (loadLoadSampleDataset: loadSampleDataset)
+                        let action = SetLoadSampleDatasetAction (loadSampleDataset: loadSampleDataset)
                         try actionContext.actionManager.perform (action: action, actionContext: actionContext)
                     } catch {
                         AppLog.error ("Unexpected error in setting load sample dataset")
