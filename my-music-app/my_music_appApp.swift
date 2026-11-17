@@ -172,7 +172,7 @@ struct my_music_appApp: App {
                 let hasAppleMusicSubscription = await checkAppleMusicSubscription (settings: settings)
                 settings.hasAppleMusicSubscription = hasAppleMusicSubscription
                 
-                if hasAppleMusicSubscription && settings.loadAppleMusic {
+                if hasAppleMusicSubscription && settings.loadAppleMusicPlaylists {
                     loadAppleMusicPlaylists (playlistManager: playlistManager, settings: settings)
                     
                     do {

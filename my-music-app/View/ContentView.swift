@@ -73,7 +73,7 @@ struct ContentView: View {
                         Image (systemName: "note.text")
                     }
                 
-                SettingsView (settings: appContext.playlistSettings)
+                SettingsView (appContext: appContext)
                     .tag (SETTINGS_VIEW_TAB_TAG)
                     .tabItem {
                         Text ("Settings")
