@@ -98,6 +98,7 @@ struct PlaylistView: View {
                 .listStyle (.plain)
                 .onChange (of: selectedId) {
                     withAnimation (.easeInOut) {
+                        if inEditMode { return }
                         if let selectedId {
                             playlistManager.set (selectedId: selectedId, propagateChange: true)
                         }

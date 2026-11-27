@@ -179,11 +179,11 @@ struct PlayablesView: View {
             ScrollViewReader { scrollviewReader in
                 List (playablesManager.getListPlayables (filterExpression: playablesManager.filterTextField), id:\.self, selection: $playablesManager.selectedListPlayable) { listPlayable in
                     if showGroupRow (listPlayable: listPlayable, groupBy: playablesManager.groupBy) {
-                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: playablesManager.groupBy, filterText: playablesManager.filterTextField)
+                        GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, filterText: playablesManager.filterTextField)
                             .selectionDisabled ()
                             .listRowBackground (getGroupRowColor ())
                     }
-                    if groupIsExpanded (listPlayable: listPlayable) {
+                    if groupIsExpanded (listPlayable: listPlayable, groupBy: playablesManager.groupBy) {
                         PlayableRow (
                             playablesManager: playablesManager,
                             listPlayable: listPlayable,
@@ -516,12 +516,13 @@ struct PlayablesView: View {
     }
     
     private func showGroupRow (listPlayable: ListPlayable, groupBy: GroupBy) -> Bool {
-        guard let listPlayableGroup = listPlayable.listPlayableGroup else { return false }
         if (groupBy == .Automatic || groupBy == .None) && listPlayable.groupByPropertyValue == nil { return false }
+        guard let listPlayableGroup = listPlayable.listPlayableGroup else { return false }
         return listPlayableGroup.from == listPlayable.positionID
     }
     
-    private func groupIsExpanded (listPlayable: ListPlayable) -> Bool {
+    private func groupIsExpanded (listPlayable: ListPlayable, groupBy: GroupBy) -> Bool {
+        if (groupBy == .Automatic || groupBy == .None) && listPlayable.groupByPropertyValue == nil { return true }
         guard let listPlayableGroup = listPlayable.listPlayableGroup else { return true }
         return listPlayableGroup.isExpanded
     }

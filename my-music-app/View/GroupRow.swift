@@ -11,33 +11,31 @@ import Playlist
 struct GroupRow: View {
     @ObservedObject private var playablesManager: PlayablesManager
     private let listPlayable: ListPlayable
-    private let groupBy: GroupBy
     
     // filterText is only used to reupdate GroupRow correctly when filterText changes
     @State private var filterText: String
     private let buttonIconSize = 10.0
 
-    init (playablesManager: PlayablesManager, listPlayable: ListPlayable, groupBy: GroupBy, filterText: String) {
+    init (playablesManager: PlayablesManager, listPlayable: ListPlayable, filterText: String) {
         self.playablesManager = playablesManager
         self.listPlayable = listPlayable
-        self.groupBy = groupBy
         self.filterText = filterText
     }
     
     var body: some View {
         // let _ = Self._printChanges ()
         HStack (spacing: 3) {
-            if groupBy == .Album {
+            if playablesManager.groupBy == .Album {
                 listPlayable.playable.playableItem.getImage ()
                     .resizable ()
                     .frame (width: 40, height: 40)
                     .aspectRatio (contentMode: .fit)
             }
             VStack (alignment: .leading) {
-                Text (getGroupByText (groupBy: groupBy, listPlayable: listPlayable))
+                Text (getGroupByText (groupBy: playablesManager.groupBy, listPlayable: listPlayable))
                     .font (.headline)
                     .bold ()
-                if groupBy == .Album {
+                if playablesManager.groupBy == .Album {
                     Text (getSecondLine (listPlayable: listPlayable))
                         .font (Font.custom ("OpenSans-Bold", size: 15))
                 }
@@ -75,7 +73,9 @@ struct GroupRow: View {
 
     
     private func isExpanded (listPlayableGroup: ListPlayableGroup?) -> Bool {
-        guard let listPlayableGroup else { return false }
+        let groupBy = playablesManager.groupBy
+        if groupBy == .None { return true }
+        guard let listPlayableGroup else { return true }
         return listPlayableGroup.isExpanded
     }
 } // Body View
@@ -86,5 +86,5 @@ struct GroupRow: View {
     let allPlaylist = try! getAllPlaylist ()
     let playable = allPlaylist.getPlayables ()![0]
     let listPlayable = ListPlayable (positionID: 0, playable: playable)
-    GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, groupBy: GroupBy.Album, filterText: "")
+    GroupRow (playablesManager: playablesManager, listPlayable: listPlayable, filterText: "")
 }
